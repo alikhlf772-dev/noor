@@ -254,7 +254,7 @@ route(/^$/,function(v){
   '<div class="card hero grad"><div class="top"><div><div class="lbl">الصلاة القادمة</div>'+
    '<div class="next">'+np.name+'</div><div class="at">'+fmt12(np.time)+(np.tomorrow?' · غداً':'')+'</div></div>'+
    '<div class="cd" id="cd">'+cd()+'</div></div>'+
-   '<div class="dates"><div><b>'+esc(hijriText(today))+'</b><i>التاريخ الهجري</i></div>'+
+   '<div class="dates"><div><b>'+hijri(today).d+' '+esc(hijri(today).name)+'</b><i>'+hijri(today).y+' هـ · التاريخ الهجري</i></div>'+
    '<div><b>'+today.getDate()+' '+GMONTHS[today.getMonth()]+' '+today.getFullYear()+'</b><i>التاريخ الميلادي</i></div></div></div>'+
   '<div class="tiles">'+tiles.map(function(x){return '<a class="tile" href="#/'+x[0]+'">'+ic(x[1])+'<span>'+x[2]+'</span></a>'}).join('')+'</div>'+
   (occ.length?'<div class="sec-t">مناسبات اليوم</div>'+occ.map(function(o){
@@ -290,8 +290,8 @@ route(/^calendar$/,function(v){
   for(var d=1;d<=days;d++){cells.push({g:d,date:new Date(state.y,state.m,d),mut:false})}
   while(cells.length%7)cells.push(null);
   var today=new Date(),isToday=function(d){return d&&d.toDateString()===today.toDateString()};
-  var monthOcc=(DATA.occ&&DATA.occ.events||[]).filter(function(e){return e.m===hijri(first).m||e.m===hijri(new Date(state.y,state.m,15)).m});
   var hMonth=hijri(new Date(state.y,state.m,15));
+  var monthOcc=(DATA.occ&&DATA.occ.events||[]).filter(function(e){return e.m===hMonth.m});
   var todayOcc=occFor(today);
   v.innerHTML='<div class="sec-t">التقويم<span>'+hMonth.name+' '+hMonth.y+' هـ</span></div>'+
    '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px">'+
@@ -601,7 +601,7 @@ route(/^settings$/,function(v){
    '<div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:8px">الموقع</div>'+
      '<div class="row" style="gap:8px"><input class="search" id="city" value="'+esc(S.city)+'" placeholder="المدينة">'+
      '<button class="btn" id="geo">'+ic('compass')+'</button></div>'+
-     '<div class="small muted" style="margin-top:8px">الإحداثيات: '+S.lat.toFixed(3)+' , '+S.lon.toFixed(3)+'</div></div>'+
+     '<div class="small muted" style="margin-top:8px">الإحداثيات: <span dir="ltr" style="display:inline-block">'+S.lat.toFixed(3)+', '+S.lon.toFixed(3)+'</span></div></div>'+
    '<div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:8px">طريقة حساب المواقيت</div>'+
      '<div class="chips" id="methods">'+Object.keys(METHODS).map(function(k){
        return '<button class="chip'+(S.method===k?' on':'')+'" data-m="'+k+'">'+esc(METHODS[k].n)+'</button>'}).join('')+'</div>'+
