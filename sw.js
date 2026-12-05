@@ -1,4 +1,4 @@
-const V='noor-v2';
+const V='noor-v3';
 const SHELL=['./','index.html','style.css','app.js','manifest.webmanifest','splash.jpg',
  'icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png',
  'cairo.woff2','amiri-quran.woff2','splash.mp3',
@@ -8,7 +8,7 @@ self.addEventListener('install',e=>{
   e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='noor-audio-v1').map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k.indexOf('noor-v')===0).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
 self.addEventListener('fetch',e=>{
   const req=e.request;
