@@ -8,7 +8,7 @@ var store={get:function(k,d){try{var v=localStorage.getItem('noor:'+k);return v?
            set:function(k,v){try{localStorage.setItem('noor:'+k,JSON.stringify(v))}catch(e){}}};
 
 var S=Object.assign({theme:'blue',fs:1,city:'الجيزة',lat:30.0131,lon:31.2089,autoLoc:false,
-  method:'egypt',madhab:'shafi',notify:false,splashSeen:false,reciter:'sobhi'},store.get('settings',{}));
+  method:'egypt',madhab:'shafi',notify:false,adhan:false,splashSeen:false,reciter:'sobhi'},store.get('settings',{}));
 function saveS(){store.set('settings',S)}
 function applyTheme(){document.body.setAttribute('data-theme',S.theme);document.documentElement.style.setProperty('--fs',S.fs)}
 
@@ -180,21 +180,29 @@ function occDot(date){return occFor(date).length>0}
 
 /* ---------- player ---------- */
 var RECITERS={
- sobhi:{n:'إسلام صبحي',s:'https://cdn.mp3quran.net/audio/islam-sobhi/r1/'},
- maher:{n:'ماهر المعيقلي',s:'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/'},
- basit:{n:'عبد الباسط عبد الصمد',s:'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/'},
- yasser:{n:'ياسر الدوسري',s:'https://cdn.mp3quran.net/audio/yasser-dosari/r1/'},
- afasy:{n:'مشاري راشد العفاسي',s:'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/'}
+ sobhi:{n:'إسلام صبحي',s:'https://cdn.mp3quran.net/audio/islam-sobhi/r1/',miss:[37,39,40,45,65]},
+ maher:{n:'ماهر المعيقلي',s:'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/',miss:[]},
+ basit:{n:'عبد الباسط عبد الصمد',s:'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/',miss:[]},
+ yasser:{n:'ياسر الدوسري',s:'https://cdn.mp3quran.net/audio/yasser-dosari/r1/',miss:[]},
+ afasy:{n:'مشاري راشد العفاسي',s:'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/',miss:[]}
 };
+var FB_REC='maher';
 var PLAY={surah:0,playing:false,audio:null};
-function audioUrl(n){var r=RECITERS[S.reciter]||RECITERS.sobhi;return r.s+('00'+n).slice(-3)+'.mp3'}
+function pad3(n){return ('00'+n).slice(-3)}
+function surahSrc(n,k){
+  k=k||S.reciter||'sobhi';var r=RECITERS[k]||RECITERS.sobhi;
+  if(r.miss&&r.miss.indexOf(n)>=0){var f=RECITERS[FB_REC];return {url:f.s+pad3(n)+'.mp3',rec:f.n,fb:true,owner:r.n}}
+  return {url:r.s+pad3(n)+'.mp3',rec:r.n,fb:false,owner:r.n};
+}
+function audioUrl(n){return surahSrc(n).url}
 function renderPlayer(){
   var p=$('#player');
   if(!PLAY.surah){p.classList.add('hidden');p.innerHTML='';return}
   p.classList.remove('hidden');
   var su=DATA.quran?DATA.quran.surahs[PLAY.surah-1]:{name:''};
+  var src=surahSrc(PLAY.surah);
   p.innerHTML='<button class="ic" id="pPlay">'+ic(PLAY.playing?'pause':'play')+'</button>'+
-    '<div class="pinfo"><b>سورة '+esc(su.name)+'</b><span>'+esc((RECITERS[S.reciter]||{}).n||'')+'</span></div>'+
+    '<div class="pinfo"><b>سورة '+esc(su.name)+'</b><span>'+esc(src.rec)+(src.fb?' · غير متوفرة لـ'+esc(src.owner):'')+'</span></div>'+
     '<button class="ic" id="pDl" aria-label="تحميل">'+ic('download')+'</button>'+
     '<button class="ic" id="pClose">'+ic('close')+'</button>';
   $('#pPlay').onclick=function(){togglePlay()};
@@ -205,27 +213,99 @@ function stopAudio(){if(PLAY.audio){PLAY.audio.pause();PLAY.audio=null}PLAY.play
 function togglePlay(){
   if(!PLAY.surah)return;
   if(PLAY.audio&&PLAY.playing){PLAY.audio.pause();PLAY.playing=false;renderPlayer();return}
-  if(!PLAY.audio){
-    PLAY.audio=new Audio(audioUrl(PLAY.surah));
-    PLAY.audio.onended=function(){PLAY.playing=false;renderPlayer()};
-    PLAY.audio.onerror=function(){toast('تعذر تشغيل التلاوة، تأكد من الاتصال أو حمّلها أولاً');PLAY.playing=false;renderPlayer()};
-  }
+  if(!PLAY.audio)makeAudio(audioUrl(PLAY.surah));
   PLAY.audio.play().then(function(){PLAY.playing=true;renderPlayer()}).catch(function(){
     toast('اضغط مرة أخرى للتشغيل');PLAY.playing=false;renderPlayer()});
 }
-function downloadSurah(n){
-  var url=audioUrl(n);
-  if(!('caches' in window)){toast('المتصفح لا يدعم الحفظ');return}
-  toast('جارٍ تحميل سورة '+(DATA.quran?DATA.quran.surahs[n-1].name:'')+'…');
-  caches.open('noor-audio-v1').then(function(c){
-    return fetch(url,{mode:'cors'}).then(function(r){
-      if(!r.ok)throw new Error('bad');
-      return c.put(url,r).catch(function(){});
-    }).then(function(){return c.match(url)}).then(function(hit){
-      if(!hit)throw new Error('miss');
-      toast('تم الحفظ، تعمل بدون نت ✓');
+function makeAudio(url,onfail){
+  PLAY.audio=new Audio(url);
+  PLAY.audio.onended=function(){PLAY.playing=false;renderPlayer()};
+  PLAY.audio.onerror=function(){
+    if(!PLAY.fb&&PLAY.surah){
+      PLAY.fb=true;
+      var f=surahSrc(PLAY.surah,FB_REC);
+      toast('هذه السورة غير متوفرة لهذا القارئ، نشغّلها بصوت '+f.rec);
+      makeAudio(f.url);renderPlayer();
+      PLAY.audio.play().then(function(){PLAY.playing=true;renderPlayer()}).catch(function(){});
+      return;
+    }
+    toast('تعذر تشغيل التلاوة، تأكد من الاتصال أو حمّلها أولاً');PLAY.playing=false;renderPlayer();
+  };
+}
+function putAudio(url){
+  return caches.open('noor-audio-v1').then(function(c){
+    return c.match(url).then(function(hit){
+      if(hit)return 'cached';
+      return fetch(url,{mode:'cors'}).then(function(r){
+        if(!r.ok)throw new Error('bad');
+        return c.put(url,r).then(function(){return 'saved'});
+      });
     });
-  }).catch(function(){toast('تعذر التحميل، جرب مرة أخرى')});
+  });
+}
+function downloadSurah(n){
+  if(!('caches' in window)){toast('المتصفح لا يدعم الحفظ');return}
+  var nm=DATA.quran?DATA.quran.surahs[n-1].name:'';
+  var src=surahSrc(n);
+  toast('جارٍ تحميل سورة '+nm+'…');
+  putAudio(src.url).then(function(st){
+    if(st==='cached'){toast('سورة '+nm+' محفوظة بالفعل ✓');return}
+    toast('تم الحفظ، تعمل بدون نت ✓');markDl();
+  }).catch(function(){
+    if(!src.fb){
+      var f=surahSrc(n,FB_REC);
+      return putAudio(f.url).then(function(){markDl();toast('تم الحفظ بصوت '+f.rec+' ✓')});
+    }
+    toast('تعذر التحميل، جرب مرة أخرى');
+  });
+}
+function dlBar(show,txt,pct){
+  var b=document.getElementById('dlbar');
+  if(!show){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='dlbar';b.className='dlbar';document.body.appendChild(b)}
+  b.innerHTML='<div class="dlrow"><span>'+esc(txt)+'</span><button class="ic" id="dlstop">'+ic('close')+'</button></div>'+
+    '<div class="prog"><i style="width:'+(pct||0)+'%"></i></div>';
+  var st=document.getElementById('dlstop');
+  if(st)st.onclick=function(){DL.stop=true};
+}
+var DL={on:false,stop:false,ok:0,skip:0,total:114};
+function bulkStart(){
+  if(DL.on)return;
+  DL.on=true;DL.stop=false;DL.ok=0;DL.skip=0;
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  var n=1;
+  function step(){
+    if(DL.stop){DL.on=false;dlBar(false);toast('تم إيقاف التحميل · '+DL.ok+' سورة');render();return}
+    if(n>DL.total){DL.on=false;dlBar(false);toast('تم تحميل القرآن كامل ✓');markDl();render();return}
+    var src=surahSrc(n);
+    var done=function(st){
+      if(st==='cached')DL.skip++;else DL.ok++;
+      dlBar(true,'تحميل سورة '+n+' من 114 · '+DL.ok+' محفوظة',Math.round(n/114*100));
+      n++;setTimeout(step,50);
+    };
+    putAudio(src.url).then(done).catch(function(){
+      if(!src.fb){var f=surahSrc(n,FB_REC);putAudio(f.url).then(done).catch(function(){n++;setTimeout(step,50)})}
+      else{n++;setTimeout(step,50)}
+    });
+  }
+  step();
+}
+function markDl(){
+  var t=document.getElementById('dlStat');if(!t)return;
+  countSaved().then(function(c){
+    var e=document.getElementById('dlStat');
+    if(e)e.textContent=c+' سورة محفوظة على جهازك';
+  });
+}
+function countSaved(){
+  if(!('caches' in window))return Promise.resolve(0);
+  return caches.open('noor-audio-v1').then(function(c){
+    var arr=[];for(var i=1;i<=114;i++)arr.push(c.match(surahSrc(i).url));
+    return Promise.all(arr).then(function(r){return r.filter(function(x){return !!x}).length});
+  }).catch(function(){return 0});
+}
+function clearAudio(){
+  return caches.delete('noor-audio-v1').then(function(){toast('تم حذف التلاوات المحفوظة');countSaved().then(function(c){var e=document.getElementById('dlStat');if(e)e.textContent=c+' سورة محفوظة على جهازك'})});
 }
 
 /* ---------- screens ---------- */
@@ -489,7 +569,9 @@ route(/^quran$/,function(v){
   v.innerHTML='<div class="sec-t">القرآن الكريم<span>114 سورة</span></div>'+
    '<input class="search" id="qsearch" placeholder="ابحث باسم السورة أو رقمها" value="'+esc(q)+'">'+
    '<div class="chips" style="margin-top:12px"><button class="chip" id="btnReciter">'+ic('play')+' '+esc((RECITERS[S.reciter]||{}).n||'')+'</button>'+
+   '<button class="chip" id="btnBulk">'+ic('download')+' تحميل القرآن كامل</button>'+
    '<button class="chip" id="btnLast">متابعة القراءة</button></div>'+
+   '<div class="small muted" id="dlStat" style="margin-top:8px;text-align:center">جارٍ حساب المحفوظ…</div>'+
    '<div class="list" id="qlist" style="margin-top:14px">'+list()+'</div>';
   $('#qsearch').oninput=function(e){q=e.target.value;window.__qsearch=q;$('#qlist').innerHTML=list()};
   $('#btnReciter').onclick=function(){
@@ -499,6 +581,12 @@ route(/^quran$/,function(v){
         (S.reciter===k?'<span class="badge">مختار</span>':'')+'</button>'}).join('')+'</div>');
     $$('#sheet .item').forEach(function(b){b.onclick=function(){S.reciter=b.getAttribute('data-r');saveS();closeSheet();render();toast('تم اختيار '+RECITERS[S.reciter].n)}});
   };
+  $('#btnBulk').onclick=function(){
+    sheet('<h3>تحميل القرآن كامل</h3><div class="small muted" style="line-height:1.9">سيتم حفظ 114 سورة بصوت '+esc((RECITERS[S.reciter]||{}).n||'')+' على جهازك لتعمل بدون إنترنت. المساحة المطلوبة قد تصل إلى 300 ميجابايت، حسب القارئ. يمكنك إيقاف التحميل في أي وقت وإكماله لاحقاً.</div>'+
+     '<button class="btn primary" id="bulkGo" style="width:100%;margin-top:14px">ابدأ التحميل</button>');
+    $('#bulkGo').onclick=function(){closeSheet();bulkStart()};
+  };
+  countSaved().then(function(c){var e=document.getElementById('dlStat');if(e)e.textContent=c+' سورة محفوظة على جهازك'});
   $('#btnLast').onclick=function(){var l=store.get('lastSurah',1);go('#/quran/'+l)};
 });
 route(/^quran\/(\d+)$/,function(v,m){
@@ -514,6 +602,7 @@ route(/^quran\/(\d+)$/,function(v,m){
    (n!==1&&n!==9?'<div class="basmala">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>':'')+
    '<div id="ayat">'+s.ayat.map(function(a,i){
      return '<div class="ayah">'+esc(a)+'<span class="no">'+(i+1)+'</span></div>'}).join('')+'</div>'+
+   (surahSrc(n).fb?'<div class="card small muted" style="margin-top:0;margin-bottom:14px">تلاوة هذه السورة غير متوفرة بصوت '+esc(surahSrc(n).owner)+'، وتُشغّل تلقائياً بصوت '+esc(surahSrc(n).rec)+'.</div>':'')+
    '<div class="card small muted" style="margin-top:14px;line-height:1.9">نص المصحف برواية حفص عن عاصم (الرسم العثماني) من مشروع تنزيل. التلاوة تُبثّ من mp3quran وتُحفظ على جهازك عند التحميل لتعمل بدون إنترنت.</div>';
   renderPlayer();
 });
@@ -608,8 +697,15 @@ route(/^settings$/,function(v){
        return '<button class="chip'+(S.method===k?' on':'')+'" data-m="'+k+'">'+esc(METHODS[k].n)+'</button>'}).join('')+'</div>'+
      '<div style="font-weight:800;margin:14px 0 8px">مذهب العصر</div><div class="chips" id="madhab">'+
      [['shafi','الجمهور'],['hanafi','الحنفي']].map(function(m){return '<button class="chip'+(S.madhab===m[0]?' on':'')+'" data-mad="'+m[0]+'">'+m[1]+'</button>'}).join('')+'</div></div>'+
-   '<div class="card" style="margin-top:12px"><div class="row"><div style="flex:1"><div style="font-weight:800">تنبيه صوتي للأذان</div>'+
-     '<div class="small muted">تنبيه داخل التطبيق أثناء فتحه</div></div><div class="switch'+(S.notify?' on':'')+'" id="notif"></div></div></div>'+
+   '<div class="card" style="margin-top:12px"><div class="row"><div style="flex:1"><div style="font-weight:800">تنبيه الأذان</div>'+
+     '<div class="small muted">تنبيه داخل التطبيق عند دخول وقت الصلاة</div></div><div class="switch'+(S.notify?' on':'')+'" id="notif"></div></div>'+
+     '<div class="row" style="margin-top:12px"><div style="flex:1"><div style="font-weight:800">صوت الأذان</div>'+
+     '<div class="small muted">يُشغّل الأذان كاملاً عند دخول الوقت</div></div><div class="switch'+(S.adhan?' on':'')+'" id="adhanSw"></div></div>'+
+     '<button class="btn" id="adhanTest" style="width:100%;margin-top:12px">'+ic('play')+' تجربة صوت الأذان</button></div>'+
+   '<div class="card" style="margin-top:12px"><div style="font-weight:800">التلاوات المحفوظة</div>'+
+     '<div class="small muted" id="dlStat2">جارٍ الحساب…</div>'+
+     '<div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="dlAll" style="flex:1">تحميل القرآن كامل</button>'+
+     '<button class="btn" id="dlClear">حذف</button></div></div>'+
    '<div class="sec-t">عن التطبيق</div>'+
    '<div class="card small muted" style="line-height:1.95">نُور | NOOR — رفيقك في طريق الطاعة والهداية.<br>'+
    'القرآن: نص عثماني من مشروع تنزيل، والتلاوات من mp3quran.net.<br>'+
@@ -640,6 +736,11 @@ route(/^settings$/,function(v){
     });
   };
   $('#notif').onclick=function(){S.notify=!S.notify;saveS();render()};
+  $('#adhanSw').onclick=function(){S.adhan=!S.adhan;saveS();render();toast(S.adhan?'سيُشغّل الأذان عند دخول الوقت':'تم إيقاف صوت الأذان')};
+  $('#adhanTest').onclick=function(){try{var a=new Audio('adhan.mp3');a.volume=0.95;a.play().catch(function(){toast('تعذر تشغيل الصوت')})}catch(e){}};
+  $('#dlAll').onclick=function(){bulkStart();go('#/quran')};
+  $('#dlClear').onclick=function(){if(confirm('حذف كل التلاوات المحفوظة؟'))clearAudio()};
+  countSaved().then(function(c){var e=document.getElementById('dlStat2');if(e)e.textContent=c+' سورة محفوظة (تعمل بدون إنترنت)'});
   if(navigator.storage&&navigator.storage.estimate){navigator.storage.estimate().then(function(est){
     var mb=(est.usage/1048576).toFixed(0);var t=$('#storageTxt');if(t)t.textContent=mb+' ميجابايت محفوظة على جهازك (القرآن والتلاوات)';
   }).catch(function(){var t=$('#storageTxt');if(t)t.textContent='غير متاح'})}
@@ -685,6 +786,7 @@ function boot(){
       var m2=Math.round(t[p[0]]*60);
       if(Math.abs(mins-m2)<=0&&lastAlert!==p[0]+now.toDateString()){
         lastAlert=p[0]+now.toDateString();vibrate(300);toast('حان الآن وقت صلاة '+p[1]);
+        if(S.adhan){try{var a=new Audio('adhan.mp3');a.volume=0.95;a.play().catch(function(){})}catch(e){}}
       }
     });
   },20000);

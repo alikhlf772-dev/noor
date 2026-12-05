@@ -1,7 +1,7 @@
-const V='noor-v4';
+const V='noor-v6';
 const SHELL=['./','index.html','style.css','app.js','manifest.webmanifest','splash.jpg',
  'icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png',
- 'cairo.woff2','amiri-quran.woff2','splash.mp3',
+ 'cairo.woff2','amiri-quran.woff2','splash.mp3','adhan.mp3',
  'quran.json','adhkar.json','stories.json','duas.json','occasions.json',
  'prophets.jpg','miracles.jpg','sahaba.jpg','sahabiyat.jpg','mothers.jpg','quranic.jpg','stories.jpg','friday.jpg'];
 self.addEventListener('install',e=>{
