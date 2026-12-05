@@ -220,10 +220,11 @@ function downloadSurah(n){
   caches.open('noor-audio-v1').then(function(c){
     return fetch(url,{mode:'cors'}).then(function(r){
       if(!r.ok)throw new Error('bad');
-      return c.put(url,r.clone()).then(function(){return r.blob()});
-    })
-  }).then(function(){
-    toast('تم الحفظ، تعمل بدون نت الآن ✓');
+      return c.put(url,r).catch(function(){});
+    }).then(function(){return c.match(url)}).then(function(hit){
+      if(!hit)throw new Error('miss');
+      toast('تم الحفظ، تعمل بدون نت ✓');
+    });
   }).catch(function(){toast('تعذر التحميل، جرب مرة أخرى')});
 }
 
@@ -615,6 +616,7 @@ route(/^settings$/,function(v){
    'الأذكار: حصن المسلم للشيخ سعيد بن علي بن وهف القحطاني.<br>'+
    'القصص والأدعية: من القرآن الكريم والصحيحين وكتب السيرة المعتمدة.<br>'+
    'المواقيت تُحسب على جهازك، والتطبيق يعمل بدون إنترنت بعد التثبيت.</div>'+
+   '<div class="card" style="margin-top:12px"><div style="font-weight:800">مساحة التلاوات المحفوظة</div><div class="small muted" id="storageTxt">جارٍ الحساب…</div></div>'+
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
   $$('#methods .chip').forEach(function(b){b.onclick=function(){S.method=b.getAttribute('data-m');saveS();render()}});
@@ -638,6 +640,9 @@ route(/^settings$/,function(v){
     });
   };
   $('#notif').onclick=function(){S.notify=!S.notify;saveS();render()};
+  if(navigator.storage&&navigator.storage.estimate){navigator.storage.estimate().then(function(est){
+    var mb=(est.usage/1048576).toFixed(0);var t=$('#storageTxt');if(t)t.textContent=mb+' ميجابايت محفوظة على جهازك (القرآن والتلاوات)';
+  }).catch(function(){var t=$('#storageTxt');if(t)t.textContent='غير متاح'})}
   $('#resetAll').onclick=function(){
     if(confirm('تصفير كل البيانات والإعدادات؟')){try{localStorage.clear()}catch(e){}location.reload()}
   };
