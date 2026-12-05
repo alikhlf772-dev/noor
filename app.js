@@ -262,7 +262,8 @@ function downloadSurah(n){
 function dlBar(show,txt,pct){
   var b=document.getElementById('dlbar');
   if(!show){if(b)b.remove();return}
-  if(!b){b=document.createElement('div');b.id='dlbar';b.className='dlbar';document.body.appendChild(b)}
+  if(!b){b=document.createElement('div');b.id='dlbar';b.className='dlbar';document.body.appendChild(b);
+    b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:80;background:#0d1424;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.5);font-family:inherit;color:#e8eefc';}
   b.innerHTML='<div class="dlrow"><span>'+esc(txt)+'</span><button class="ic" id="dlstop">'+ic('close')+'</button></div>'+
     '<div class="prog"><i style="width:'+(pct||0)+'%"></i></div>';
   var st=document.getElementById('dlstop');
@@ -672,12 +673,32 @@ route(/^friday$/,function(v){
      ['الإنصات للخطبة','قال: إذا قلت لصاحبك يوم الجمعة أنصت والإمام يخطب فقد لغوت.'],
      ['الدعاء في آخر ساعة','قال: فيها ساعة لا يوافقها عبد مسلم يسأل الله شيئاً إلا أعطاه.']
    ].map(function(x){return '<div class="item" style="align-items:flex-start"><div style="flex:1"><div class="ttl">'+esc(x[0])+'</div><div class="sub" style="margin-top:3px;line-height:1.8">'+esc(x[1])+'</div></div></div>'}).join('')+'</div>'+
-   '<div class="sec-t">سورة الكهف<span>اقرأها كاملة</span></div>'+
+   '<div class="card grad" style="margin-top:16px"><div class="lbl small muted">الصلاة على النبي اليوم</div>'+
+   '<div style="font-size:34px;font-weight:800;color:var(--accent2)" id="slwN">0</div>'+
+   '<div class="small muted">اجعلها عادة كل جمعة</div>'+
+   '<button class="btn primary" id="slwBtn" style="width:100%;margin-top:12px">صلّ على النبي</button></div>'+
+   '<div class="sec-t">سورة الكهف<span>اقرأها أو استمع إليها</span></div>'+
    '<div class="list"><a class="item" href="#/quran/18"><div class="badge" style="width:34px;height:34px;display:grid;place-items:center;border-radius:12px">18</div>'+
-   '<div style="flex:1"><div class="ttl">سورة الكهف</div><div class="sub">110 آيات · مكية</div></div><div class="end">'+ic('chevL')+'</div></a></div>'+
+   '<div style="flex:1"><div class="ttl">سورة الكهف</div><div class="sub">110 آيات · مكية</div></div><div class="end">'+ic('chevL')+'</div></a>'+
+   '<button class="item" id="khfPlay" style="width:100%;text-align:right"><div class="badge" style="width:34px;height:34px;display:grid;place-items:center;border-radius:12px">'+ic('play')+'</div>'+
+   '<div style="flex:1"><div class="ttl">استمع لسورة الكهف</div><div class="sub">بصوت '+esc((RECITERS[S.reciter]||{}).n||'')+'</div></div></button></div>'+
+   '<div class="sec-t">أحكام وآداب</div>'+
+   '<div class="list">'+[
+     ['الغسل والطيب والسواك','من آداب الجمعة أن يغتسل ويتطيب ويسوّك، ويلبس أحسن ثيابه، ويقصّ أظفاره.'],
+     ['التبكير والمشي إلى المسجد','يُسنّ التبكير والمشي بسكينة، وعدم التخطي بين صفوف الناس.'],
+     ['الإنصات للخطبة','يجب الإنصات للخطبة وترك الكلام والحركة والهاتف، وقال النبي: من تكلم يوم الجمعة والإمام يخطب فقد لغوت.'],
+     ['تحية المسجد','إذا دخلت المسجد يوم الجمعة فلا تجلس حتى تصلي ركعتين، ولا تتخطّ الناس.'],
+     ['ما يُقرأ في صلاة الجمعة','كان النبي يقرأ في صلاة الجمعة بسورة الجمعة والمنافقين، وربما قرأ بسبح والغاشية.'],
+     ['الدعاء والذكر','يُكثر من الدعاء والذكر والصلاة على النبي في يوم الجمعة، ويرجو ساعة الإجابة في آخر النهار.']
+   ].map(function(x){return '<div class="item" style="align-items:flex-start"><div style="flex:1"><div class="ttl">'+esc(x[0])+'</div><div class="sub" style="margin-top:3px;line-height:1.8">'+esc(x[1])+'</div></div></div>'}).join('')+'</div>'+
    '<div class="sec-t">أدعية يوم الجمعة</div>'+
    '<div class="card"><div style="font-family:AmiriQuran,serif;font-size:20px;line-height:2.1">اللَّهُمَّ إِنِّي أَسْأَلُكَ فِي هَذَا الْيَوْمِ الطَّيِّبِ الْمُبَارَكِ أَنْ تَغْفِرَ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ، وَأَنْ تُصَلِّيَ وَتُسَلِّمَ عَلَى نَبِيِّنَا مُحَمَّدٍ.</div></div>'+
    '<div class="card" style="margin-top:10px"><div style="font-family:AmiriQuran,serif;font-size:20px;line-height:2.1">اللَّهُمَّ اغْفِرْ لَنَا وَلِوَالِدَيْنَا، وَارْحَمْنَا وَارْحَمْهُمْ، وَعَافِنَا وَعَافِهِمْ فِي الدُّنْيَا وَالْآخِرَةِ.</div></div>';
+  var slw=store.get('salawat',{});var td=new Date().toDateString();if(slw.d!==td)slw={d:td,n:0};
+  function drawSlw(){var e=$('#slwN');if(e)e.textContent=slw.n}
+  drawSlw();
+  $('#slwBtn').onclick=function(){slw.n++;store.set('salawat',slw);drawSlw();vibrate(18);toast('اللهم صلّ وسلم على نبينا محمد')};
+  $('#khfPlay').onclick=function(){PLAY.surah=18;PLAY.audio=null;PLAY.fb=false;renderPlayer();togglePlay()};
 });
 
 /* ---------- settings ---------- */
