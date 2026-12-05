@@ -124,11 +124,15 @@ function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMO
 
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null};
+function loadOne(n){
+  return fetch((n==='occ'?'occasions':n)+'.json').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+}
 function loadData(){
-  var names=['quran','adhkar','stories','duas','occ'];
-  return Promise.all(names.map(function(n){
-    return fetch((n==='occ'?'occasions':n)+'.json').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){})
-  }));
+  return Promise.all(['quran','occ'].map(loadOne)).then(function(){
+    Promise.all(['adhkar','stories','duas'].map(loadOne)).then(function(){
+      try{render()}catch(e){}
+    });
+  });
 }
 
 /* ---------- ui helpers ---------- */
