@@ -202,7 +202,7 @@ function renderPlayer(){
   var su=DATA.quran?DATA.quran.surahs[PLAY.surah-1]:{name:''};
   var src=surahSrc(PLAY.surah);
   p.innerHTML='<button class="ic" id="pPlay">'+ic(PLAY.playing?'pause':'play')+'</button>'+
-    '<div class="pinfo"><b>سورة '+esc(su.name)+'</b><span>'+esc(src.rec)+(src.fb?' · غير متوفرة لـ'+esc(src.owner):'')+'</span></div>'+
+    '<div class="pinfo"><b>سورة '+esc(su.name)+'</b><span>'+esc(src.rec)+(src.fb?' · صوت بديل':'')+'</span></div>'+
     '<button class="ic" id="pDl" aria-label="تحميل">'+ic('download')+'</button>'+
     '<button class="ic" id="pClose">'+ic('close')+'</button>';
   $('#pPlay').onclick=function(){togglePlay()};
@@ -733,7 +733,7 @@ route(/^settings$/,function(v){
    'الأذكار: حصن المسلم للشيخ سعيد بن علي بن وهف القحطاني.<br>'+
    'القصص والأدعية: من القرآن الكريم والصحيحين وكتب السيرة المعتمدة.<br>'+
    'المواقيت تُحسب على جهازك، والتطبيق يعمل بدون إنترنت بعد التثبيت.</div>'+
-   '<div class="card" style="margin-top:12px"><div style="font-weight:800">مساحة التلاوات المحفوظة</div><div class="small muted" id="storageTxt">جارٍ الحساب…</div></div>'+
+
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
   $$('#methods .chip').forEach(function(b){b.onclick=function(){S.method=b.getAttribute('data-m');saveS();render()}});
@@ -763,8 +763,9 @@ route(/^settings$/,function(v){
   $('#dlClear').onclick=function(){if(confirm('حذف كل التلاوات المحفوظة؟'))clearAudio()};
   countSaved().then(function(c){var e=document.getElementById('dlStat2');if(e)e.textContent=c+' سورة محفوظة (تعمل بدون إنترنت)'});
   if(navigator.storage&&navigator.storage.estimate){navigator.storage.estimate().then(function(est){
-    var mb=(est.usage/1048576).toFixed(0);var t=$('#storageTxt');if(t)t.textContent=mb+' ميجابايت محفوظة على جهازك (القرآن والتلاوات)';
-  }).catch(function(){var t=$('#storageTxt');if(t)t.textContent='غير متاح'})}
+    var mb=(est.usage/1048576).toFixed(0);var t=$('#dlStat2');
+    if(t)t.textContent=t.textContent+' · '+mb+' ميجابايت على جهازك';
+  }).catch(function(){})}
   $('#resetAll').onclick=function(){
     if(confirm('تصفير كل البيانات والإعدادات؟')){try{localStorage.clear()}catch(e){}location.reload()}
   };
