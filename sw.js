@@ -1,0 +1,32 @@
+const V='noor-v1';
+const SHELL=['./','index.html','style.css','app.js','manifest.webmanifest','splash.jpg',
+ 'icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png',
+ 'cairo.woff2','amiri-quran.woff2','splash.mp3',
+ 'quran.json','adhkar.json','stories.json','duas.json','occasions.json',
+ 'prophets.jpg','miracles.jpg','sahaba.jpg','sahabiyat.jpg','mothers.jpg','quranic.jpg','stories.jpg','friday.jpg'];
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='noor-audio-v1').map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+});
+self.addEventListener('fetch',e=>{
+  const req=e.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  if(url.hostname.indexOf('mp3quran')>=0){
+    e.respondWith(caches.open('noor-audio-v1').then(c=>c.match(req).then(hit=>hit||fetch(req).then(res=>{
+      if(res.ok||res.type==='opaque')c.put(req,res.clone());return res;
+    }))));
+    return;
+  }
+  if(url.origin===location.origin){
+    e.respondWith(caches.match(req).then(hit=>{
+      const net=fetch(req).then(res=>{
+        if(res.ok)caches.open(V).then(c=>c.put(req,res.clone()));
+        return res;
+      }).catch(()=>hit);
+      return hit||net;
+    }));
+  }
+});
