@@ -52,6 +52,18 @@ for x in pp:
     if fc[x['f']] == 1:
         add('sahaba', 'من ' + who + ' ' + prn + x['f'] + '؟', [x['n']] + S([y['n'] for y in pp if y['n'] != x['n']]),
             x['n'] + ' ' + hon + '، و' + x['f'] + '.', SA['source'])
+rl = Counter(x.get('rel','') for x in pp)
+for x in pp:
+    r = (x.get('rel') or '').strip()
+    if not r or rl[r] != 1 or len(r) < 12: continue
+    fem = x.get('g') == 'f'
+    who = 'الصحابية' if fem else 'الصحابي'
+    prn = 'التي' if fem else 'الذي'
+    ana = 'بأنها' if fem else 'بأنه'
+    hon = 'رضي الله عنها' if fem else 'رضي الله عنه'
+    add('sahaba', 'من ' + who + ' ' + prn + ' يُعرف ' + ana + ' ' + r + '؟',
+        [x['n']] + S([y['n'] for y in pp if y['n'] != x['n']]),
+        x['n'] + ' ' + hon + '، و' + x['f'] + '.', SA['source'])
 pr = PR['people']; mc = Counter(x['m'] for x in pr); pc = Counter(x['p'] for x in pr)
 for x in pr:
     if pc[x['p']] == 1:
