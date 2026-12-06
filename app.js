@@ -15,6 +15,7 @@ function applyTheme(){document.body.setAttribute('data-theme',S.theme);document.
 /* ---------- icons ---------- */
 var ICONS={
 home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/>',
+quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.2 1-1.2 1.9"/><circle cx="12" cy="17" r="1.05"/>',
 book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/>',
 beads:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="4.5" r="1.4"/><circle cx="12" cy="19.5" r="1.4"/><circle cx="4.5" cy="12" r="1.4"/><circle cx="19.5" cy="12" r="1.4"/>',
 stories:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-3a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H20z"/>',
@@ -124,9 +125,9 @@ var GMONTHS=['يناير','فبراير','مارس','أبريل','مايو','ي�
 function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMONTHS[date.getMonth()]+' '+date.getFullYear()}
 
 /* ---------- data ---------- */
-var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null,ayah:null};
+var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null,ayah:null,quiz:null};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=61').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=62').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function ensure(n){
   if(DATA[n])return Promise.resolve(DATA[n]);
@@ -153,7 +154,7 @@ function render(){
   var h=location.hash||'#/';
   var path=h.replace(/^#\/?/,'').split('/').filter(Boolean);
   var view=$('#view');
-  var _need=(path[0]==='quran')?'quran':(path[0]==='adhkar')?'adhkar':(path[0]==='duas')?'duas':(path[0]==='prophet')?'prophet':(path[0]==='stories')?'stories':null;
+  var _need=(path[0]==='quran')?'quran':(path[0]==='adhkar')?'adhkar':(path[0]==='duas')?'duas':(path[0]==='prophet')?'prophet':(path[0]==='stories')?'stories':(path[0]==='quiz')?'quiz':null;
   if(_need&&!DATA[_need]){ensure(_need)}
   var found=false;
   for(var i=0;i<ROUTES.length;i++){
@@ -338,7 +339,7 @@ route(/^$/,function(v){
     return (hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss};
   var g1=[['prayer','clock','المواقيت'],['qibla','compass','القبلة'],['tasbih','beads','السبحة'],['calendar','cal','التقويم']];
   var g2=[['stories/seerah','book','السيرة'],['stories','stories','القصص'],['prophet','card','النبي ﷺ'],['friday','mosque','الجمعة']];
-  var g3=[['adhkar','star','الأذكار'],['duas','dua','الأدعية']];
+  var g3=[['adhkar','star','الأذكار'],['duas','dua','الأدعية'],['quiz','quiz','فكر وجاوب']];
   var tg=function(a){return '<div class="tiles">'+a.map(function(x){return '<a class="tile" href="#/'+x[0]+'">'+ic(x[1])+'<span>'+x[2]+'</span></a>'}).join('')+'</div>'};
   v.innerHTML=
   '<div class="row" style="margin:8px 2px 14px"><div><div class="small muted">'+esc(gregText(today))+'</div>'+
@@ -353,7 +354,7 @@ route(/^$/,function(v){
   '<a class="pfban" href="#/prophet"><div class="pfban-t">بطاقة النبي ﷺ</div><div class="pfban-s">النسب والمولد والزوجات والأبناء والغزوات — بمراجعها</div></a>'+
   '<div class="sec-t">الوقت والعبادة<span>مواقيت وقبلة وسبحة وتقويم</span></div>'+tg(g1)+
   '<div class="sec-t">السيرة والقصص<span>سيرة النبي ﷺ وأصحابه والأنبياء</span></div>'+tg(g2)+
-  '<div class="sec-t">الذكر والدعاء<span>أذكار حصن المسلم وأدعية مأثورة</span></div>'+tg(g3)+
+  '<div class="sec-t">الذكر والعلم<span>أذكار وأدعية وأسئلة دينية</span></div>'+tg(g3)+
   (occ.length?'<div class="sec-t">مناسبات اليوم</div>'+occ.map(function(o){
      return '<div class="card" style="margin-bottom:10px"><div style="font-weight:800">'+esc(o.t)+'</div><div class="small muted" style="margin-top:4px">'+esc(o.x)+'</div></div>'}).join('')+
      '<div class="small muted" style="margin:-2px 2px 6px;line-height:1.8;opacity:.8">المصدر: صحيح البخاري وصحيح مسلم في فضل الأيام، ولطائف المعارف لابن رجب</div>':'')+
@@ -651,6 +652,7 @@ route(/^prophet$/,function(v){
 route(/^stories$/,function(v){
   if(!DATA.stories){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
   v.innerHTML='<a class="pfban" href="#/prophet"><div class="pfban-t">بطاقة النبي ﷺ</div><div class="pfban-s">الاسم والنسب والمولد والعمر والزوجات والأبناء والغزوات والوفاة — مع المصادر وذكر الخلاف</div></a>'+
+   '<a class="pfban" href="#/quiz" style="margin-bottom:12px"><div class="pfban-t">فكر وجاوب ⁉️</div><div class="pfban-s">أسئلة دينية باختيارات، مع شرح لكل إجابة — بلا نهاية ولا وقت</div></a>'+
    '<div class="sec-t">الأقسام<span>'+DATA.stories.cats.reduce(function(a,c){return a+c.items.length},0)+' قصة</span></div>'+
    '<div class="list">'+DATA.stories.cats.map(function(c){
      return '<a class="item" href="#/stories/'+c.id+'"><img class="thumb" loading="lazy" decoding="async" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
@@ -794,6 +796,45 @@ route(/^friday$/,function(v){
 
 /* ---------- settings ---------- */
 var THEMES=[['blue','أسود وأزرق'],['rose','أسود وروز'],['white','أسود وأبيض'],['gray','أسود ورمادي'],['beige','بيج'],['light','فاتح']];
+route(/^quiz$/,function(v){
+  if(!DATA.quiz){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
+  var Q=DATA.quiz.q,seen=store.get('quizSeen',[]);
+  if(!Array.isArray(seen))seen=[];
+  var pool=Q.filter(function(x){return seen.indexOf(x.id)<0});
+  if(!pool.length){seen=[];store.set('quizSeen',[]);pool=Q.slice()}
+  var item=pool[Math.floor(Math.random()*pool.length)];
+  var tp=(DATA.quiz.topics.filter(function(t){return t.id===item.t})[0]||{t:''}).t;
+  var right=store.get('quizRight',0),wrong=store.get('quizWrong',0);
+  v.innerHTML='<div class="sec-t">فكر وجاوب ⁉️<span>'+esc(tp)+'</span></div>'+
+   '<div class="card quizcard"><div class="qq">'+esc(item.q)+'</div>'+
+   '<div class="qopts" id="qopts">'+item.o.map(function(o,i){return '<button class="qopt" data-i="'+i+'">'+esc(o)+'</button>'}).join('')+'</div>'+
+   '<div id="qres"></div></div>'+
+   '<div class="small muted" style="margin:10px 2px;display:flex;justify-content:space-between"><span>'+Q.length+' سؤال في البنك</span><span id="qstats">صح: '+right+' · غلط: '+wrong+'</span></div>'+
+   '<div style="height:96px"></div>';
+  var done=false;
+  function answer(i){
+    if(done)return; done=true;
+    var ok=(i===item.a);
+    $$('#qopts .qopt').forEach(function(b,k){
+      b.disabled=true;
+      if(k===item.a)b.classList.add('ok');
+      if(k===i&&!ok)b.classList.add('no');
+    });
+    if(ok){right++;store.set('quizRight',right)}else{wrong++;store.set('quizWrong',wrong)}
+    var s2=seen.slice(); s2.push(item.id); store.set('quizSeen',s2);
+    vibrate(ok?15:30);
+    document.getElementById('qres').innerHTML='<div class="qexp '+(ok?'ok':'no')+'">'+
+      '<div class="qh">'+(ok?'إجابة صحيحة ✓':'إجابة غير صحيحة ✗')+'</div>'+
+      (ok?'':'<div class="qright">الجواب الصح: '+esc(item.o[item.a])+'</div>')+
+      '<div class="qe">'+esc(item.e)+'</div>'+
+      (item.s?'<div class="qs">المصدر: '+esc(item.s)+'</div>':'')+
+      '<button class="btn primary" id="qnext" style="margin-top:12px">سؤال جديد '+ic('chevL')+'</button></div>';
+    document.getElementById('qnext').onclick=function(){go('#/quiz')};
+    var st=document.getElementById('qstats'); if(st)st.textContent='صح: '+right+' · غلط: '+wrong;
+  }
+  $$('#qopts .qopt').forEach(function(b){b.onclick=function(){answer(parseInt(b.getAttribute('data-i'),10))}});
+});
+
 route(/^settings$/,function(v){
   v.innerHTML='<div class="sec-t">الإعدادات</div>'+
    '<div class="card"><div style="font-weight:800;margin-bottom:10px">المظهر</div><div class="chips" id="themes">'+
