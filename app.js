@@ -126,7 +126,7 @@ function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMO
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=56').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=57').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function loadData(){
   return Promise.all(['quran','occ'].map(loadOne)).then(function(){
@@ -333,7 +333,7 @@ route(/^$/,function(v){
   if(!np.tomorrow&&tgt.getTime()<Date.now())tgt.setDate(tgt.getDate()+1);
   var cd=function(){var l=Math.max(0,(tgt.getTime()-Date.now())/1000);var hh=Math.floor(l/3600),mm=Math.floor((l-hh*3600)/60),ss=Math.floor(l-hh*3600-mm*60);
     return (hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss};
-  var tiles=[['prayer','clock','المواقيت'],['qibla','compass','القبلة'],['tasbih','beads','السبحة'],['calendar','cal','التقويم'],
+  var tiles=[['stories/seerah','book','السيرة'],['prayer','clock','المواقيت'],['qibla','compass','القبلة'],['tasbih','beads','السبحة'],['calendar','cal','التقويم'],
              ['adhkar','star','الأذكار'],['stories','stories','القصص'],['duas','dua','الأدعية'],['friday','mosque','الجمعة'],['prophet','card','النبي ﷺ']];
   v.innerHTML=
   '<div class="row" style="margin:8px 2px 14px"><div><div class="small muted">'+esc(gregText(today))+'</div>'+
@@ -620,7 +620,10 @@ var CATIMG={prophets:'prophets.jpg',miracles:'miracles.jpg',sahaba:'sahaba.jpg',
 route(/^prophet$/,function(v){
   var P=DATA.prophet;
   if(!P){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
-  v.innerHTML='<div class="card hero grad" style="margin-bottom:12px"><div class="lbl">تعريف بالنبي ﷺ</div>'+
+  var _se=DATA.stories?(DATA.stories.cats.filter(function(c){return c.id==='seerah'})[0]||{items:[]}):{items:[]};
+  v.innerHTML='<a class="pfban" href="#/stories/seerah" style="margin-bottom:12px"><div class="pfban-t">السيرة النبوية كاملة</div>'+
+   '<div class="pfban-s">'+_se.items.length+' فصلًا مرتبة على سني البعثة والهجرة — من المولد إلى الوفاة، بأجزاء مرقّمة</div></a>'+
+   '<div class="card hero grad" style="margin-bottom:12px"><div class="lbl">تعريف بالنبي ﷺ</div>'+
    '<div class="next" style="font-size:27px">محمد ﷺ</div>'+
    '<div class="at">رسول الله إلى الناس كافة</div>'+
    '<div class="chips" style="margin-top:14px">'+P.chips.map(function(c){return '<span class="chip on" style="pointer-events:none">'+esc(c)+'</span>'}).join('')+'</div></div>'+
@@ -639,7 +642,7 @@ route(/^prophet$/,function(v){
 route(/^stories$/,function(v){
   if(!DATA.stories){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
   v.innerHTML='<a class="pfban" href="#/prophet"><div class="pfban-t">بطاقة النبي ﷺ</div><div class="pfban-s">الاسم والنسب والمولد والعمر والزوجات والأبناء والغزوات والوفاة — مع المصادر وذكر الخلاف</div></a>'+
-   '<div class="sec-t">القصص والعِبر<span>'+DATA.stories.cats.reduce(function(a,c){return a+c.items.length},0)+' قصة</span></div>'+
+   '<div class="sec-t">الأقسام<span>'+DATA.stories.cats.reduce(function(a,c){return a+c.items.length},0)+' قصة</span></div>'+
    '<div class="list">'+DATA.stories.cats.map(function(c){
      return '<a class="item" href="#/stories/'+c.id+'"><img class="thumb" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
        '<div style="flex:1"><div class="ttl">'+esc(c.t)+'</div><div class="sub">'+esc(c.d)+'</div></div>'+
