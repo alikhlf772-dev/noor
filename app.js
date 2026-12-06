@@ -126,14 +126,14 @@ function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMO
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=58').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=59').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+}
+function ensure(n){
+  if(DATA[n])return Promise.resolve(DATA[n]);
+  return loadOne(n).then(function(){try{render()}catch(e){}return DATA[n]});
 }
 function loadData(){
-  return Promise.all(['quran','occ'].map(loadOne)).then(function(){
-    Promise.all(['adhkar','stories','duas','prophet'].map(loadOne)).then(function(){
-      try{render()}catch(e){}
-    });
-  });
+  return loadOne('occ').then(function(){try{render()}catch(e){}});
 }
 
 /* ---------- ui helpers ---------- */
@@ -153,6 +153,8 @@ function render(){
   var h=location.hash||'#/';
   var path=h.replace(/^#\/?/,'').split('/').filter(Boolean);
   var view=$('#view');
+  var _need=(path[0]==='quran')?'quran':(path[0]==='adhkar')?'adhkar':(path[0]==='duas')?'duas':(path[0]==='prophet')?'prophet':(path[0]==='stories')?'stories':null;
+  if(_need&&!DATA[_need]){ensure(_need)}
   var found=false;
   for(var i=0;i<ROUTES.length;i++){
     var m=ROUTES[i].re.exec(path.join('/'));
@@ -333,8 +335,10 @@ route(/^$/,function(v){
   if(!np.tomorrow&&tgt.getTime()<Date.now())tgt.setDate(tgt.getDate()+1);
   var cd=function(){var l=Math.max(0,(tgt.getTime()-Date.now())/1000);var hh=Math.floor(l/3600),mm=Math.floor((l-hh*3600)/60),ss=Math.floor(l-hh*3600-mm*60);
     return (hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss};
-  var tiles=[['stories/seerah','book','السيرة'],['prayer','clock','المواقيت'],['qibla','compass','القبلة'],['tasbih','beads','السبحة'],['calendar','cal','التقويم'],
-             ['adhkar','star','الأذكار'],['stories','stories','القصص'],['duas','dua','الأدعية'],['friday','mosque','الجمعة'],['prophet','card','النبي ﷺ']];
+  var g1=[['prayer','clock','المواقيت'],['qibla','compass','القبلة'],['tasbih','beads','السبحة'],['calendar','cal','التقويم']];
+  var g2=[['stories/seerah','book','السيرة'],['stories','stories','القصص'],['prophet','card','النبي ﷺ'],['friday','mosque','الجمعة']];
+  var g3=[['adhkar','star','الأذكار'],['duas','dua','الأدعية']];
+  var tg=function(a){return '<div class="tiles">'+a.map(function(x){return '<a class="tile" href="#/'+x[0]+'">'+ic(x[1])+'<span>'+x[2]+'</span></a>'}).join('')+'</div>'};
   v.innerHTML=
   '<div class="row" style="margin:8px 2px 14px"><div><div class="small muted">'+esc(gregText(today))+'</div>'+
    '<div style="font-size:20px;font-weight:800;margin-top:2px">'+esc(greeting())+' 🤍</div></div></div>'+
@@ -344,9 +348,12 @@ route(/^$/,function(v){
    '<div class="dates"><div><b>'+hijri(today).d+' '+esc(hijri(today).name)+'</b><i>'+hijri(today).y+' هـ · التاريخ الهجري</i></div>'+
    '<div><b>'+today.getDate()+' '+GMONTHS[today.getMonth()]+' '+today.getFullYear()+'</b><i>التاريخ الميلادي</i></div></div></div>'+
   '<a class="pfban" href="#/prophet"><div class="pfban-t">بطاقة النبي ﷺ</div><div class="pfban-s">النسب والمولد والزوجات والأبناء والغزوات — بمراجعها</div></a>'+
-  '<div class="tiles">'+tiles.map(function(x){return '<a class="tile" href="#/'+x[0]+'">'+ic(x[1])+'<span>'+x[2]+'</span></a>'}).join('')+'</div>'+
+  '<div class="sec-t">الوقت والعبادة<span>مواقيت وقبلة وسبحة وتقويم</span></div>'+tg(g1)+
+  '<div class="sec-t">السيرة والقصص<span>سيرة النبي ﷺ وأصحابه والأنبياء</span></div>'+tg(g2)+
+  '<div class="sec-t">الذكر والدعاء<span>أذكار حصن المسلم وأدعية مأثورة</span></div>'+tg(g3)+
   (occ.length?'<div class="sec-t">مناسبات اليوم</div>'+occ.map(function(o){
-     return '<div class="card" style="margin-bottom:10px"><div style="font-weight:800">'+esc(o.t)+'</div><div class="small muted" style="margin-top:4px">'+esc(o.x)+'</div></div>'}).join(''):'')+
+     return '<div class="card" style="margin-bottom:10px"><div style="font-weight:800">'+esc(o.t)+'</div><div class="small muted" style="margin-top:4px">'+esc(o.x)+'</div></div>'}).join('')+
+     '<div class="small muted" style="margin:-2px 2px 6px;line-height:1.8;opacity:.8">المصدر: صحيح البخاري وصحيح مسلم في فضل الأيام، ولطائف المعارف لابن رجب</div>':'')+
   (ay?'<div class="sec-t">آية اليوم</div><div class="card"><div style="font-family:AmiriQuran,serif;font-size:23px;line-height:2">'+esc(ay.t)+'</div>'+
      '<div class="small muted" style="margin-top:8px;font-weight:700">'+esc(ay.r)+'</div></div>':'')+
   '<div style="height:14px"></div>';
@@ -644,7 +651,7 @@ route(/^stories$/,function(v){
   v.innerHTML='<a class="pfban" href="#/prophet"><div class="pfban-t">بطاقة النبي ﷺ</div><div class="pfban-s">الاسم والنسب والمولد والعمر والزوجات والأبناء والغزوات والوفاة — مع المصادر وذكر الخلاف</div></a>'+
    '<div class="sec-t">الأقسام<span>'+DATA.stories.cats.reduce(function(a,c){return a+c.items.length},0)+' قصة</span></div>'+
    '<div class="list">'+DATA.stories.cats.map(function(c){
-     return '<a class="item" href="#/stories/'+c.id+'"><img class="thumb" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
+     return '<a class="item" href="#/stories/'+c.id+'"><img class="thumb" loading="lazy" decoding="async" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
        '<div style="flex:1"><div class="ttl">'+esc(c.t)+'</div><div class="sub">'+esc(c.d)+'</div></div>'+
        '<div class="end"><span class="badge">'+c.items.length+'</span></div></a>'}).join('')+'</div>'+
    '<div class="card small muted" style="margin-top:16px;line-height:1.9">القصص مجموعة من القرآن الكريم وكتب الحديث والسيرة المعتمدة، والصورة رمزية تعبيرية لا تُظهر الأنبياء ولا الصحابة.</div>';
@@ -654,7 +661,7 @@ route(/^stories\/([a-z]+)$/,function(v,m){
   var c=findStoryCat(m[1]);
   if(!c){v.innerHTML=nf('القسم غير موجود');return}
   v.innerHTML='<a class="back" href="#/stories">'+ic('chevL')+' كل الأقسام</a>'+
-   '<div class="card" style="padding:0;overflow:hidden;margin-bottom:14px"><img class="hero-img" style="height:130px;border:0;border-radius:0;margin:0" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
+   '<div class="card" style="padding:0;overflow:hidden;margin-bottom:14px"><img class="hero-img" loading="lazy" decoding="async" style="height:130px;border:0;border-radius:0;margin:0" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
    '<div style="padding:14px 16px"><div style="font-weight:800;font-size:17px">'+esc(c.t)+'</div><div class="small muted">'+esc(c.d)+'</div></div></div>'+
    '<div class="list">'+c.items.map(function(it){
      return '<a class="item" href="#/stories/'+c.id+'/'+it.id+'"><div style="flex:1"><div class="ttl">'+esc(it.t)+'</div>'+
@@ -700,7 +707,7 @@ route(/^stories\/([a-z]+)\/(.+)$/,function(v,m){
   if(it.ch&&it.ch.length){
     var key=c.id+'/'+it.id,p=storyProg(key),done=p.c>0;
     v.innerHTML='<a class="back" href="#/stories/'+c.id+'">'+ic('chevL')+' '+esc(c.t)+'</a>'+
-     '<img class="hero-img" style="height:110px" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
+     '<img class="hero-img" loading="lazy" decoding="async" style="height:110px" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
      '<h2 style="font-size:22px;margin:2px 0 2px">'+esc(it.t)+'</h2>'+
      (it.s?'<div class="small muted" style="margin-bottom:10px">'+esc(it.s)+'</div>':'')+wnote(it)+
      (it.m?'<div class="card" style="margin-bottom:12px"><div class="small muted" style="font-weight:700">المعجزة</div><div style="margin-top:4px">'+esc(it.m)+'</div></div>':'')+
