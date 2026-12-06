@@ -127,13 +127,13 @@ function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMO
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null,ayah:null,quiz:null,quizShard:null,quizTries:0};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=64').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=65').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function loadShard(cb){
   var sh=(DATA.quiz&&DATA.quiz.shards)||[];
   if(!sh.length){cb&&cb();return}
   var pick=sh[Math.floor(Math.random()*sh.length)];
-  fetch(pick+'?v=64').then(function(r){return r.json()}).then(function(j){DATA.quizShard={name:pick,q:j.q||[]}})
+  fetch(pick+'?v=65').then(function(r){return r.json()}).then(function(j){DATA.quizShard={name:pick,q:j.q||[]}})
     .catch(function(){DATA.quizShard={name:pick,q:[]}}).then(function(){cb&&cb()});
 }
 function ensure(n){
@@ -823,7 +823,7 @@ route(/^quiz$/,function(v){
    '<div class="card quizcard"><div class="qq">'+esc(item.q)+'</div>'+
    '<div class="qopts" id="qopts">'+item.o.map(function(o,i){return '<button class="qopt" data-i="'+i+'">'+esc(o)+'</button>'}).join('')+'</div>'+
    '<div id="qres"></div></div>'+
-   '<div class="small muted" style="margin:10px 2px;display:flex;justify-content:space-between"><span>'+Q.length+' سؤال في البنك</span><span id="qstats">صح: '+right+' · غلط: '+wrong+'</span></div>'+
+   '<div class="small muted" style="margin:10px 2px;display:flex;justify-content:space-between"><span>'+(DATA.quiz.n||bank.length)+' سؤال في البنك</span><span id="qstats">صح: '+right+' · غلط: '+wrong+'</span></div>'+
    '<div style="height:96px"></div>';
   var done=false;
   function answer(i){
