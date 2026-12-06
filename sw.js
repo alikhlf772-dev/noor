@@ -1,5 +1,5 @@
-const V='noor-v17';
-const VQ='?v=17';
+const V='noor-v18';
+const VQ='?v=18';
 const SHELL=['./','index.html','style.css'+VQ,'app.js'+VQ,'manifest.webmanifest','splash.jpg',
  'icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png',
  'cairo.woff2','amiri-quran.woff2','splash.mp3','adhan.mp3',
