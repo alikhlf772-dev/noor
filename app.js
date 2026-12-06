@@ -635,10 +635,59 @@ route(/^stories\/([a-z]+)$/,function(v,m){
      return '<a class="item" href="#/stories/'+c.id+'/'+it.id+'"><div style="flex:1"><div class="ttl">'+esc(it.t)+'</div>'+
        '<div class="sub">'+esc(it.s||'')+'</div></div><div class="end">'+ic('chevL')+'</div></a>'}).join('')+'</div>';
 });
+function storyProgAll(){return store.get('storyProg',{})}
+function storyProg(key){var all=storyProgAll();return all[key]||{c:0}}
+function setStoryProg(key,i){var all=storyProgAll();all[key]={c:i,ts:Date.now()};store.set('storyProg',all)}
+function findStory(cat,id){var c=findStoryCat(cat);if(!c)return null;return c.items.filter(function(x){return x.id===id})[0]||null}
+
+route(/^stories\/([a-z]+)\/([^\/]+)\/(\d+)$/,function(v,m){
+  var c=findStoryCat(m[1]),it=findStory(m[1],m[2]);
+  if(!c||!it||!it.ch){v.innerHTML='<div class="empty">غير موجود</div>';return}
+  var i=parseInt(m[3],10);
+  if(i<0)i=0; if(i>=it.ch.length)i=it.ch.length-1;
+  setStoryProg(c.id+'/'+it.id,i);
+  var ch=it.ch[i];
+  v.innerHTML='<a class="back" href="#/stories/'+c.id+'/'+it.id+'">'+ic('chevL')+' '+esc(it.t)+'</a>'+
+   '<div class="small muted" style="display:flex;justify-content:space-between;margin-bottom:6px"><span>الفصل '+(i+1)+' من '+it.ch.length+'</span><span>'+esc(ch.t)+'</span></div>'+
+   '<div class="prog"><i style="width:'+Math.round((i+1)/it.ch.length*100)+'%"></i></div>'+
+   '<h2 style="font-size:22px;margin:16px 0 4px;line-height:1.5">'+esc(ch.t)+'</h2>'+
+   (ch.p||[]).map(function(p){return '<p class="para">'+esc(p)+'</p>'}).join('')+
+   (ch.v||[]).map(function(x){return '<div class="vblock"><div class="vt">'+esc(x.t)+'</div><div class="vr">'+esc(x.r)+'</div></div>'}).join('')+
+   '<div class="row" style="gap:10px;margin-top:22px">'+
+     (i>0?'<button class="btn" id="chPrev" style="flex:1">'+ic('prev')+' السابق</button>':'')+
+     (i<it.ch.length-1?'<button class="btn primary" id="chNext" style="flex:1">الفصل التالي '+ic('chevL')+'</button>':'<button class="btn primary" id="chEnd" style="flex:1">تمّت القصة</button>')+
+   '</div>'+
+   '<div class="small muted" style="margin-top:18px;line-height:1.8">المصدر: '+esc(it.src||'')+'</div>'+
+   '<div style="height:24px"></div>';
+  if($('#chPrev'))$('#chPrev').onclick=function(){go('#/stories/'+c.id+'/'+it.id+'/'+(i-1))};
+  if($('#chNext'))$('#chNext').onclick=function(){go('#/stories/'+c.id+'/'+it.id+'/'+(i+1))};
+  if($('#chEnd'))$('#chEnd').onclick=function(){toast('تمّت القصة كاملة');go('#/stories/'+c.id+'/'+it.id)};
+});
+
 route(/^stories\/([a-z]+)\/(.+)$/,function(v,m){
   var c=findStoryCat(m[1]);if(!c){v.innerHTML='<div class="empty">غير موجود</div>';return}
   var it=c.items.filter(function(x){return x.id===m[2]})[0];
   if(!it){v.innerHTML='<div class="empty">غير موجود</div>';return}
+  if(it.ch&&it.ch.length){
+    var key=c.id+'/'+it.id,p=storyProg(key),done=p.c>0;
+    v.innerHTML='<a class="back" href="#/stories/'+c.id+'">'+ic('chevL')+' '+esc(c.t)+'</a>'+
+     '<img class="hero-img" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
+     '<h2 style="font-size:22px;margin:2px 0 2px">'+esc(it.t)+'</h2>'+
+     (it.s?'<div class="small muted" style="margin-bottom:10px">'+esc(it.s)+'</div>':'')+
+     (it.m?'<div class="card" style="margin-bottom:12px"><div class="small muted" style="font-weight:700">المعجزة</div><div style="margin-top:4px">'+esc(it.m)+'</div></div>':'')+
+     '<a class="btn primary" href="#/stories/'+c.id+'/'+it.id+'/'+p.c+'" style="display:block;text-align:center;margin-bottom:16px">'+(done?'متابعة القراءة من الفصل '+(p.c+1):'ابدأ القراءة')+'</a>'+
+     '<div class="sec-t">فصول القصة<span>'+it.ch.length+' فصلاً</span></div>'+
+     '<div class="list">'+it.ch.map(function(ch,i){
+       var cur=(i===p.c);
+       return '<a class="item" href="#/stories/'+c.id+'/'+it.id+'/'+i+'"><div class="badge" style="width:32px;height:32px;display:grid;place-items:center;border-radius:10px'+(cur?';background:var(--accent);color:#fff':'')+'">'+(i+1)+'</div>'+
+         '<div style="flex:1"><div class="ttl">'+esc(ch.t)+'</div><div class="sub">'+(cur?'أنت هنا':'اضغط للقراءة')+'</div></div>'+
+         '<div class="end">'+ic('chevL')+'</div></a>'}).join('')+'</div>'+
+     ((it.v||[]).length?'<div class="sec-t">آيات القصة</div>':'')+
+     (it.v||[]).map(function(x){return '<div class="vblock"><div class="vt">'+esc(x.t)+'</div><div class="vr">'+esc(x.r)+'</div></div>'}).join('')+
+     '<div class="small muted" style="margin-top:14px">المصدر: '+esc(it.src||'')+'</div>'+
+     '<div style="height:20px"></div>';
+    return;
+  }
   v.innerHTML='<a class="back" href="#/stories/'+c.id+'">'+ic('chevL')+' '+esc(c.t)+'</a>'+
    '<img class="hero-img" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
    '<h2 style="font-size:21px;margin:2px 0 2px">'+esc(it.t)+'</h2>'+
