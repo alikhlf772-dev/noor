@@ -1,8 +1,9 @@
-const V='noor-v10';
-const SHELL=['./','index.html','style.css','app.js','manifest.webmanifest','splash.jpg',
+const V='noor-v12';
+const VQ='?v=12';
+const SHELL=['./','index.html','style.css'+VQ,'app.js'+VQ,'manifest.webmanifest','splash.jpg',
  'icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png',
  'cairo.woff2','amiri-quran.woff2','splash.mp3','adhan.mp3',
- 'quran.json','adhkar.json','stories.json','duas.json','occasions.json','prophet.json',
+ 'quran.json'+VQ,'adhkar.json'+VQ,'stories.json'+VQ,'duas.json'+VQ,'occasions.json'+VQ,'prophet.json'+VQ,
  'prophets.jpg','miracles.jpg','sahaba.jpg','sahabiyat.jpg','mothers.jpg','quranic.jpg','stories.jpg','friday.jpg'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
