@@ -126,7 +126,7 @@ function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMO
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=29').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=30').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function loadData(){
   return Promise.all(['quran','occ'].map(loadOne)).then(function(){
@@ -343,6 +343,7 @@ route(/^$/,function(v){
    '<div class="cd" id="cd">'+cd()+'</div></div>'+
    '<div class="dates"><div><b>'+hijri(today).d+' '+esc(hijri(today).name)+'</b><i>'+hijri(today).y+' هـ · التاريخ الهجري</i></div>'+
    '<div><b>'+today.getDate()+' '+GMONTHS[today.getMonth()]+' '+today.getFullYear()+'</b><i>التاريخ الميلادي</i></div></div></div>'+
+  '<a class="pfban" href="#/prophet"><div class="pfban-t">بطاقة النبي ﷺ</div><div class="pfban-s">النسب والمولد والزوجات والأبناء والغزوات — بمراجعها</div></a>'+
   '<div class="tiles">'+tiles.map(function(x){return '<a class="tile" href="#/'+x[0]+'">'+ic(x[1])+'<span>'+x[2]+'</span></a>'}).join('')+'</div>'+
   (occ.length?'<div class="sec-t">مناسبات اليوم</div>'+occ.map(function(o){
      return '<div class="card" style="margin-bottom:10px"><div style="font-weight:800">'+esc(o.t)+'</div><div class="small muted" style="margin-top:4px">'+esc(o.x)+'</div></div>'}).join(''):'')+
@@ -637,7 +638,8 @@ route(/^prophet$/,function(v){
 
 route(/^stories$/,function(v){
   if(!DATA.stories){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
-  v.innerHTML='<div class="sec-t">القصص والعِبر<span>'+DATA.stories.cats.reduce(function(a,c){return a+c.items.length},0)+' قصة</span></div>'+
+  v.innerHTML='<a class="pfban" href="#/prophet"><div class="pfban-t">بطاقة النبي ﷺ</div><div class="pfban-s">الاسم والنسب والمولد والعمر والزوجات والأبناء والغزوات والوفاة — مع المصادر وذكر الخلاف</div></a>'+
+   '<div class="sec-t">القصص والعِبر<span>'+DATA.stories.cats.reduce(function(a,c){return a+c.items.length},0)+' قصة</span></div>'+
    '<div class="list">'+DATA.stories.cats.map(function(c){
      return '<a class="item" href="#/stories/'+c.id+'"><img class="thumb" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
        '<div style="flex:1"><div class="ttl">'+esc(c.t)+'</div><div class="sub">'+esc(c.d)+'</div></div>'+
@@ -694,17 +696,17 @@ route(/^stories\/([a-z]+)\/(.+)$/,function(v,m){
   if(it.ch&&it.ch.length){
     var key=c.id+'/'+it.id,p=storyProg(key),done=p.c>0;
     v.innerHTML='<a class="back" href="#/stories/'+c.id+'">'+ic('chevL')+' '+esc(c.t)+'</a>'+
-     '<img class="hero-img" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
+     '<img class="hero-img" style="height:110px" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
      '<h2 style="font-size:22px;margin:2px 0 2px">'+esc(it.t)+'</h2>'+
      (it.s?'<div class="small muted" style="margin-bottom:10px">'+esc(it.s)+'</div>':'')+wnote(it)+
      (it.m?'<div class="card" style="margin-bottom:12px"><div class="small muted" style="font-weight:700">المعجزة</div><div style="margin-top:4px">'+esc(it.m)+'</div></div>':'')+
-     '<a class="btn primary" href="#/stories/'+c.id+'/'+it.id+'/'+p.c+'" style="display:block;text-align:center;margin-bottom:16px">'+(done?'متابعة القراءة من الجزء '+(p.c+1):'ابدأ القراءة')+'</a>'+
      '<div class="sec-t">أجزاء القصة<span>'+it.ch.length+' أجزاء</span></div>'+
      '<div class="list">'+it.ch.map(function(ch,i){
        var cur=(i===p.c);
        return '<a class="item" href="#/stories/'+c.id+'/'+it.id+'/'+i+'"><div class="badge" style="width:32px;height:32px;display:grid;place-items:center;border-radius:10px'+(cur?';background:var(--accent);color:#fff':'')+'">'+(i+1)+'</div>'+
          '<div style="flex:1"><div class="ttl">'+esc(ch.t)+'</div><div class="sub">'+wc(ch.p)+' كلمة'+(cur?' · أنت هنا':'')+'</div></div>'+
          '<div class="end">'+ic('chevL')+'</div></a>'}).join('')+'</div>'+
+     '<a class="btn primary" href="#/stories/'+c.id+'/'+it.id+'/'+p.c+'" style="display:block;text-align:center;margin:14px 0 16px">'+(done?'متابعة القراءة من الجزء '+(p.c+1):'ابدأ القراءة من الجزء الأول')+'</a>'+
      ((it.v||[]).length?'<div class="sec-t">آيات القصة</div>':'')+
      (it.v||[]).map(function(x){return '<div class="vblock"><div class="vt">'+esc(x.t)+'</div><div class="vr">'+esc(x.r)+'</div></div>'}).join('')+
      '<div class="small muted" style="margin-top:14px">المصدر: '+esc(it.src||'')+'</div>'+

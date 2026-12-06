@@ -13,7 +13,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="نُور">
-<link rel="stylesheet" href="style.css?v=29">
+<script>
+(function(){try{
+ var V='30',k='noorVer',old=localStorage.getItem(k);
+ if(old!==V){localStorage.setItem(k,V);
+  if(window.caches&&caches.keys)caches.keys().then(function(ks){ks.forEach(function(n){if(n.indexOf('noor-')===0)caches.delete(n)})}).catch(function(){});
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})}).catch(function(){});
+  var gk='noorReload'+V;
+  if(old&&!sessionStorage.getItem(gk)){sessionStorage.setItem(gk,'1');location.replace(location.pathname+'?v='+V);}
+ }
+}catch(e){}})();
+</script>
+<link rel="stylesheet" href="style.css?v=30">
 </head>
 <body data-theme="blue">
 <div id="splash">
@@ -39,6 +50,6 @@
 <div id="player" class="hidden"></div>
 <div id="sheet" class="hidden"></div>
 <div id="toast"></div>
-<script src="app.js?v=29"></script>
+<script src="app.js?v=30"></script>
 </body>
 </html>
