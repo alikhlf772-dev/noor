@@ -127,7 +127,7 @@ function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMO
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null,ayah:null,quiz:null};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=62').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=63').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function ensure(n){
   if(DATA[n])return Promise.resolve(DATA[n]);
@@ -829,7 +829,7 @@ route(/^quiz$/,function(v){
       '<div class="qe">'+esc(item.e)+'</div>'+
       (item.s?'<div class="qs">المصدر: '+esc(item.s)+'</div>':'')+
       '<button class="btn primary" id="qnext" style="margin-top:12px">سؤال جديد '+ic('chevL')+'</button></div>';
-    document.getElementById('qnext').onclick=function(){go('#/quiz')};
+    document.getElementById('qnext').onclick=function(){render();window.scrollTo(0,0)};
     var st=document.getElementById('qstats'); if(st)st.textContent='صح: '+right+' · غلط: '+wrong;
   }
   $$('#qopts .qopt').forEach(function(b){b.onclick=function(){answer(parseInt(b.getAttribute('data-i'),10))}});
