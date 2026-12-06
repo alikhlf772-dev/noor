@@ -39,14 +39,19 @@ for p in mk: add('seerah', 'أي هؤلاء أسلم بمكة من السابق�
 for p in md: add('seerah', 'أي هؤلاء من الأنصار الذين أسلموا بالمدينة؟', [p] + S(mk), p + ' رضي الله عنه من الأنصار الذين أسلموا بالمدينة.', SE['source'])
 pp = SA['people']; lq = Counter(x['l'] for x in pp); fc = Counter(x['f'] for x in pp)
 for x in pp:
-    if lq[x['l']] == 1 and 'العشرة' not in x['l']:
-        add('sahaba', 'من الصحابي الذي لُقّب بـ«' + x['l'] + '»؟', [x['n']] + S([y['n'] for y in pp if y['n'] != x['n']]),
-            x['n'] + ' رضي الله عنه لُقّب بـ«' + x['l'] + '»، و' + x['f'] + '.', SA['source'])
-        add('sahaba', 'بماذا لُقّب ' + x['n'] + ' رضي الله عنه؟', [x['l']] + S([y['l'] for y in pp if y['l'] != x['l']]),
+    fem = x.get('g') == 'f'
+    hon = 'رضي الله عنها' if fem else 'رضي الله عنه'
+    who = 'الصحابية' if fem else 'الصحابي'
+    rel2 = 'التي' if fem else 'الذي'
+    prn = ('المشهورة بأنها ' if fem else 'المشهور بأنه ')
+    if lq[x['l']] == 1 and x['l'] and 'العشرة' not in x['l']:
+        add('sahaba', 'من ' + who + ' ' + rel2 + ' لُقّب بـ«' + x['l'] + '»؟', [x['n']] + S([y['n'] for y in pp if y['n'] != x['n']]),
+            x['n'] + ' ' + hon + ' لُقّب بـ«' + x['l'] + '»، و' + x['f'] + '.', SA['source'])
+        add('sahaba', 'بماذا لُقّب ' + x['n'] + ' ' + hon + '؟', [x['l']] + S([y['l'] for y in pp if y['l'] != x['l'] and y['l']]),
             'لُقّب ' + x['n'] + ' بـ«' + x['l'] + '».', SA['source'])
     if fc[x['f']] == 1:
-        add('sahaba', 'من الصحابي المشهور بأنه ' + x['f'] + '؟', [x['n']] + S([y['n'] for y in pp if y['n'] != x['n']]),
-            x['n'] + ' رضي الله عنه، و' + x['f'] + '.', SA['source'])
+        add('sahaba', 'من ' + who + ' ' + prn + x['f'] + '؟', [x['n']] + S([y['n'] for y in pp if y['n'] != x['n']]),
+            x['n'] + ' ' + hon + '، و' + x['f'] + '.', SA['source'])
 pr = PR['people']; mc = Counter(x['m'] for x in pr); pc = Counter(x['p'] for x in pr)
 for x in pr:
     if pc[x['p']] == 1:
@@ -67,6 +72,15 @@ for x in mo:
         'هي ' + x['n'] + ' رضي الله عنها، و' + x['f'] + '.', MO['source'])
     add('seerah', 'أي أمهات المؤمنين يُقال عنها: «' + x['f'] + '»؟', [x['n']] + S([y['n'] for y in mo if y['n'] != x['n']]),
         'هي ' + x['n'] + ' رضي الله عنها، ' + x['rel'] + '.', MO['source'])
+bt = SE.get('battles', [])
+ALLN = sorted(set([str(x['m']) for x in bt if x.get('m')] + [str(x['e']) for x in bt if x.get('e')]))
+for b in bt:
+    if b.get('m'):
+        add('seerah', 'كم كان عدد المسلمين في ' + b['n'] + '؟', [str(b['m'])] + S([v for v in ALLN if v != str(b['m'])]),
+            'كان عدد المسلمين في ' + b['n'] + ' نحو ' + str(b['m']) + '، سنة ' + str(b['y']) + ' هـ.', SE['source'])
+    if b.get('e'):
+        add('seerah', 'كم كان عدد المشركين في ' + b['n'] + '؟', [str(b['e'])] + S([v for v in ALLN if v != str(b['e'])]),
+            'كان عدد المشركين في ' + b['n'] + ' نحو ' + str(b['e']) + '.', SE['source'])
 ss = ST['stories']; sc = Counter(x['s'] for x in ss)
 for x in ss:
     add('quran', 'في أي سورة وردت قصة ' + x['t'] + '؟', [x['s']] + S([y['s'] for y in ss if y['s'] != x['s']]),
