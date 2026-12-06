@@ -126,7 +126,7 @@ function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMO
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=21').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=22').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function loadData(){
   return Promise.all(['quran','occ'].map(loadOne)).then(function(){
@@ -632,7 +632,7 @@ route(/^prophet$/,function(v){
         (sec.src?'<div class="small muted" style="margin-top:12px;opacity:.75;line-height:1.8">المصدر: '+esc(sec.src)+'</div>':'')+
       '</div>'}).join('')+
    '<div class="card" style="text-align:center;font-weight:800;margin-top:4px">اللهم صلِّ وسلِّم على نبينا محمد ﷺ</div>'+
-   '<div class="own">© علي خلف — جميع الحقوق محفوظة</div><div style="height:20px"></div>';
+   '<div class="own">© علي خلف — جميع الحقوق محفوظة</div><div style="height:96px"></div>';
 });
 
 route(/^stories$/,function(v){
@@ -678,7 +678,7 @@ route(/^stories\/([a-z]+)\/([^\/]+)\/(\d+)$/,function(v,m){
      (i<it.ch.length-1?'<button class="btn primary" id="chNext" style="flex:1">الفصل التالي '+ic('chevL')+'</button>':'<button class="btn primary" id="chEnd" style="flex:1">تمّت القصة</button>')+
    '</div>'+
    '<div class="small muted" style="margin-top:18px;line-height:1.8">المصدر: '+esc(it.src||'')+'</div>'+
-   '<div style="height:24px"></div>';
+   '<div style="height:96px"></div>';
   if($('#chPrev'))$('#chPrev').onclick=function(){go('#/stories/'+c.id+'/'+it.id+'/'+(i-1))};
   if($('#chNext'))$('#chNext').onclick=function(){go('#/stories/'+c.id+'/'+it.id+'/'+(i+1))};
   if($('#chEnd'))$('#chEnd').onclick=function(){toast('تمّت القصة كاملة');go('#/stories/'+c.id+'/'+it.id)};
@@ -705,7 +705,7 @@ route(/^stories\/([a-z]+)\/(.+)$/,function(v,m){
      ((it.v||[]).length?'<div class="sec-t">آيات القصة</div>':'')+
      (it.v||[]).map(function(x){return '<div class="vblock"><div class="vt">'+esc(x.t)+'</div><div class="vr">'+esc(x.r)+'</div></div>'}).join('')+
      '<div class="small muted" style="margin-top:14px">المصدر: '+esc(it.src||'')+'</div>'+
-     '<div style="height:20px"></div>';
+     '<div style="height:96px"></div>';
     return;
   }
   v.innerHTML='<a class="back" href="#/stories/'+c.id+'">'+ic('chevL')+' '+esc(c.t)+'</a>'+
@@ -716,7 +716,7 @@ route(/^stories\/([a-z]+)\/(.+)$/,function(v,m){
    (it.m?'<div class="card" style="margin-top:6px"><div class="small muted" style="font-weight:700">المعجزة</div><div style="margin-top:4px">'+esc(it.m)+'</div></div>':'')+
    (it.v||[]).map(function(x){return '<div class="vblock"><div class="vt">'+esc(x.t)+'</div><div class="vr">'+esc(x.r)+'</div></div>'}).join('')+
    (it.src?'<div class="small muted" style="margin-top:14px">المصدر: '+esc(it.src)+'</div>':'')+
-   '<div style="height:20px"></div>';
+   '<div style="height:96px"></div>';
 });
 
 /* ---------- duas ---------- */
