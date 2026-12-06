@@ -126,7 +126,7 @@ function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMO
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=57').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=58').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function loadData(){
   return Promise.all(['quran','occ'].map(loadOne)).then(function(){
