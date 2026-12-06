@@ -221,3 +221,7 @@ body[data-theme="light"] #nav,body[data-theme="beige"] #nav{background:rgba(255,
 .pfban{display:block;text-decoration:none;color:#fff;background:linear-gradient(135deg,#0b2450,#123b7a);border:1px solid rgba(18,119,252,.55);border-radius:18px;padding:13px 16px;margin:2px 0 14px;box-shadow:0 6px 18px rgba(18,119,252,.18)}
 .pfban-t{font-weight:800;font-size:16px}
 .pfban-s{font-size:12px;line-height:1.7;opacity:.82;margin-top:4px}
+
+.aycard{padding:16px 18px;background:linear-gradient(180deg,rgba(18,119,252,.10),rgba(18,119,252,.02));border:1px solid rgba(18,119,252,.28)}
+.aytext{font-family:AmiriQuran,serif;font-size:23px;line-height:2.05;text-align:center}
+.aysrc{margin-top:10px;text-align:center;font-size:12px;font-weight:700;color:var(--muted,#9db4d8);letter-spacing:.2px}

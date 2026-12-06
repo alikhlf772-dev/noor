@@ -124,16 +124,16 @@ var GMONTHS=['يناير','فبراير','مارس','أبريل','مايو','ي�
 function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMONTHS[date.getMonth()]+' '+date.getFullYear()}
 
 /* ---------- data ---------- */
-var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null};
+var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null,ayah:null};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=59').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=60').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function ensure(n){
   if(DATA[n])return Promise.resolve(DATA[n]);
   return loadOne(n).then(function(){try{render()}catch(e){}return DATA[n]});
 }
 function loadData(){
-  return loadOne('occ').then(function(){try{render()}catch(e){}});
+  return Promise.all([loadOne('occ'),loadOne('ayah')]).then(function(){try{render()}catch(e){}});
 }
 
 /* ---------- ui helpers ---------- */
@@ -321,11 +321,10 @@ function greeting(){var h=new Date().getHours();
   if(h<5)return 'سهرة مباركة';if(h<12)return 'صباح الخير';if(h<17)return 'نهارك طيب';if(h<20)return 'مساء الخير';return 'مساء النور'}
 var AYAT=[ [2,255],[3,26],[13,28],[39,53],[2,286],[65,3],[94,5],[2,152],[3,139],[24,35] ];
 function ayahOfDay(){
-  var d=new Date(),idx=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%AYAT.length;
-  var ref=AYAT[idx];
-  if(!DATA.quran)return null;
-  var su=DATA.quran.surahs[ref[0]-1];
-  return {t:su.ayat[ref[1]-1],r:su.name+': '+ref[1]};
+  if(!DATA.ayah||!DATA.ayah.length)return null;
+  var d=new Date(),idx=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%DATA.ayah.length;
+  var a=DATA.ayah[idx];
+  return {t:a.t,r:a.r};
 }
 
 route(/^$/,function(v){
@@ -347,6 +346,8 @@ route(/^$/,function(v){
    '<div class="cd" id="cd">'+cd()+'</div></div>'+
    '<div class="dates"><div><b>'+hijri(today).d+' '+esc(hijri(today).name)+'</b><i>'+hijri(today).y+' هـ · التاريخ الهجري</i></div>'+
    '<div><b>'+today.getDate()+' '+GMONTHS[today.getMonth()]+' '+today.getFullYear()+'</b><i>التاريخ الميلادي</i></div></div></div>'+
+  (ay?'<div class="sec-t">آية اليوم<span>'+esc(ay.r)+'</span></div><div class="card aycard"><div class="aytext">'+esc(ay.t)+'</div>'+
+     '<div class="aysrc">'+esc(ay.r)+' · المصحف العثماني (التنزيل)</div></div>':'')+
   '<a class="pfban" href="#/prophet"><div class="pfban-t">بطاقة النبي ﷺ</div><div class="pfban-s">النسب والمولد والزوجات والأبناء والغزوات — بمراجعها</div></a>'+
   '<div class="sec-t">الوقت والعبادة<span>مواقيت وقبلة وسبحة وتقويم</span></div>'+tg(g1)+
   '<div class="sec-t">السيرة والقصص<span>سيرة النبي ﷺ وأصحابه والأنبياء</span></div>'+tg(g2)+
@@ -354,8 +355,7 @@ route(/^$/,function(v){
   (occ.length?'<div class="sec-t">مناسبات اليوم</div>'+occ.map(function(o){
      return '<div class="card" style="margin-bottom:10px"><div style="font-weight:800">'+esc(o.t)+'</div><div class="small muted" style="margin-top:4px">'+esc(o.x)+'</div></div>'}).join('')+
      '<div class="small muted" style="margin:-2px 2px 6px;line-height:1.8;opacity:.8">المصدر: صحيح البخاري وصحيح مسلم في فضل الأيام، ولطائف المعارف لابن رجب</div>':'')+
-  (ay?'<div class="sec-t">آية اليوم</div><div class="card"><div style="font-family:AmiriQuran,serif;font-size:23px;line-height:2">'+esc(ay.t)+'</div>'+
-     '<div class="small muted" style="margin-top:8px;font-weight:700">'+esc(ay.r)+'</div></div>':'')+
+
   '<div style="height:14px"></div>';
   var iv=setInterval(function(){var e=$('#cd');if(!e){clearInterval(iv);return}e.textContent=cd()},1000);
 });
