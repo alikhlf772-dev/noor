@@ -126,7 +126,7 @@ function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMO
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null,ayah:null};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=60').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=61').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function ensure(n){
   if(DATA[n])return Promise.resolve(DATA[n]);
@@ -322,8 +322,10 @@ function greeting(){var h=new Date().getHours();
 var AYAT=[ [2,255],[3,26],[13,28],[39,53],[2,286],[65,3],[94,5],[2,152],[3,139],[24,35] ];
 function ayahOfDay(){
   if(!DATA.ayah||!DATA.ayah.length)return null;
-  var d=new Date(),idx=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%DATA.ayah.length;
-  var a=DATA.ayah[idx];
+  var list=DATA.ayah.filter(function(x){return x.t.split(/\s+/).length>=6});
+  if(!list.length)list=DATA.ayah;
+  var d=new Date(),idx=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%list.length;
+  var a=list[idx];
   return {t:a.t,r:a.r};
 }
 
