@@ -15,16 +15,16 @@
 <meta name="apple-mobile-web-app-title" content="نُور">
 <script>
 (function(){try{
- var V='54',k='noorVer',old=localStorage.getItem(k);
+ var V='55',k='noorVer',old=localStorage.getItem(k);
  if(old!==V){localStorage.setItem(k,V);
-  if(window.caches&&caches.keys)caches.keys().then(function(ks){ks.forEach(function(n){if(n.indexOf('noor-')===0)caches.delete(n)})}).catch(function(){});
+  if(window.caches&&caches.keys)caches.keys().then(function(ks){ks.forEach(function(n){if(n.indexOf('noor-v')===0)caches.delete(n)})}).catch(function(){});
   if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})}).catch(function(){});
   var gk='noorReload'+V;
   if(old&&!sessionStorage.getItem(gk)){sessionStorage.setItem(gk,'1');location.replace(location.pathname+'?v='+V);}
  }
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="style.css?v=55">
 </head>
 <body data-theme="blue">
 <div id="splash">
@@ -50,6 +50,6 @@
 <div id="player" class="hidden"></div>
 <div id="sheet" class="hidden"></div>
 <div id="toast"></div>
-<script src="app.js?v=54"></script>
+<script src="app.js?v=55"></script>
 </body>
 </html>
