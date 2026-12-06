@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>نُور | NOOR</title>
+<meta name="description" content="نُور — رفيقك في طريق الطاعة والهداية: مواقيت الصلاة، القرآن، الأذكار، القصص، التقويم والقبلة.">
+<meta name="theme-color" content="#04060f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="نُور">
+<script>
+(function(){try{
+ var V='89',k='noorVer',old=localStorage.getItem(k);
+ if(old!==V){localStorage.setItem(k,V);
+  if(window.caches&&caches.keys)caches.keys().then(function(ks){ks.forEach(function(n){if(n.indexOf('noor-v')===0)caches.delete(n)})}).catch(function(){});
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})}).catch(function(){});
+  var gk='noorReload'+V;
+  if(old&&!sessionStorage.getItem(gk)){sessionStorage.setItem(gk,'1');location.replace(location.pathname+'?v='+V);}
+ }
+}catch(e){}})();
+</script>
+<link rel="stylesheet" href="style.css?v=89">
+</head>
+<body data-theme="blue">
+<div id="splash">
+  <div class="sp-art"><img src="splash.jpg" alt="نُور"></div>
+  <div class="sp-txt">
+    <h1>نُور <span>|</span> NOOR</h1>
+    <p>رفيقك في طريق الطاعة والهداية 💙</p>
+  </div>
+  <button id="spEnter" class="sp-btn">اضغط للدخول ←</button>
+  <div class="sp-hint">القرآن · الأذكار · السيرة · القبلة</div>
+  <div class="sp-own">© علي خلف — جميع الحقوق محفوظة</div>
+</div>
+
+<header id="hdr">
+  <div class="brand"><b>نُور</b><i>NOOR</i></div>
+  <div class="hdr-actions">
+    <button class="ic" id="btnTheme" aria-label="المظهر"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg></button>
+    <button class="ic" id="btnSettings" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6a2 2 0 1 1 4 0A1.7 1.7 0 0 0 16.9 6l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4Z"/></svg></button>
+  </div>
+</header>
+
+<main id="view"></main>
+<nav id="nav"></nav>
+<div id="player" class="hidden"></div>
+<div id="sheet" class="hidden"></div>
+<div id="toast"></div>
+<script src="app.js?v=89"></script>
+</body>
+</html>
