@@ -27,6 +27,7 @@ moon:'<path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
 pray:'<path d="M4 20h16"/><path d="M7 20V9a3 3 0 0 1 6 0v11"/><path d="M13 20v-6a3 3 0 0 1 6 0v6"/>',
 mosque:'<path d="M12 3c3 3 5 4.5 5 7.5V21H7V10.5C7 7.5 9 6 12 3Z"/><path d="M4 21V13M20 21V13"/>',
+card:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6.2 16c.6-1.4 1.6-2 2.8-2s2.2.6 2.8 2"/><path d="M15 10.5h4M15 14h3"/>',
 dua:'<path d="M7 21V10a2 2 0 0 1 4 0v6"/><path d="M11 16V8a2 2 0 0 1 4 0v8"/><path d="M15 16v-4a2 2 0 0 1 4 0v6a5 5 0 0 1-5 5h-2"/>',
 download:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
 play:'<path d="M8 5.5v13l11-6.5z"/>',
@@ -123,13 +124,13 @@ var GMONTHS=['يناير','فبراير','مارس','أبريل','مايو','ي�
 function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMONTHS[date.getMonth()]+' '+date.getFullYear()}
 
 /* ---------- data ---------- */
-var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null};
+var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null};
 function loadOne(n){
   return fetch((n==='occ'?'occasions':n)+'.json').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function loadData(){
   return Promise.all(['quran','occ'].map(loadOne)).then(function(){
-    Promise.all(['adhkar','stories','duas'].map(loadOne)).then(function(){
+    Promise.all(['adhkar','stories','duas','prophet'].map(loadOne)).then(function(){
       try{render()}catch(e){}
     });
   });
@@ -333,7 +334,7 @@ route(/^$/,function(v){
   var cd=function(){var l=Math.max(0,(tgt.getTime()-Date.now())/1000);var hh=Math.floor(l/3600),mm=Math.floor((l-hh*3600)/60),ss=Math.floor(l-hh*3600-mm*60);
     return (hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss};
   var tiles=[['prayer','clock','المواقيت'],['qibla','compass','القبلة'],['tasbih','beads','السبحة'],['calendar','cal','التقويم'],
-             ['adhkar','star','الأذكار'],['stories','stories','القصص'],['duas','dua','الأدعية'],['friday','mosque','الجمعة']];
+             ['adhkar','star','الأذكار'],['stories','stories','القصص'],['duas','dua','الأدعية'],['friday','mosque','الجمعة'],['prophet','card','النبي ﷺ']];
   v.innerHTML=
   '<div class="row" style="margin:8px 2px 14px"><div><div class="small muted">'+esc(gregText(today))+'</div>'+
    '<div style="font-size:20px;font-weight:800;margin-top:2px">'+esc(greeting())+' 🤍</div></div></div>'+
@@ -615,6 +616,25 @@ route(/^quran\/(\d+)$/,function(v,m){
 /* ---------- stories ---------- */
 var CATIMG={prophets:'prophets.jpg',miracles:'miracles.jpg',sahaba:'sahaba.jpg',sahabiyat:'sahabiyat.jpg',
   mothers:'mothers.jpg',quranic:'quranic.jpg',stories:'stories.jpg'};
+route(/^prophet$/,function(v){
+  var P=DATA.prophet;
+  if(!P){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
+  v.innerHTML='<div class="card hero grad" style="margin-bottom:12px"><div class="lbl">تعريف بالنبي ﷺ</div>'+
+   '<div class="next" style="font-size:27px">محمد ﷺ</div>'+
+   '<div class="at">رسول الله إلى الناس كافة</div>'+
+   '<div class="chips" style="margin-top:14px">'+P.chips.map(function(c){return '<span class="chip on" style="pointer-events:none">'+esc(c)+'</span>'}).join('')+'</div></div>'+
+   '<div class="small muted" style="margin:0 2px 12px;line-height:1.85">'+esc(P.s)+'</div>'+
+   P.secs.map(function(sec){
+     return '<div class="sec-t">'+esc(sec.t)+'</div>'+
+      '<div class="card" style="margin-bottom:10px">'+sec.f.map(function(f){
+        return '<div class="pf"><div class="pfk">'+esc(f.k)+'</div><div class="pfv">'+esc(f.v)+'</div>'+
+        (f.n?'<div class="pfn">'+esc(f.n)+'</div>':'')+'</div>'}).join('')+
+        (sec.src?'<div class="small muted" style="margin-top:12px;opacity:.75;line-height:1.8">المصدر: '+esc(sec.src)+'</div>':'')+
+      '</div>'}).join('')+
+   '<div class="card" style="text-align:center;font-weight:800;margin-top:4px">اللهم صلِّ وسلِّم على نبينا محمد ﷺ</div>'+
+   '<div class="own">© علي خلف — جميع الحقوق محفوظة</div><div style="height:20px"></div>';
+});
+
 route(/^stories$/,function(v){
   if(!DATA.stories){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
   v.innerHTML='<div class="sec-t">القصص والعِبر<span>'+DATA.stories.cats.reduce(function(a,c){return a+c.items.length},0)+' قصة</span></div>'+
@@ -785,7 +805,8 @@ route(/^settings$/,function(v){
    'القرآن: نص عثماني من مشروع تنزيل، والتلاوات من mp3quran.net.<br>'+
    'الأذكار: حصن المسلم للشيخ سعيد بن علي بن وهف القحطاني.<br>'+
    'القصص والأدعية: من القرآن الكريم والصحيحين وكتب السيرة المعتمدة.<br>'+
-   'المواقيت تُحسب على جهازك، والتطبيق يعمل بدون إنترنت بعد التثبيت.</div>'+
+   'المواقيت تُحسب على جهازك، والتطبيق يعمل بدون إنترنت بعد التثبيت.<br><br>'+
+   '<b style="color:inherit">تطبيق نُور | NOOR</b><br>تصميم وتطوير: علي خلف<br>© ٢٠٢٦ علي خلف — جميع الحقوق محفوظة.</div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});

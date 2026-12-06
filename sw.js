@@ -1,8 +1,8 @@
-const V='noor-v9';
+const V='noor-v10';
 const SHELL=['./','index.html','style.css','app.js','manifest.webmanifest','splash.jpg',
  'icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png',
  'cairo.woff2','amiri-quran.woff2','splash.mp3','adhan.mp3',
- 'quran.json','adhkar.json','stories.json','duas.json','occasions.json',
+ 'quran.json','adhkar.json','stories.json','duas.json','occasions.json','prophet.json',
  'prophets.jpg','miracles.jpg','sahaba.jpg','sahabiyat.jpg','mothers.jpg','quranic.jpg','stories.jpg','friday.jpg'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
@@ -21,6 +21,14 @@ self.addEventListener('fetch',e=>{
     return;
   }
   if(url.origin===location.origin){
+    const fresh=/[.](html|js|json|webmanifest)$/.test(url.pathname)||url.pathname.endsWith('/');
+    if(fresh){
+      e.respondWith(fetch(req).then(res=>{
+        if(res.ok)caches.open(V).then(c=>c.put(req,res.clone()));
+        return res;
+      }).catch(()=>caches.match(req)));
+      return;
+    }
     e.respondWith(caches.match(req).then(hit=>{
       const net=fetch(req).then(res=>{
         if(res.ok)caches.open(V).then(c=>c.put(req,res.clone()));
