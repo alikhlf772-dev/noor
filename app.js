@@ -126,7 +126,7 @@ function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMO
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=34').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=35').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function loadData(){
   return Promise.all(['quran','occ'].map(loadOne)).then(function(){
@@ -649,7 +649,7 @@ route(/^stories$/,function(v){
 function findStoryCat(id){return (DATA.stories?DATA.stories.cats:[]).filter(function(c){return c.id===id})[0]}
 route(/^stories\/([a-z]+)$/,function(v,m){
   var c=findStoryCat(m[1]);
-  if(!c){v.innerHTML='<div class="empty">القسم غير موجود</div>';return}
+  if(!c){v.innerHTML=nf('القسم غير موجود');return}
   v.innerHTML='<a class="back" href="#/stories">'+ic('chevL')+' كل الأقسام</a>'+
    '<div class="card" style="padding:0;overflow:hidden;margin-bottom:14px"><img class="hero-img" style="height:130px;border:0;border-radius:0;margin:0" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
    '<div style="padding:14px 16px"><div style="font-weight:800;font-size:17px">'+esc(c.t)+'</div><div class="small muted">'+esc(c.d)+'</div></div></div>'+
@@ -657,6 +657,7 @@ route(/^stories\/([a-z]+)$/,function(v,m){
      return '<a class="item" href="#/stories/'+c.id+'/'+it.id+'"><div style="flex:1"><div class="ttl">'+esc(it.t)+'</div>'+
        '<div class="sub">'+esc(it.s||'')+'</div></div><div class="end">'+((it.ch&&it.ch.length)?'<span class="badge">'+it.ch.length+' أجزاء</span>':ic('chevL'))+'</div></a>'}).join('')+'</div>';
 });
+function nf(m){return '<div class="empty">'+(DATA.stories?m:'جارٍ التحميل…')+'</div>'}
 function wc(a){var t=Array.isArray(a)?a.join(' '):(a||'');return t.split(/\s+/).filter(function(x){return x}).length}
 function wnote(it){return (it&&it.w)?'<div class="wbox">'+esc(it.w)+'</div>':''}
 function storyProgAll(){return store.get('storyProg',{})}
@@ -666,7 +667,7 @@ function findStory(cat,id){var c=findStoryCat(cat);if(!c)return null;return c.it
 
 route(/^stories\/([a-z]+)\/([^\/]+)\/(\d+)$/,function(v,m){
   var c=findStoryCat(m[1]),it=findStory(m[1],m[2]);
-  if(!c||!it||!it.ch){v.innerHTML='<div class="empty">غير موجود</div>';return}
+  if(!c||!it||!it.ch){v.innerHTML=nf('غير موجود');return}
   var i=parseInt(m[3],10);
   if(i<0)i=0; if(i>=it.ch.length)i=it.ch.length-1;
   setStoryProg(c.id+'/'+it.id,i);
@@ -690,9 +691,9 @@ route(/^stories\/([a-z]+)\/([^\/]+)\/(\d+)$/,function(v,m){
 });
 
 route(/^stories\/([a-z]+)\/(.+)$/,function(v,m){
-  var c=findStoryCat(m[1]);if(!c){v.innerHTML='<div class="empty">غير موجود</div>';return}
+  var c=findStoryCat(m[1]);if(!c){v.innerHTML=nf('غير موجود');return}
   var it=c.items.filter(function(x){return x.id===m[2]})[0];
-  if(!it){v.innerHTML='<div class="empty">غير موجود</div>';return}
+  if(!it){v.innerHTML=nf('غير موجود');return}
   if(it.ch&&it.ch.length){
     var key=c.id+'/'+it.id,p=storyProg(key),done=p.c>0;
     v.innerHTML='<a class="back" href="#/stories/'+c.id+'">'+ic('chevL')+' '+esc(c.t)+'</a>'+
