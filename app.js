@@ -126,7 +126,7 @@ function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMO
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=27').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=28').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function loadData(){
   return Promise.all(['quran','occ'].map(loadOne)).then(function(){
@@ -655,6 +655,7 @@ route(/^stories\/([a-z]+)$/,function(v,m){
      return '<a class="item" href="#/stories/'+c.id+'/'+it.id+'"><div style="flex:1"><div class="ttl">'+esc(it.t)+'</div>'+
        '<div class="sub">'+esc(it.s||'')+'</div></div><div class="end">'+ic('chevL')+'</div></a>'}).join('')+'</div>';
 });
+function wnote(it){return (it&&it.w)?'<div class="wbox">'+esc(it.w)+'</div>':''}
 function storyProgAll(){return store.get('storyProg',{})}
 function storyProg(key){var all=storyProgAll();return all[key]||{c:0}}
 function setStoryProg(key,i){var all=storyProgAll();all[key]={c:i,ts:Date.now()};store.set('storyProg',all)}
@@ -669,7 +670,7 @@ route(/^stories\/([a-z]+)\/([^\/]+)\/(\d+)$/,function(v,m){
   var ch=it.ch[i];
   v.innerHTML='<a class="back" href="#/stories/'+c.id+'/'+it.id+'">'+ic('chevL')+' '+esc(it.t)+'</a>'+
    '<div class="small muted" style="display:flex;justify-content:space-between;margin-bottom:6px"><span>الفصل '+(i+1)+' من '+it.ch.length+'</span><span>'+esc(ch.t)+'</span></div>'+
-   '<div class="prog"><i style="width:'+Math.round((i+1)/it.ch.length*100)+'%"></i></div>'+
+   '<div class="prog"><i style="width:'+Math.round((i+1)/it.ch.length*100)+'%"></i></div>'+(i===0?wnote(it):'')+
    '<h2 style="font-size:22px;margin:16px 0 4px;line-height:1.5">'+esc(ch.t)+'</h2>'+
    (ch.p||[]).map(function(p){return '<p class="para">'+esc(p)+'</p>'}).join('')+
    (ch.v||[]).map(function(x){return '<div class="vblock"><div class="vt">'+esc(x.t)+'</div><div class="vr">'+esc(x.r)+'</div></div>'}).join('')+
@@ -693,7 +694,7 @@ route(/^stories\/([a-z]+)\/(.+)$/,function(v,m){
     v.innerHTML='<a class="back" href="#/stories/'+c.id+'">'+ic('chevL')+' '+esc(c.t)+'</a>'+
      '<img class="hero-img" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
      '<h2 style="font-size:22px;margin:2px 0 2px">'+esc(it.t)+'</h2>'+
-     (it.s?'<div class="small muted" style="margin-bottom:10px">'+esc(it.s)+'</div>':'')+
+     (it.s?'<div class="small muted" style="margin-bottom:10px">'+esc(it.s)+'</div>':'')+wnote(it)+
      (it.m?'<div class="card" style="margin-bottom:12px"><div class="small muted" style="font-weight:700">المعجزة</div><div style="margin-top:4px">'+esc(it.m)+'</div></div>':'')+
      '<a class="btn primary" href="#/stories/'+c.id+'/'+it.id+'/'+p.c+'" style="display:block;text-align:center;margin-bottom:16px">'+(done?'متابعة القراءة من الفصل '+(p.c+1):'ابدأ القراءة')+'</a>'+
      '<div class="sec-t">فصول القصة<span>'+it.ch.length+' فصلاً</span></div>'+
