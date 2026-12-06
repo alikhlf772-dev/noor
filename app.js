@@ -127,13 +127,13 @@ function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMO
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null,ayah:null,quiz:null,quizShard:null,quizTries:0};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=74').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=75').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function loadShard(cb){
   var sh=(DATA.quiz&&DATA.quiz.shards)||[];
   if(!sh.length){cb&&cb();return}
   var pick=sh[Math.floor(Math.random()*sh.length)];
-  fetch(pick+'?v=74').then(function(r){return r.json()}).then(function(j){DATA.quizShard={name:pick,q:j.q||[]}})
+  fetch(pick+'?v=75').then(function(r){return r.json()}).then(function(j){DATA.quizShard={name:pick,q:j.q||[]}})
     .catch(function(){DATA.quizShard={name:pick,q:[]}}).then(function(){cb&&cb()});
 }
 function ensure(n){
@@ -340,7 +340,7 @@ function ayahOfDay(){
 }
 
 route(/^$/,function(v){
-  var t=todayTimes(0),np=nextPrayer(),today=new Date(),occ=occFor(today),ay=ayahOfDay();
+  var t=todayTimes(0),np=nextPrayer(),today=new Date(),occ=occFor(today),ay=ayahOfDay(),H=hijri(today);
   var tgt=new Date(today);tgt.setHours(Math.floor(np.time),Math.round((np.time-Math.floor(np.time))*60),0,0);
   if(np.tomorrow)tgt.setDate(tgt.getDate()+1);
   if(!np.tomorrow&&tgt.getTime()<Date.now())tgt.setDate(tgt.getDate()+1);
@@ -348,27 +348,34 @@ route(/^$/,function(v){
     return (hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm+':'+(ss<10?'0':'')+ss};
   var g1=[['prayer','clock','المواقيت'],['qibla','compass','القبلة'],['tasbih','beads','السبحة'],['calendar','cal','التقويم']];
   var g2=[['stories/seerah','book','السيرة'],['stories','stories','القصص'],['prophet','card','النبي ﷺ'],['friday','mosque','الجمعة']];
-  var g3=[['adhkar','star','الأذكار'],['duas','dua','الأدعية'],['quiz','quiz','فكر وجاوب']];
+  var g3=[['adhkar','star','الأذكار'],['duas','dua','الأدعية'],['quiz','quiz','فكر وجاوب'],['salawat','heart','الصلاة على النبي']];
   var tg=function(a){return '<div class="tiles">'+a.map(function(x){return '<a class="tile" href="#/'+x[0]+'">'+ic(x[1])+'<span>'+x[2]+'</span></a>'}).join('')+'</div>'};
   v.innerHTML=
-  '<div class="row" style="margin:8px 2px 14px"><div><div class="small muted">'+esc(gregText(today))+'</div>'+
-   '<div style="font-size:20px;font-weight:800;margin-top:2px">'+esc(greeting())+' 🤍</div></div></div>'+
-  '<div class="card hero grad"><div class="top"><div><div class="lbl">الصلاة القادمة</div>'+
+  '<div class="card datecard">'+
+    '<div class="dc-g">'+esc(gregText(today))+'</div>'+
+    '<div class="dc-h">'+H.d+' '+esc(H.name)+' '+H.y+' هـ</div>'+
+    '<div class="dc-s">'+esc(greeting())+' 🤍</div>'+
+  '</div>'+
+  '<div class="card hero grad" style="margin-top:12px"><div class="top"><div><div class="lbl">الصلاة القادمة</div>'+
    '<div class="next">'+np.name+'</div><div class="at">'+fmt12(np.time)+(np.tomorrow?' · غداً':'')+'</div></div>'+
-   '<div class="cd" id="cd">'+cd()+'</div></div>'+
-   '<div class="dates"><div><b>'+hijri(today).d+' '+esc(hijri(today).name)+'</b><i>'+hijri(today).y+' هـ · التاريخ الهجري</i></div>'+
-   '<div><b>'+today.getDate()+' '+GMONTHS[today.getMonth()]+' '+today.getFullYear()+'</b><i>التاريخ الميلادي</i></div></div></div>'+
-  (ay?'<div class="sec-t">آية اليوم<span>'+esc(ay.r)+'</span></div><div class="card aycard"><div class="aytext">'+esc(ay.t)+'</div>'+
-     '<div class="aysrc">'+esc(ay.r)+' · المصحف العثماني (التنزيل)</div></div>':'')+
-  '<a class="pfban" href="#/prophet"><div class="pfban-t">بطاقة النبي ﷺ</div><div class="pfban-s">النسب والمولد والزوجات والأبناء والغزوات — بمراجعها</div></a>'+
+   '<div class="cd" id="cd">'+cd()+'</div></div></div>'+
+  (ay?'<div class="card aycard"><div class="ayhead"><span>آية اليوم</span><b>'+esc(ay.r)+'</b></div>'+
+     '<div class="aytext">'+esc(ay.t)+'</div>'+
+     '<div class="aysrc">'+esc(ay.r)+' · المصحف العثماني</div></div>':'')+
+  '<a class="card pcard" href="#/prophet"><div class="pc-b"><div class="pc-t">بطاقة النبي ﷺ</div>'+
+   '<div class="pc-d">النسب والولادة والزوجات والأبناء والغزوات — مع المعمّرين وذكر الخلفاء</div></div>'+
+   '<span class="pc-a">'+ic('chevL')+'</span></a>'+
+  '<a class="card qcard" href="#/quiz"><div class="pc-b"><div class="pc-t">فكر وجاوب ⁉️</div>'+
+   '<div class="pc-d">أسئلة دينية باختيارات مع شرح لكل إجابة — بلا نهاية ولا وقت</div></div>'+
+   '<span class="pc-a">'+ic('chevL')+'</span></a>'+
+  '<div class="orn"><i></i><span>۞</span><i></i></div>'+
   '<div class="sec-t">الوقت والعبادة<span>مواقيت وقبلة وسبحة وتقويم</span></div>'+tg(g1)+
   '<div class="sec-t">السيرة والقصص<span>سيرة النبي ﷺ وأصحابه والأنبياء</span></div>'+tg(g2)+
   '<div class="sec-t">الذكر والعلم<span>أذكار وأدعية وأسئلة دينية</span></div>'+tg(g3)+
   (occ.length?'<div class="sec-t">مناسبات اليوم</div>'+occ.map(function(o){
      return '<div class="card" style="margin-bottom:10px"><div style="font-weight:800">'+esc(o.t)+'</div><div class="small muted" style="margin-top:4px">'+esc(o.x)+'</div></div>'}).join('')+
      '<div class="small muted" style="margin:-2px 2px 6px;line-height:1.8;opacity:.8">المصدر: صحيح البخاري وصحيح مسلم في فضل الأيام، ولطائف المعارف لابن رجب</div>':'')+
-
-  '<div style="height:14px"></div>';
+  '<div class="own">© علي خلف — جميع الحقوق محفوظة</div><div style="height:14px"></div>';
   var iv=setInterval(function(){var e=$('#cd');if(!e){clearInterval(iv);return}e.textContent=cd()},1000);
 });
 
@@ -592,7 +599,10 @@ route(/^quran$/,function(v){
         '<div style="flex:1"><div class="ttl">سورة '+esc(s.name)+'</div><div class="sub">'+s.type+' · '+s.count+' آية</div></div>'+
         '<div class="end">'+ic('chevL')+'</div></a>'}).join('')||'<div class="empty">لا نتائج</div>';
   }
+  var lastN=store.get('lastSurah',1),lastS=DATA.quran.surahs.filter(function(s){return s.n===lastN})[0];
   v.innerHTML='<div class="sec-t">القرآن الكريم<span>114 سورة</span></div>'+
+   '<div class="qgrid"><a class="qcard2" href="#/quran"><span class="qc-i">'+ic('book')+'</span><b>قراءة القرآن</b><i>114 سورة كاملة</i></a>'+
+   '<a class="qcard2" href="#/quran/'+lastN+'"><span class="qc-i">'+ic('play')+'</span><b>آخر قراءة</b><i>'+(lastS?'سورة '+esc(lastS.name):'سورة '+lastN)+'</i></a></div>'+
    '<input class="search" id="qsearch" placeholder="ابحث باسم السورة أو رقمها" value="'+esc(q)+'">'+
    '<div class="chips" style="margin-top:12px"><button class="chip" id="btnReciter">'+ic('play')+' '+esc((RECITERS[S.reciter]||{}).n||'')+'</button>'+
    '<button class="chip" id="btnBulk">'+ic('download')+' تحميل القرآن كامل</button>'+
@@ -663,10 +673,10 @@ route(/^stories$/,function(v){
   v.innerHTML='<a class="pfban" href="#/prophet"><div class="pfban-t">بطاقة النبي ﷺ</div><div class="pfban-s">الاسم والنسب والمولد والعمر والزوجات والأبناء والغزوات والوفاة — مع المصادر وذكر الخلاف</div></a>'+
    '<a class="pfban" href="#/quiz" style="margin-bottom:12px"><div class="pfban-t">فكر وجاوب ⁉️</div><div class="pfban-s">أسئلة دينية باختيارات، مع شرح لكل إجابة — بلا نهاية ولا وقت</div></a>'+
    '<div class="sec-t">الأقسام<span>'+DATA.stories.cats.reduce(function(a,c){return a+c.items.length},0)+' قصة</span></div>'+
-   '<div class="list">'+DATA.stories.cats.map(function(c){
-     return '<a class="item" href="#/stories/'+c.id+'"><img class="thumb" loading="lazy" decoding="async" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
-       '<div style="flex:1"><div class="ttl">'+esc(c.t)+'</div><div class="sub">'+esc(c.d)+'</div></div>'+
-       '<div class="end"><span class="badge">'+c.items.length+'</span></div></a>'}).join('')+'</div>'+
+   '<div class="scards">'+DATA.stories.cats.map(function(c){
+     return '<a class="scard" href="#/stories/'+c.id+'"><img class="scard-img" loading="lazy" decoding="async" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
+       '<div class="scard-b"><div class="scard-t">'+esc(c.t)+'</div><div class="scard-d">'+esc(c.d)+'</div></div>'+
+       '<div class="scard-n">'+c.items.length+'</div></a>'}).join('')+'</div>'+
    '<div class="card small muted" style="margin-top:16px;line-height:1.9">القصص مجموعة من القرآن الكريم وكتب الحديث والسيرة المعتمدة، والصورة رمزية تعبيرية لا تُظهر الأنبياء ولا الصحابة.</div>';
 });
 function findStoryCat(id){return (DATA.stories?DATA.stories.cats:[]).filter(function(c){return c.id===id})[0]}
