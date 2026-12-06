@@ -35,7 +35,7 @@ for s in Q:
         if len(w)<4 or not uniq(s,a): continue
         head=' '.join(w[:6])+('…' if len(w)>6 else '')
         opts=[s['name']]+others(s['n'],3)
-        add('quran','في أي سورة وردت هذه الآية: «'+head+'»؟',opts,0,
+        add('quran','في أي سورة وردت الآية التي تبدأ بـ«'+head+'»؟',opts,0,
             'الآية في سورة '+s['name']+'، وهي الآية رقم '+str(i)+' فيها.','مصحف التنزيل، '+s['name']+': '+str(i))
 
 # T2: ayah number inside its surah
