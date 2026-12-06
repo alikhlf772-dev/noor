@@ -1,0 +1,30 @@
+# -*- coding: utf-8 -*-
+import json, sys, random
+sys.path.insert(0,'/tmp/noor/src')
+from c_quiz1 import QUIZ1
+from c_quiz2 import QUIZ2
+from c_quiz3 import QUIZ3
+from c_quiz4 import QUIZ4
+from c_quiz5 import QUIZ5
+from c_quiz6 import QUIZ6
+EXTRA=json.load(open('/tmp/noor/src/extra_quran.json'))
+TOP={'quran':'القرآن وعلومه','aqida':'العقيدة','salah':'الصلاة','taharah':'الطهارة',
+ 'siyam':'الصيام','zakah':'الزكاة','hajj':'الحج','seerah':'السيرة النبوية',
+ 'sahaba':'الصحابة','anbiya':'الأنبياء','akhlaq':'الأخلاق والآداب','adhkar':'الأذكار','fiqh':'الفقه والمعاملات'}
+sh=json.load(open('/tmp/noor/src/shards.json'))
+rnd=random.Random(20261206)
+out=[]; seen=set()
+for i,it in enumerate(QUIZ1+QUIZ2+QUIZ3+QUIZ4+QUIZ5+QUIZ6+EXTRA):
+    q=it['q'].strip()
+    if q in seen: continue
+    seen.add(q)
+    opts=list(it['o']); correct=opts[it['a']]
+    rnd.shuffle(opts)
+    out.append({'id':'q%d'%(i+1),'t':it['t'],'q':q,'o':opts,'a':opts.index(correct),
+                'e':it['e'],'s':it.get('s','')})
+topics=[{'id':k,'t':v,'n':sum(1 for x in out if x['t']==k)+(sh['gen'] if k=='quran' else 0)} for k,v in TOP.items() if any(x['t']==k for x in out)]
+total=len(out)+sh['gen']
+json.dump({'topics':topics,'n':total,'shards':sh['shards'],'q':out},open('/tmp/noor/upload/quiz.json','w'),ensure_ascii=False,separators=(',',':'))
+print('curated',len(out),'generated',sh['gen'],'total',total,'topics',len(topics))
+for t in topics: print(' ',t['t'],t['n'])
+print('bytes',len(open('/tmp/noor/upload/quiz.json','rb').read()))
