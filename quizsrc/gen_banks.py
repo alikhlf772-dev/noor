@@ -55,7 +55,7 @@ for x in pr:
         add('anbiya', 'إلى أي قوم أُرسل ' + x['n'] + ' عليه السلام؟', [x['p']] + S([y['p'] for y in pr if y['p'] != x['p']]),
             'أُرسل ' + x['n'] + ' إلى ' + x['p'] + '.', PR['source'])
     if mc[x['m']] == 1:
-        add('anbiya', 'من النبي الذي كانت معجزته ' + x['m'] + '؟', [x['n']] + S([y['n'] for y in pr if y['n'] != x['n']]),
+        add('anbiya', 'من النبي الذي ارتبطت به هذه المعجزة: ' + x['m'] + '؟', [x['n']] + S([y['n'] for y in pr if y['n'] != x['n']]),
             x['n'] + ' عليه السلام كانت من آياته ' + x['m'] + '.', PR['source'])
     if x['b']:
         add('anbiya', 'ما الكتاب الذي أُنزل على ' + x['n'] + ' عليه السلام؟',
@@ -65,7 +65,7 @@ mo = MO['women']
 for x in mo:
     add('seerah', 'من أم المؤمنين ' + x['rel'] + '؟', [x['n']] + S([y['n'] for y in mo if y['n'] != x['n']]),
         'هي ' + x['n'] + ' رضي الله عنها، و' + x['f'] + '.', MO['source'])
-    add('seerah', 'من زوجة النبي ﷺ التي ' + x['f'] + '؟', [x['n']] + S([y['n'] for y in mo if y['n'] != x['n']]),
+    add('seerah', 'أي أمهات المؤمنين يُقال عنها: «' + x['f'] + '»؟', [x['n']] + S([y['n'] for y in mo if y['n'] != x['n']]),
         'هي ' + x['n'] + ' رضي الله عنها، ' + x['rel'] + '.', MO['source'])
 ss = ST['stories']; sc = Counter(x['s'] for x in ss)
 for x in ss:
