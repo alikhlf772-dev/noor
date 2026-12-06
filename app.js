@@ -125,13 +125,22 @@ var GMONTHS=['يناير','فبراير','مارس','أبريل','مايو','ي�
 function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMONTHS[date.getMonth()]+' '+date.getFullYear()}
 
 /* ---------- data ---------- */
-var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null,ayah:null,quiz:null};
+var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null,ayah:null,quiz:null,quizShard:null,quizTries:0};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=63').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=64').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+}
+function loadShard(cb){
+  var sh=(DATA.quiz&&DATA.quiz.shards)||[];
+  if(!sh.length){cb&&cb();return}
+  var pick=sh[Math.floor(Math.random()*sh.length)];
+  fetch(pick+'?v=64').then(function(r){return r.json()}).then(function(j){DATA.quizShard={name:pick,q:j.q||[]}})
+    .catch(function(){DATA.quizShard={name:pick,q:[]}}).then(function(){cb&&cb()});
 }
 function ensure(n){
   if(DATA[n])return Promise.resolve(DATA[n]);
-  return loadOne(n).then(function(){try{render()}catch(e){}return DATA[n]});
+  return loadOne(n).then(function(){
+    if(n==='quiz'&&!DATA.quizShard){return new Promise(function(res){loadShard(function(){res()})})}
+  }).then(function(){try{render()}catch(e){}return DATA[n]});
 }
 function loadData(){
   return Promise.all([loadOne('occ'),loadOne('ayah')]).then(function(){try{render()}catch(e){}});
@@ -798,10 +807,15 @@ route(/^friday$/,function(v){
 var THEMES=[['blue','أسود وأزرق'],['rose','أسود وروز'],['white','أسود وأبيض'],['gray','أسود ورمادي'],['beige','بيج'],['light','فاتح']];
 route(/^quiz$/,function(v){
   if(!DATA.quiz){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
-  var Q=DATA.quiz.q,seen=store.get('quizSeen',[]);
+  var Q=DATA.quiz.q||[],seen=store.get('quizSeen',[]);
   if(!Array.isArray(seen))seen=[];
-  var pool=Q.filter(function(x){return seen.indexOf(x.id)<0});
-  if(!pool.length){seen=[];store.set('quizSeen',[]);pool=Q.slice()}
+  var bank=Q.concat(DATA.quizShard?DATA.quizShard.q:[]);
+  var pool=bank.filter(function(x){return seen.indexOf(x.id)<0});
+  if(!pool.length){
+    if(DATA.quizTries<4){DATA.quizTries++;loadShard(function(){render()});v.innerHTML='<div class="empty">جارٍ تحضير أسئلة…</div>';return}
+    seen=[];store.set('quizSeen',[]);DATA.quizTries=0;pool=bank.slice();
+  }
+  DATA.quizTries=0;
   var item=pool[Math.floor(Math.random()*pool.length)];
   var tp=(DATA.quiz.topics.filter(function(t){return t.id===item.t})[0]||{t:''}).t;
   var right=store.get('quizRight',0),wrong=store.get('quizWrong',0);
