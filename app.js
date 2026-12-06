@@ -126,7 +126,7 @@ function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMO
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,occ:null,prophet:null};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=28').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=29').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function loadData(){
   return Promise.all(['quran','occ'].map(loadOne)).then(function(){
@@ -653,8 +653,9 @@ route(/^stories\/([a-z]+)$/,function(v,m){
    '<div style="padding:14px 16px"><div style="font-weight:800;font-size:17px">'+esc(c.t)+'</div><div class="small muted">'+esc(c.d)+'</div></div></div>'+
    '<div class="list">'+c.items.map(function(it){
      return '<a class="item" href="#/stories/'+c.id+'/'+it.id+'"><div style="flex:1"><div class="ttl">'+esc(it.t)+'</div>'+
-       '<div class="sub">'+esc(it.s||'')+'</div></div><div class="end">'+ic('chevL')+'</div></a>'}).join('')+'</div>';
+       '<div class="sub">'+esc(it.s||'')+'</div></div><div class="end">'+((it.ch&&it.ch.length)?'<span class="badge">'+it.ch.length+' أجزاء</span>':ic('chevL'))+'</div></a>'}).join('')+'</div>';
 });
+function wc(a){var t=Array.isArray(a)?a.join(' '):(a||'');return t.split(/\s+/).filter(function(x){return x}).length}
 function wnote(it){return (it&&it.w)?'<div class="wbox">'+esc(it.w)+'</div>':''}
 function storyProgAll(){return store.get('storyProg',{})}
 function storyProg(key){var all=storyProgAll();return all[key]||{c:0}}
@@ -669,14 +670,15 @@ route(/^stories\/([a-z]+)\/([^\/]+)\/(\d+)$/,function(v,m){
   setStoryProg(c.id+'/'+it.id,i);
   var ch=it.ch[i];
   v.innerHTML='<a class="back" href="#/stories/'+c.id+'/'+it.id+'">'+ic('chevL')+' '+esc(it.t)+'</a>'+
-   '<div class="small muted" style="display:flex;justify-content:space-between;margin-bottom:6px"><span>الفصل '+(i+1)+' من '+it.ch.length+'</span><span>'+esc(ch.t)+'</span></div>'+
+   '<div class="small muted" style="display:flex;justify-content:space-between;margin-bottom:6px"><span>الجزء '+(i+1)+' من '+it.ch.length+'</span><span>'+esc(ch.t)+'</span></div>'+
    '<div class="prog"><i style="width:'+Math.round((i+1)/it.ch.length*100)+'%"></i></div>'+(i===0?wnote(it):'')+
    '<h2 style="font-size:22px;margin:16px 0 4px;line-height:1.5">'+esc(ch.t)+'</h2>'+
    (ch.p||[]).map(function(p){return '<p class="para">'+esc(p)+'</p>'}).join('')+
    (ch.v||[]).map(function(x){return '<div class="vblock"><div class="vt">'+esc(x.t)+'</div><div class="vr">'+esc(x.r)+'</div></div>'}).join('')+
-   '<div class="row" style="gap:10px;margin-top:22px">'+
+   '<div class="sec-t">أجزاء القصة</div><div class="chips">'+it.ch.map(function(x,k){return '<a class="chip'+(k===i?' on':'')+'" href="#/stories/'+c.id+'/'+it.id+'/'+k+'">'+(k+1)+'</a>'}).join('')+'</div>'+
+   '<div class="row" style="gap:10px;margin-top:18px">'+
      (i>0?'<button class="btn" id="chPrev" style="flex:1">'+ic('prev')+' السابق</button>':'')+
-     (i<it.ch.length-1?'<button class="btn primary" id="chNext" style="flex:1">الفصل التالي '+ic('chevL')+'</button>':'<button class="btn primary" id="chEnd" style="flex:1">تمّت القصة</button>')+
+     (i<it.ch.length-1?'<button class="btn primary" id="chNext" style="flex:1">الجزء التالي '+ic('chevL')+'</button>':'<button class="btn primary" id="chEnd" style="flex:1">تمّت القصة</button>')+
    '</div>'+
    '<div class="small muted" style="margin-top:18px;line-height:1.8">المصدر: '+esc(it.src||'')+'</div>'+
    '<div style="height:96px"></div>';
@@ -696,12 +698,12 @@ route(/^stories\/([a-z]+)\/(.+)$/,function(v,m){
      '<h2 style="font-size:22px;margin:2px 0 2px">'+esc(it.t)+'</h2>'+
      (it.s?'<div class="small muted" style="margin-bottom:10px">'+esc(it.s)+'</div>':'')+wnote(it)+
      (it.m?'<div class="card" style="margin-bottom:12px"><div class="small muted" style="font-weight:700">المعجزة</div><div style="margin-top:4px">'+esc(it.m)+'</div></div>':'')+
-     '<a class="btn primary" href="#/stories/'+c.id+'/'+it.id+'/'+p.c+'" style="display:block;text-align:center;margin-bottom:16px">'+(done?'متابعة القراءة من الفصل '+(p.c+1):'ابدأ القراءة')+'</a>'+
-     '<div class="sec-t">فصول القصة<span>'+it.ch.length+' فصلاً</span></div>'+
+     '<a class="btn primary" href="#/stories/'+c.id+'/'+it.id+'/'+p.c+'" style="display:block;text-align:center;margin-bottom:16px">'+(done?'متابعة القراءة من الجزء '+(p.c+1):'ابدأ القراءة')+'</a>'+
+     '<div class="sec-t">أجزاء القصة<span>'+it.ch.length+' أجزاء</span></div>'+
      '<div class="list">'+it.ch.map(function(ch,i){
        var cur=(i===p.c);
        return '<a class="item" href="#/stories/'+c.id+'/'+it.id+'/'+i+'"><div class="badge" style="width:32px;height:32px;display:grid;place-items:center;border-radius:10px'+(cur?';background:var(--accent);color:#fff':'')+'">'+(i+1)+'</div>'+
-         '<div style="flex:1"><div class="ttl">'+esc(ch.t)+'</div><div class="sub">'+(cur?'أنت هنا':'اضغط للقراءة')+'</div></div>'+
+         '<div style="flex:1"><div class="ttl">'+esc(ch.t)+'</div><div class="sub">'+wc(ch.p)+' كلمة'+(cur?' · أنت هنا':'')+'</div></div>'+
          '<div class="end">'+ic('chevL')+'</div></a>'}).join('')+'</div>'+
      ((it.v||[]).length?'<div class="sec-t">آيات القصة</div>':'')+
      (it.v||[]).map(function(x){return '<div class="vblock"><div class="vt">'+esc(x.t)+'</div><div class="vr">'+esc(x.r)+'</div></div>'}).join('')+
@@ -807,7 +809,7 @@ route(/^settings$/,function(v){
    'الأذكار: حصن المسلم للشيخ سعيد بن علي بن وهف القحطاني.<br>'+
    'القصص والأدعية: من القرآن الكريم والصحيحين وكتب السيرة المعتمدة.<br>'+
    'المواقيت تُحسب على جهازك، والتطبيق يعمل بدون إنترنت بعد التثبيت.<br><br>'+
-   '<b style="color:inherit">تطبيق نُور | NOOR</b><br>تصميم وتطوير: علي خلف<br>© ٢٠٢٦ علي خلف — جميع الحقوق محفوظة.</div>'+
+   '<b style="color:inherit">تطبيق نُور | NOOR</b><br>تصميم وتطوير: علي خلف<br>© ٢٠٢٦ علي خلف — جميع الحقوق محفوظة.<br><span style="opacity:.7">الإصدار ٢٩ · ٢٦٤ قصة · ٦١٦ جزءاً</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
@@ -902,7 +904,7 @@ function boot(){
   loadData().then(function(){
     window.addEventListener('hashchange',render);
     render();
-    if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+    if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(r){r.update()}).catch(function(){})}
   });
 }
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();}
