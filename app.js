@@ -547,7 +547,7 @@ route(/^qibla$/,function(v){
    '<button class="btn primary" id="btnCompass" style="margin-top:16px">'+ic('compass')+' تشغيل البوصلة</button>'+
    '<div class="small muted" id="compassHint" style="margin-top:10px">وجّه أعلى الشاشة ناحية الشمال، ثم اتجه حيث يشير السهم.</div>'+
    '</div>'+
-   '<div class="card small muted" style="margin-top:12px;line-height:1.9">القبلة محسوبة من موقعك الحالي إلى الكعبة المشرفة. إن كانت البوصلة غير دقيقة في هاتفك، استخدم اتجاه الشمس أو أي تطبيق بوصلة آخر للمقارنة.</div>';
+   '<div class="card small muted" style="margin-top:12px;line-height:1.9">القبلة محسوبة من موقعك الحالي إلى الكعبة المشرفة، والدرجة المعروضة من الشمال الحقيقي. بوصلة الهاتف تعتمد غالبًا على الشمال المغناطيسي، والفرق بينهما في مصر نحو أربع إلى خمس درجات، فقد يظهر انحراف بسيط. الأدق أن تتحقق من مسجد قريب أو من اتجاه الشمس.</div>';
   var needle=$('#needle');
   needle.style.transform='rotate('+bearing+'deg)';
   $('#btnCompass').onclick=function(){
@@ -620,15 +620,36 @@ route(/^tasbih$/,function(v){
 });
 
 route(/^salawat$/,function(v){
-  var st=store.get('salawat',{n:0,total:0});
+  var st=store.get('salawat',{n:0,total:0,target:100});
   function draw(){
-    v.innerHTML='<div class="sec-t">الصلاة على النبي<span>الإجمالي: '+st.total+'</span></div>'+
-     '<div class="card" style="text-align:center"><div style="font-family:AmiriQuran,serif;font-size:24px;line-height:2.1">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</div>'+
-     '<div class="small muted" style="margin-top:8px">من صلى عليّ صلاة صلى الله عليه بها عشرًا — رواه مسلم</div></div>'+
+    var left=Math.max(0,st.target-st.n),pct=Math.min(100,Math.round(st.n/st.target*100));
+    v.innerHTML='<div class="sec-t">الصلاة على النبي<span>الإجمالي: '+arNum(st.total)+'</span></div>'+
+     '<div class="card" style="text-align:center"><div style="font-family:AmiriQuran,serif;font-size:21px;line-height:2.2">'+
+       'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ</div>'+
+       '<div class="small muted" style="margin-top:10px">الصيغة الإبراهيمية · رواه البخاري ومسلم</div></div>'+
+     '<div class="card" style="margin-top:12px;text-align:center"><div style="font-family:AmiriQuran,serif;font-size:22px;line-height:2">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</div>'+
+       '<div class="small muted" style="margin-top:8px">صيغة مختصرة تُقال في أي وقت</div></div>'+
+     '<div class="prog" style="margin-top:16px"><i style="width:'+pct+'%"></i></div>'+
+     '<div class="small muted" style="text-align:center;margin-top:6px">'+arNum(st.n)+' من '+arNum(st.target)+' · باقي '+arNum(left)+'</div>'+
      '<div class="counter-wrap"><button class="tap" id="tapBtn"><span class="num">'+st.n+'</span><span class="hint">اضغط للصلاة على النبي</span></button>'+
-     '<button class="btn" id="reset">'+ic('refresh')+' تصفير</button></div>';
-    $('#tapBtn').onclick=function(){st.n++;st.total++;vibrate(12);store.set('salawat',st);draw()};
+     '<div class="chips">'+[10,100,1000].map(function(t){
+        return '<button class="chip'+(st.target===t?' on':'')+'" data-t="'+t+'">'+arNum(t)+' مرة</button>'}).join('')+'</div>'+
+     '<div class="row" style="gap:10px"><button class="btn" id="reset">'+ic('refresh')+' تصفير</button>'+
+     '<button class="btn primary" id="done">'+ic('check')+' تم</button></div></div>'+
+     '<div class="sec-t">فضلها<span>بدرجاتها</span></div>'+
+     '<div class="card small muted" style="line-height:1.95">'+
+       '«من صلّى عليّ صلاةً صلّى الله عليه بها عشرًا» · رواه مسلم<br><br>'+
+       '«أولى الناس بي يوم القيامة أكثرهم عليّ صلاةً» · رواه الترمذي وقال: حسن<br><br>'+
+       '«أكثروا من الصلاة عليّ يوم الجمعة، فإن صلاتكم معروضة عليّ» · رواه أبو داود، وحسّنه بعض أهل العلم'+
+     '</div>';
+    $('#tapBtn').onclick=function(){
+      st.n++;st.total++;
+      if(st.n>=st.target){vibrate(60);toast('تمّت '+arNum(st.target)+' ✓');st.n=0}else{vibrate(12)}
+      store.set('salawat',st);draw();
+    };
+    $$('.chip[data-t]',v).forEach(function(c){c.onclick=function(){st.target=parseInt(c.getAttribute('data-t'),10);st.n=0;store.set('salawat',st);draw()}});
     $('#reset').onclick=function(){st.n=0;store.set('salawat',st);draw()};
+    $('#done').onclick=function(){toast('الإجمالي: '+arNum(st.total));go('#/')};
   }
   draw();
 });
@@ -1199,7 +1220,7 @@ route(/^settings$/,function(v){
    'صاحب التطبيق: علي خلف — مسلم يحب أن ينفع الناس بما تعلّم.<br>'+
    'إن انتفعت بنُور فادعُ لصاحبه ولوالديه، وللمسلمين أجمعين.<br><br>'+
    '© 2026 علي خلف — جميع الحقوق محفوظة ali<br>'+
-   '<span style="opacity:.7">الإصدار 132 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
+   '<span style="opacity:.7">الإصدار 133 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
