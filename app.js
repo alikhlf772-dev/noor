@@ -7,7 +7,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
 function preMin(){return (S.preMin==null)?(S.pre5===false?0:5):(S.preMin|0)}
-var APPVER='198';
+var APPVER='199';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -18,7 +18,7 @@ var store={get:function(k,d){try{var v=localStorage.getItem('noor:'+k);return v?
            set:function(k,v){try{localStorage.setItem('noor:'+k,JSON.stringify(v))}catch(e){}}};
 
 var S=Object.assign({theme:'blue',fs:1,city:'الجيزة',lat:30.0131,lon:31.2089,autoLoc:false,
-  method:'egypt',madhab:'shafi',notify:true,adhan:true,pre5:true,preMin:5,sysNotif:false,silent:false,notifAm:true,notifPm:true,notifFast:true,notifNight:true,notifSalawat:true,suhoor:true,suhoorMin:30,cannon:true,iftarDua:true,imsakMin:10,takbir:true,takbirEve:false,takbirRepeat:1,takbirVol:90,startFatiha:true,splashSeen:false,reciter:'sobhi',
+  method:'egypt',madhab:'shafi',notify:true,adhan:true,pre5:true,preMin:5,sysNotif:false,silent:false,notifAm:true,notifPm:true,notifFast:true,notifNight:true,notifSalawat:true,suhoor:true,suhoorMin:30,cannon:true,iftarDua:true,imsakMin:10,takbir:true,takbirEve:false,takbirRepeat:1,takbirVol:90,startFatiha:true,wardOn:true,wardUnit:'p4',wardRemOn:true,wardRemMin:null,splashSeen:false,reciter:'sobhi',
   adhanReciter:'alafasy',adhanSound:'alafasy',adhanVol:90,soundsPerPrayer:false,sounds:{},mute:{},iqama:{fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15}},store.get('settings',{}));
 if(!S.iqama||typeof S.iqama!=='object')S.iqama={fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15};
 if(S.ui!==2){S.ui=2;S.theme='light';try{saveS()}catch(e){}}
@@ -334,6 +334,231 @@ function sysNotify(title,body){
   }catch(e){}
 }
 
+/* ---------- ورد القرآن اليومي ---------- */
+var QM=null,qmCbs=[];
+function wardMeta(cb){
+  if(QM){cb(QM);return}
+  qmCbs.push(cb);
+  if(qmCbs.length>1)return;
+  fetch('quranmeta.json').then(function(r){return r.json()}).then(function(j){
+    var off=[],s=0,i;
+    for(i=0;i<j.counts.length;i++){off.push(s);s+=j.counts[i]}
+    j.off=off;j.total=s;QM=j;
+    var c=qmCbs.slice();qmCbs=[];
+    for(i=0;i<c.length;i++){try{c[i](QM)}catch(e){}}
+  }).catch(function(){qmCbs=[]});
+}
+function wG(n,i){if(!QM)return 0;var o=QM.off[n-1];if(o==null)return 0;return o+(i-1)}
+function wS(g){
+  if(!QM)return {n:1,i:1};
+  if(g<0)g=0;if(g>=QM.total)g=QM.total-1;
+  var lo=0,hi=QM.off.length-1;
+  while(lo<hi){var mid=(lo+hi+1)>>1;if(QM.off[mid]<=g)lo=mid;else hi=mid-1}
+  return {n:lo+1,i:g-QM.off[lo]+1};
+}
+function wKey(d){var t=d||new Date();return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)}
+function wWard(){
+  var w=store.get('ward',null);
+  if(!w||typeof w!=='object')w={};
+  if(!w.pos)w.pos={n:1,i:1};
+  if(!w.days)w.days={};
+  if(w.streak==null)w.streak=0;
+  if(w.best==null)w.best=0;
+  return w;
+}
+function wSave(w){store.set('ward',w)}
+var WUNITS=[['p1','صفحة'],['p2','صفحتان'],['p4','٤ صفحات'],['p8','٨ صفحات'],['juz','جزء'],['rub','ربع جزء']];
+function wUnitLabel(u){for(var i=0;i<WUNITS.length;i++){if(WUNITS[i][0]===u)return WUNITS[i][1]}return '٤ صفحات'}
+function wEnd(startG,unit){
+  var key=(unit==='juz')?'juz':(unit==='rub')?'rub':'pages';
+  var n=(unit==='juz'||unit==='rub')?1:(parseInt(unit.slice(1),10)||4);
+  var arr=QM[key].map(function(p){return wG(p[0],p[1])});
+  var k=0,i;
+  for(i=0;i<arr.length;i++){if(arr[i]<=startG)k=i;else break}
+  var e=(k+n<arr.length)?(arr[k+n]-1):(QM.total-1);
+  return e<startG?(QM.total-1):e;
+}
+function wDesc(a,b){
+  var A=wS(a),B=wS(b),nm=function(n){return (QM&&QM.names&&QM.names[n-1])||('سورة '+arNum(n))};
+  if(A.n===B.n)return 'سورة '+nm(A.n)+' — من الآية '+arNum(A.i)+' إلى '+arNum(B.i);
+  return 'من سورة '+nm(A.n)+' آية '+arNum(A.i)+' إلى سورة '+nm(B.n)+' آية '+arNum(B.i);
+}
+function wToday(w){
+  var k=wKey(),d=w.days[k];
+  if(d)return d;
+  var kk;
+  for(kk in w.days){if(kk<k&&!w.days[kk].done&&!w.days[kk].absorbed)w.days[kk].missed=true}
+  var a=wG(w.pos.n||1,w.pos.i||1);
+  var b=wEnd(a,S.wardUnit||'p4');
+  d={a:a,b:b,seen:{},done:false};
+  w.days[k]=d;
+  if(b>=QM.total-1)w.khatmaPending=true;
+  var nx=b+1;
+  if(nx>=QM.total)w.pos={n:114,i:6};else{var p=wS(nx);w.pos={n:p.n,i:p.i}}
+  var keys=Object.keys(w.days).sort();
+  while(keys.length>90)delete w.days[keys.shift()];
+  wSave(w);
+  return d;
+}
+function wProg(d){var t=d.b-d.a+1,c=0,g;for(g=d.a;g<=d.b;g++){if(d.seen[g])c++}return {c:c,t:t,p:t?(c/t):0}}
+function wMarkSeen(g){
+  var w=wWard(),k=wKey(),d=w.days[k];
+  if(!d||d.done||g<d.a||g>d.b)return;
+  if(d.seen[g])return;
+  d.seen[g]=1;wSave(w);
+  var p=wProg(d),bar=$('#wBar'),lab=$('#wBarT');
+  if(bar)bar.style.width=Math.round(p.p*100)+'%';
+  if(lab)lab.textContent='قرأت '+arNum(p.c)+' من '+arNum(p.t)+' آية';
+  if(p.c>=p.t)wFinish(false);
+}
+function wFinish(manual){
+  wardMeta(function(){
+    var w=wWard(),k=wKey(),d=wToday(w);
+    if(d.done){toast('ورد النهارده مكتمل ✓');return}
+    d.done=true;d.manual=!!manual;d.at=Date.now();
+    var y=new Date();y.setDate(y.getDate()-1);
+    w.streak=(w.lastDone===wKey(y))?((w.streak||0)+1):1;
+    if(w.streak>(w.best||0))w.best=w.streak;
+    w.lastDone=k;
+    var msg='تم ورد النهارده ✓ سلسلتك: '+arNum(w.streak)+' يوم';
+    if(w.khatmaPending){
+      var kh=store.get('khatmat',{total:0,y:{}}),hh=hijri(new Date());
+      kh.total=(kh.total||0)+1;kh.y=kh.y||{};kh.y[hh.y]=(kh.y[hh.y]||0)+1;store.set('khatmat',kh);
+      w.khatmaPending=false;w.pos={n:1,i:1};
+      msg='ختمة جديدة! إجمالي ختماتك: '+arNum(kh.total);
+    }
+    wSave(w);
+    try{vibrate(40)}catch(e){}
+    toast(msg);
+    if(window.__wardRefresh)window.__wardRefresh();
+  });
+}
+function wMissedDays(w){
+  var k=wKey(),out=[];
+  Object.keys(w.days).sort().forEach(function(kk){
+    if(kk<k&&!w.days[kk].done&&!w.days[kk].absorbed)out.push(kk);
+  });
+  return out;
+}
+function wMakeup(){
+  wardMeta(function(){
+    var w=wWard(),d=wToday(w),miss=wMissedDays(w);
+    if(!miss.length){toast('مفيش أيام فايتة');return}
+    var start=d.a;
+    miss.forEach(function(kk){var x=w.days[kk];if(x.a<start)start=x.a;x.absorbed=true});
+    d.a=start;
+    wSave(w);
+    toast('ضفت الأيام الفايتة على ورد النهارده');
+    if(window.__wardRefresh)window.__wardRefresh();
+  });
+}
+function wRemMin(){
+  if(S.wardRemMin!=null)return S.wardRemMin|0;
+  var t=todayTimes(0),f=isNaN(t.fajr)?5:t.fajr;
+  return Math.round((f+1)*60)%1440;
+}
+function wRemind(){
+  try{
+    if(S.wardOn===false||S.wardRemOn===false)return;
+    wardMeta(function(){
+      var w=wWard(),d=w.days[wKey()];
+      if(d&&d.done)return;
+      var n=new Date(),mins=n.getHours()*60+n.getMinutes();
+      if(mins<wRemMin())return;
+      if(store.get('wardRemDay','')===wKey())return;
+      store.set('wardRemDay',wKey());
+      if(S.sysNotif){try{new Notification('ورد القرآن','لسه مفتحتش ورد النهارده — '+wUnitLabel(S.wardUnit),{icon:'icon-192.png',tag:'noor-ward'})}catch(e){}}
+      toast('تذكير: ورد النهارده لسه');
+    });
+  }catch(e){}
+}
+function wObserve(n){
+  try{
+    if(S.wardOn===false)return;
+    var el0=$('#ayat');
+    if(!el0)return;
+    wardMeta(function(){
+      var w=wWard(),d=w.days[wKey()];
+      if(!d)d=wToday(w);
+      if(!d||d.done)return;
+      var since={},iv=0;
+      var tick=function(){
+        var el=$('#ayat');
+        if(!el||!document.body.contains(el)){if(iv)clearInterval(iv);return}
+        var vh=window.innerHeight||800;
+        $$('#ayat .ayah').forEach(function(a){
+          var i=parseInt(a.getAttribute('data-i'),10),g=wG(n,i);
+          if(g<d.a||g>d.b)return;
+          var r=a.getBoundingClientRect();
+          var vis=Math.min(r.bottom,vh)-Math.max(r.top,0);
+          var ratio=r.height>0?(vis/r.height):0;
+          if(ratio>=0.5){
+            if(!since[g])since[g]=Date.now();
+            else if(Date.now()-since[g]>=1500)wMarkSeen(g);
+          }else since[g]=0;
+        });
+      };
+      tick();
+      iv=setInterval(tick,500);
+    });
+  }catch(e){}
+}
+function wSettings(){
+  wardMeta(function(){
+    var t=wRemMin(),hh=('0'+Math.floor(t/60)).slice(-2),mm=('0'+(t%60)).slice(-2);
+    sheet('<h3>ورد القرآن</h3>'+
+      '<div class="small muted" style="margin-bottom:8px">المقدار اليومي</div>'+
+      '<div class="chips" id="wU">'+WUNITS.map(function(u){return '<button class="chip'+((S.wardUnit||'p4')===u[0]?' on':'')+'" data-u="'+u[0]+'">'+u[1]+'</button>'}).join('')+'</div>'+
+      '<div class="small muted" style="margin:14px 0 6px">وقت التذكير اليومي</div>'+
+      '<input type="time" id="wT" value="'+hh+':'+mm+'" style="width:100%;padding:10px;border-radius:12px;border:1px solid rgba(0,0,0,.15)">'+
+      '<div class="row" style="margin-top:10px;gap:8px"><button class="btn" id="wOff" style="flex:1">'+(S.wardRemOn===false?'تشغيل التذكير':'إيقاف التذكير')+'</button>'+
+      '<button class="btn" id="wFatiha" style="flex:1">ابدأ من الفاتحة</button></div>'+
+      '<button class="btn primary" id="wSave" style="width:100%;margin-top:12px">حفظ</button>'+
+      '<div class="small muted" style="margin-top:10px;line-height:1.7;opacity:.85">التذكير في النسخة دي جوه التطبيق بس (بيشتغل والتطبيق مفتوح). إشعار النظام، واحد في اليوم، هييجي في نسخة الأندرويد.</div>');
+    $$('#wU .chip').forEach(function(c){c.onclick=function(){
+      S.wardUnit=c.getAttribute('data-u');saveS();
+      $$('#wU .chip').forEach(function(x){x.classList.remove('on')});c.classList.add('on');
+      toast('المقدار الجديد بيسري من بكرة');
+    }});
+    $('#wOff').onclick=function(){S.wardRemOn=(S.wardRemOn===false);saveS();wSettings();toast(S.wardRemOn===false?'اتوقف التذكير':'اتشغل التذكير')};
+    $('#wFatiha').onclick=function(){
+      var w=wWard();w.pos={n:1,i:1};delete w.days[wKey()];wSave(w);
+      closeSheet();toast('ورد بكرة ه يبدأ من الفاتحة');
+      if(window.__wardRefresh)window.__wardRefresh();
+    };
+    $('#wSave').onclick=function(){
+      var v=($('#wT')||{}).value||'';
+      if(/^\d{1,2}:\d{2}$/.test(v)){var p=v.split(':');S.wardRemMin=(+p[0])*60+(+p[1])}
+      saveS();closeSheet();toast('اتحفظ');
+      if(window.__wardRefresh)window.__wardRefresh();
+    };
+  });
+}
+function wCard(box){
+  if(!box)return;
+  wardMeta(function(){
+    var w=wWard(),k=wKey(),d=wToday(w),p=wProg(d),A=wS(d.a);
+    var pct=Math.round(p.p*100),miss=wMissedDays(w),kh=store.get('khatmat',{total:0});
+    box.innerHTML='<div class="card" style="margin-top:12px">'+
+      '<div class="row" style="align-items:center"><div style="font-weight:800;font-size:16px">ورد اليوم</div>'+
+      '<span class="badge" style="margin-inline-start:auto">'+esc(wUnitLabel(S.wardUnit||'p4'))+'</span></div>'+
+      '<div class="small muted" style="margin-top:6px;line-height:1.7">'+esc(wDesc(d.a,d.b))+'</div>'+
+      '<div style="height:8px;background:rgba(0,0,0,.08);border-radius:6px;margin:10px 0 6px;overflow:hidden"><div id="wBar" style="height:100%;width:'+pct+'%;background:var(--acc,#2e7d32);border-radius:6px;transition:width .3s"></div></div>'+
+      '<div class="small muted" id="wBarT">'+(d.done?'خلصت ورد النهارده ✓':'قرأت '+arNum(p.c)+' من '+arNum(p.t)+' آية')+'</div>'+
+      '<div class="small muted" style="margin-top:6px">سلسلة: '+arNum(w.streak||0)+' يوم · إجمالي الختمات: '+arNum(kh.total||0)+'</div>'+
+      (miss.length?'<div class="small muted" style="margin-top:8px;line-height:1.8">فايتك '+arNum(miss.length)+' يوم — تقدر تعوّضهم براحتك.</div><button class="btn" id="wMake" style="width:100%;margin-top:8px">اعوّض الأيام الفايتة</button>':'')+
+      '<div class="row" style="gap:8px;margin-top:10px">'+
+      '<a class="btn primary" href="#/quran/'+A.n+'" style="flex:1;text-align:center">افتح الورد</a>'+
+      '<button class="btn" id="wDone" style="flex:1">'+(d.done?'تم ✓':'خلصت وردي')+'</button></div>'+
+      '<button class="btn" id="wSet" style="width:100%;margin-top:8px">إعدادات الورد والتذكير</button>'+
+      '<div class="small muted" style="margin-top:8px;line-height:1.7;opacity:.85">التقدم بيتحسب من قراءتك جوّه التطبيق: الآية بتتحسب لما تفضل على الشاشة ١.٥ ثانية. التذكير اليومي هنا بيشتغل والتطبيق مفتوح بس — الإشعار الحقيقي في نسخة الأندرويد.</div>'+
+      '</div>';
+    var b=$('#wDone',box);if(b)b.onclick=function(){wFinish(true)};
+    var m=$('#wMake',box);if(m)m.onclick=function(){wMakeup()};
+    var s=$('#wSet',box);if(s)s.onclick=function(){wSettings()};
+  });
+}
+
 /* ---------- router ---------- */
 var ROUTES=[];
 function route(re,fn){ROUTES.push({re:re,fn:fn})}
@@ -545,7 +770,7 @@ route(/^$/,function(v){
    '<div class="next">'+np.name+'</div><div class="at">'+fmt12(np.time)+(np.tomorrow?' · غداً':'')+'</div></div>'+
    '<div class="cd" id="cd">'+cd()+'</div></div>'+
    '</div>'+
-  '<div class="sec-t">مواقيت اليوم والإقامة<span>'+esc(S.city)+'</span></div>'+
+  '<div id="wHome"></div>'+'<div class="sec-t">مواقيت اليوم والإقامة<span>'+esc(S.city)+'</span></div>'+
   '<div class="card ptmini">'+PNAMES.map(function(p){
      var on=(np.name===p[1]);
      var iq=(p[0]==='sunrise')?'':('<i>الإقامة بعد '+arNum(S.iqama[p[0]]||0)+' د</i>');
@@ -563,6 +788,7 @@ route(/^$/,function(v){
   '<div class="sec-t">الأسماء والفقه<span>أسماء الله وأحاديث صحيحة وأحكام</span></div>'+tg(g4)+
   '<a class="pfban" href="#/quiz" style="margin-top:12px"><div class="pfban-t">فكر وجاوب</div><div class="pfban-s">بنك أسئلة دينية يزيد على '+arNum(114)+' ألف سؤال بمراجعها</div></a>'+
   '<div style="height:14px"></div>';
+  window.__wardRefresh=function(){wCard($('#wHome'))};wCard($('#wHome'));wRemind();
   var iv=setInterval(function(){var e=$('#cd');if(!e){clearInterval(iv);return}e.textContent=cd();
     var lc=$('#liveclock');if(lc)lc.textContent=clock12(new Date())},1000);
 });
@@ -862,7 +1088,7 @@ route(/^quran$/,function(v){
         '<div style="flex:1"><div class="ttl">سورة '+esc(s.name)+'</div><div class="sub">'+s.type+' · '+ayahLabel(s.count)+'</div></div>'+
         '<div class="end">'+ic('chevL')+'</div></a>'}).join('')||'<div class="empty">لا نتائج</div>';
   }
-  v.innerHTML='<div class="sec-t">القرآن الكريم<span>'+arNum(114)+' سورة</span></div>'+
+  v.innerHTML='<div id="wQ"></div><div class="sec-t">القرآن الكريم<span>'+arNum(114)+' سورة</span></div>'+
    '<input class="search" id="qsearch" placeholder="ابحث باسم السورة أو رقمها" value="'+esc(q)+'">'+
    '<div class="chips" style="margin-top:12px"><button class="chip" id="btnReciter">'+ic('play')+' '+esc((RECITERS[S.reciter]||{}).n||'')+'</button>'+
    '<button class="chip" id="btnBulk">'+ic('download')+' تحميل القرآن كامل</button>'+
@@ -870,6 +1096,7 @@ route(/^quran$/,function(v){
    '<div class="small muted" id="dlStat" style="margin-top:8px;text-align:center">جارٍ حساب المحفوظ…</div>'+
    '<div class="small muted" style="margin-top:10px;line-height:1.8;text-align:center;opacity:.8">النص بالرسم العثماني (رواية حفص عن عاصم) من مشروع تنزيل، مع تبسيط علامات الوقف للقراءة المتصلة.</div>'+
    '<div class="list" id="qlist" style="margin-top:14px">'+list()+'</div>';
+  window.__wardRefresh=function(){wCard($('#wQ'))};wCard($('#wQ'));
   $('#qsearch').oninput=function(e){q=e.target.value;window.__qsearch=q;$('#qlist').innerHTML=list()};
   $('#btnReciter').onclick=function(){
     sheet('<h3>اختر القارئ</h3><div class="list">'+Object.keys(RECITERS).map(function(k){
@@ -944,6 +1171,7 @@ route(/^quran\/(\d+)$/,function(v,m){
       }catch(err){toast('تعذر النسخ')}
     };
   });
+  wObserve(n);
   if(mk&&mk.n===n){
     var tgt=document.querySelector('#ayat .ayah[data-i="'+mk.i+'"]');
     if(tgt)setTimeout(function(){try{tgt.scrollIntoView({block:'center',behavior:'smooth'})}catch(e2){}},120);
