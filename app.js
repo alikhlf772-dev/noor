@@ -4,6 +4,13 @@
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
+function ayahLabel(n){
+  if(n===1)return 'آية واحدة';
+  if(n===2)return 'آيتان';
+  if(n>=3&&n<=10)return arNum(n)+' آيات';
+  return arNum(n)+' آية';
+}
 var store={get:function(k,d){try{var v=localStorage.getItem('noor:'+k);return v?JSON.parse(v):d}catch(e){return d}},
            set:function(k,v){try{localStorage.setItem('noor:'+k,JSON.stringify(v))}catch(e){}}};
 
@@ -629,7 +636,7 @@ route(/^salawat$/,function(v){
 /* ---------- adhkar ---------- */
 route(/^adhkar$/,function(v){
   if(!DATA.adhkar){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
-  v.innerHTML='<div class="sec-t">أذكار المسلم<span>'+DATA.adhkar.groups.reduce(function(a,g){return a+g.cats.length},0)+' باباً</span></div>'+
+  v.innerHTML='<div class="sec-t">أذكار المسلم<span>'+arNum(DATA.adhkar.groups.reduce(function(a,g){return a+g.cats.length},0))+' باباً</span></div>'+
    DATA.adhkar.groups.map(function(g){
      return '<div class="sec-t" style="margin-top:18px">'+esc(g.title)+'</div><div class="list">'+
        g.cats.map(function(c){
@@ -702,11 +709,11 @@ route(/^quran$/,function(v){
       return s.name.indexOf(q)>=0||String(s.n)===q||String(s.n)===q.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});
     });
     return arr.map(function(s){
-      return '<a class="item" href="#/quran/'+s.n+'"><div class="badge" style="width:34px;height:34px;display:grid;place-items:center;border-radius:12px">'+s.n+'</div>'+
-        '<div style="flex:1"><div class="ttl">سورة '+esc(s.name)+'</div><div class="sub">'+s.type+' · '+s.count+' آية</div></div>'+
+      return '<a class="item" href="#/quran/'+s.n+'"><div class="badge" style="width:34px;height:34px;display:grid;place-items:center;border-radius:12px">'+arNum(s.n)+'</div>'+
+        '<div style="flex:1"><div class="ttl">سورة '+esc(s.name)+'</div><div class="sub">'+s.type+' · '+ayahLabel(s.count)+'</div></div>'+
         '<div class="end">'+ic('chevL')+'</div></a>'}).join('')||'<div class="empty">لا نتائج</div>';
   }
-  v.innerHTML='<div class="sec-t">القرآن الكريم<span>114 سورة</span></div>'+
+  v.innerHTML='<div class="sec-t">القرآن الكريم<span>'+arNum(114)+' سورة</span></div>'+
    '<input class="search" id="qsearch" placeholder="ابحث باسم السورة أو رقمها" value="'+esc(q)+'">'+
    '<div class="chips" style="margin-top:12px"><button class="chip" id="btnReciter">'+ic('play')+' '+esc((RECITERS[S.reciter]||{}).n||'')+'</button>'+
    '<button class="chip" id="btnBulk">'+ic('download')+' تحميل القرآن كامل</button>'+
@@ -753,10 +760,10 @@ route(/^quran\/(\d+)$/,function(v,m){
   PLAY.surah=n;
   v.innerHTML='<a class="back" href="#/quran">'+ic('chevL')+' فهرس السور</a>'+
    '<div class="card" style="text-align:center;margin-bottom:14px"><div style="font-size:19px;font-weight:800">سورة '+esc(s.name)+'</div>'+
-   '<div class="small muted">'+s.type+' · '+s.count+' آية</div></div>'+
+   '<div class="small muted">'+s.type+' · '+ayahLabel(s.count)+'</div></div>'+
    (n!==1&&n!==9?'<div class="basmala">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>':'')+
    '<div id="ayat">'+s.ayat.map(function(a,i){
-     return '<div class="ayah" data-i="'+(i+1)+'">'+esc(a)+'<span class="no">'+(i+1)+'</span>'+
+     return '<div class="ayah" data-i="'+(i+1)+'">'+esc(a)+'<span class="no">'+arNum(i+1)+'</span>'+
        '<button class="ay-cp" data-i="'+(i+1)+'" aria-label="نسخ الآية">'+ic('share')+'</button></div>'}).join('')+'</div>'+
    (surahSrc(n).fb?'<div class="card small muted" style="margin-top:0;margin-bottom:14px">تلاوة هذه السورة غير متوفرة بصوت '+esc(surahSrc(n).owner)+'، وتُشغّل تلقائياً بصوت '+esc(surahSrc(n).rec)+'.</div>':'')+
    '<div class="card small muted" style="margin-top:14px;line-height:1.9">اضغط على أي آية لحفظ موضعك، وزر المشاركة ينسخ الآية مع اسمها ورقمها. النص برواية حفص عن عاصم (الرسم العثماني) من مشروع تنزيل، والتلاوة من mp3quran وتُحفظ على جهازك عند التحميل لتعمل بدون إنترنت.</div>';
@@ -924,7 +931,7 @@ route(/^names$/,function(v){
     return arr.map(function(x,i){
       return '<div class="card nm"><div class="nm-n">'+esc(x.n)+'</div><div class="nm-m">'+esc(x.m)+'</div></div>'}).join('')||'<div class="empty">لا نتائج</div>';
   }
-  v.innerHTML='<div class="sec-t">أسماء الله الحسنى<span>'+DATA.names.names.length+' اسمًا</span></div>'+
+  v.innerHTML='<div class="sec-t">أسماء الله الحسنى<span>'+arNum(DATA.names.names.length)+' اسمًا</span></div>'+
    '<input class="search" id="nmSearch" placeholder="ابحث في الأسماء أو المعاني" value="'+esc(q)+'">'+
    '<div class="list" id="nmList" style="margin-top:14px">'+list()+'</div>'+
    '<div class="sec-t">المصدر<span>تنبيه أمين</span></div>'+
@@ -940,14 +947,14 @@ route(/^hadith$/,function(v){
     DATA.hadith.groups.forEach(function(g){
       var items=g.items.filter(function(x){return !q||x.t.indexOf(q)>=0||x.s.indexOf(q)>=0});
       if(!items.length)return;
-      out+='<div class="sec-t">'+esc(g.n)+'<span>'+items.length+'</span></div>';
+      out+='<div class="sec-t">'+esc(g.n)+'<span>'+arNum(items.length)+'</span></div>';
       out+=items.map(function(x){
         return '<div class="card"><div style="font-size:15.5px;line-height:2.05;font-weight:600">'+esc(x.t)+'</div>'+
           '<div class="small muted" style="margin-top:8px;font-weight:700">'+esc(x.s)+'</div></div>'}).join('');
     });
     return out||'<div class="empty">لا نتائج</div>';
   }
-  v.innerHTML='<div class="sec-t">أحاديث صحيحة<span>'+DATA.hadith.count+' حديثًا</span></div>'+
+  v.innerHTML='<div class="sec-t">أحاديث صحيحة<span>'+arNum(DATA.hadith.count)+' حديثًا</span></div>'+
    '<input class="search" id="hdSearch" placeholder="ابحث في الحديث أو المصدر" value="'+esc(q)+'">'+
    '<div id="hdBody" style="margin-top:12px">'+body()+'</div>'+
    '<div class="sec-t">المصدر<span>بدرجته</span></div>'+
@@ -1192,7 +1199,7 @@ route(/^settings$/,function(v){
    'صاحب التطبيق: علي خلف — مسلم يحب أن ينفع الناس بما تعلّم.<br>'+
    'إن انتفعت بنُور فادعُ لصاحبه ولوالديه، وللمسلمين أجمعين.<br><br>'+
    '© 2026 علي خلف — جميع الحقوق محفوظة ali<br>'+
-   '<span style="opacity:.7">الإصدار 131 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
+   '<span style="opacity:.7">الإصدار 132 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
