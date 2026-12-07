@@ -7,7 +7,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
 function preMin(){return (S.preMin==null)?(S.pre5===false?0:5):(S.preMin|0)}
-var APPVER='197';
+var APPVER='198';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -18,11 +18,37 @@ var store={get:function(k,d){try{var v=localStorage.getItem('noor:'+k);return v?
            set:function(k,v){try{localStorage.setItem('noor:'+k,JSON.stringify(v))}catch(e){}}};
 
 var S=Object.assign({theme:'blue',fs:1,city:'الجيزة',lat:30.0131,lon:31.2089,autoLoc:false,
-  method:'egypt',madhab:'shafi',notify:true,adhan:true,pre5:true,preMin:5,sysNotif:false,silent:false,notifAm:true,notifPm:true,notifFast:true,notifNight:true,notifSalawat:true,suhoor:true,cannon:true,takbir:true,takbirEve:false,splashSeen:false,reciter:'sobhi',
+  method:'egypt',madhab:'shafi',notify:true,adhan:true,pre5:true,preMin:5,sysNotif:false,silent:false,notifAm:true,notifPm:true,notifFast:true,notifNight:true,notifSalawat:true,suhoor:true,suhoorMin:30,cannon:true,iftarDua:true,imsakMin:10,takbir:true,takbirEve:false,takbirRepeat:1,takbirVol:90,startFatiha:true,splashSeen:false,reciter:'sobhi',
   adhanReciter:'alafasy',adhanSound:'alafasy',adhanVol:90,soundsPerPrayer:false,sounds:{},mute:{},iqama:{fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15}},store.get('settings',{}));
 if(!S.iqama||typeof S.iqama!=='object')S.iqama={fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15};
 if(S.ui!==2){S.ui=2;S.theme='light';try{saveS()}catch(e){}}
 function saveS(){store.set('settings',S)}
+/* يبعت الإعدادات للمسار الأصلي فورًا، من غير ما نستنى المزامنة الدورية */
+function pushNative(){
+  try{
+    if(!(window.NoorNative&&NoorNative.sync))return false;
+    var t=JSON.parse(JSON.stringify(S));
+    try{if(typeof UMQ!=='undefined')t.umq=JSON.stringify(UMQ)}catch(e){}
+    NoorNative.sync(JSON.stringify(t));
+    return true;
+  }catch(e){return false}
+}
+function nativeTest(kind){
+  try{if(window.NoorNative&&NoorNative.testRamadan){NoorNative.testRamadan(kind);return true}}catch(e){}
+  return false;
+}
+/* «ابدأ من الفاتحة مع أول رمضان»: أول مرة يتفتح فيها التطبيق في رمضان، الموضع يرجع لأول المصحف */
+function applyFatiha(){
+  try{
+    if(!S.startFatiha)return;
+    var hh=hijri(new Date());
+    if(!hh||hh.m!==9)return;
+    if(store.get('fatihaYear',0)===hh.y)return;
+    store.set('quranMark',{n:1,i:1,ts:Date.now()});
+    store.set('fatihaYear',hh.y);
+    toast('بدأت ختمة رمضان من الفاتحة');
+  }catch(e){}
+}
 function applyTheme(){document.body.setAttribute('data-theme',S.theme);document.documentElement.style.setProperty('--fs',S.fs);
   try{var m=document.querySelector('meta[name=theme-color]');if(m){var bg=getComputedStyle(document.body).backgroundColor;if(bg)m.setAttribute('content',bg)}}catch(e){}}
 
@@ -220,8 +246,15 @@ function showTakbar(on,blocked){
 function playTakbir(){
   if(window.__tak)return;
   try{
-    var a=new Audio('takbir-eid.mp3');a.loop=true;a.volume=.9;
-    window.__tak=a;
+    var a=new Audio('takbir-eid.mp3');
+    a.loop=false;
+    a.volume=(S.takbirVol==null?90:S.takbirVol)/100;
+    window.__tak=a;window.__takPlays=0;
+    a.onended=function(){
+      window.__takPlays=(window.__takPlays||0)+1;
+      if(window.__takPlays<(S.takbirRepeat||1)){try{a.play()}catch(e){}}
+      else{stopTakbir(false)}
+    };
     var pr=a.play();
     if(pr&&pr.catch)pr.catch(function(){showTakbar(true,true)});
     showTakbar(true,false);
@@ -229,8 +262,12 @@ function playTakbir(){
 }
 function stopTakbir(user){
   try{if(window.__tak){window.__tak.pause();window.__tak=null}}catch(e){}
+  if(user){
+    try{if(window.NoorNative&&NoorNative.stopTakbir)NoorNative.stopTakbir()}catch(e){}
+    store.set('takbirStop',new Date().toDateString());
+    toast('تم إيقاف تكبيرات العيد');
+  }
   showTakbar(false);
-  if(user){store.set('takbirStop',new Date().toDateString());toast('تم إيقاف تكبيرات العيد')}
 }
 function playSound(url,vol,onend){
   try{var a=new Audio(url);a.volume=vol||.95;a.onended=onend||null;
@@ -1247,6 +1284,9 @@ route(/^ramadan$/,function(v){
   var kh=store.get('khatmat',{total:0,y:{}});
   if(!kh||typeof kh!=='object')kh={total:0,y:{}};
   if(!kh.y)kh.y={};
+  var rk=store.get('khatmatRam',{y:0,n:0,target:1});
+  if(!rk||typeof rk!=='object')rk={y:0,n:0,target:1};
+  if(rk.y!==h.y){rk={y:h.y,n:0,target:rk.target||1};store.set('khatmatRam',rk)}
   function daysToRamadan(){
     if(h.m===9)return 0;
     var dt=nextHijriDate(9,1);
@@ -1271,33 +1311,62 @@ route(/^ramadan$/,function(v){
        '<div style="font-weight:800;color:var(--accent2)">'+(n===0?'اليوم':(n>0?arNum(n)+' يومًا':'—'))+'</div></div>'}).join('')+
      '<div class="small muted" style="margin-top:10px;line-height:1.8">التواريخ من تقويم أم القرى (١ رمضان ١٤٤٨ = ٨ فبراير ٢٠٢٧).</div></div>'+
    '<div class="sec-t">صيام اليوم<span>'+esc(S.city)+'</span></div>'+
-   '<div class="card"><div class="row" style="justify-content:space-between"><div><div class="small muted">الإمساك (الفجر)</div>'+
-     '<div style="font-size:22px;font-weight:800">'+hm(t.fajr)+'</div></div>'+
-     '<div style="text-align:left"><div class="small muted">الإفطار (المغرب)</div>'+
-     '<div style="font-size:22px;font-weight:800;color:var(--accent2)">'+hm(t.maghrib)+'</div></div></div>'+
+   '<div class="card"><div class="row" style="justify-content:space-between"><div><div class="small muted">الإمساك</div>'+
+     '<div style="font-size:22px;font-weight:800">'+hm(t.fajr-(S.imsakMin||0)/60)+'</div>'+
+     '<div class="small muted">قبل الفجر بـ'+arNum(S.imsakMin||0)+' د</div></div>'+
+     '<div style="text-align:center"><div class="small muted">الفجر</div>'+
+     '<div style="font-size:20px;font-weight:800">'+hm(t.fajr)+'</div></div>'+
+     '<div style="text-align:left"><div class="small muted">الإفطار</div>'+
+     '<div style="font-size:22px;font-weight:800;color:var(--accent2)">'+hm(t.maghrib)+'</div>'+
+     '<div class="small muted">المغرب</div></div></div>'+
+     '<div class="row" style="justify-content:space-between;margin-top:12px;border-top:1px solid var(--line);padding-top:12px">'+
+       '<div style="flex:1"><div style="font-weight:800">هامش الإمساك</div><div class="small muted">دقايق قبل الفجر</div></div>'+
+       '<div class="chips">'+[0,5,10,15].map(function(m){return '<button class="chip'+((S.imsakMin||0)===m?' on':'')+'" data-im="'+m+'">'+arNum(m)+'</button>'}).join('')+'</div></div>'+
      '<div class="small muted" style="margin-top:10px;line-height:1.8">مواقيت محسوبة على جهازك بنفس طريقة المواقيت، وتُحدَّث تلقائيًا كل يوم.</div></div>'+
    '<div class="sec-t">السحور والإفطار<span>تنبيهاتك</span></div>'+
    '<div class="card">'+
      '<div class="row" style="justify-content:space-between"><div style="flex:1"><div style="font-weight:800">منبه السحور</div>'+
-       '<div class="small muted">تنبيه قبل الفجر بنص ساعة · '+hm(t.fajr-0.5)+'</div></div>'+
+       '<div class="small muted">تنبيه قبل الفجر بـ'+arNum(S.suhoorMin||30)+' دقيقة · '+hm(t.fajr-(S.suhoorMin||30)/60)+'</div></div>'+
        '<div class="switch'+(S.suhoor?' on':'')+'" id="suhoorSw"></div></div>'+
+     '<div style="margin-top:10px"><div class="small muted">مدة التنبيه قبل الفجر (دقايق)</div>'+
+       '<div class="chips" style="margin-top:6px">'+[10,20,30,45,60].map(function(m){return '<button class="chip'+((S.suhoorMin||30)===m?' on':'')+'" data-sm="'+m+'">'+arNum(m)+'</button>'}).join('')+'</div></div>'+
      '<div class="row" style="justify-content:space-between;margin-top:14px"><div style="flex:1"><div style="font-weight:800">مدفع الإفطار</div>'+
        '<div class="small muted">صوت المدفع قبل المغرب بدقيقة · '+hm(t.maghrib-1/60)+'</div></div>'+
        '<div class="switch'+(S.cannon?' on':'')+'" id="cannonSw"></div></div>'+
-     '<button class="btn" id="cannonTest" style="width:100%;margin-top:12px">'+ic('play')+' تجربة صوت المدفع</button>'+
-     '<div class="small muted" style="margin-top:10px;line-height:1.8">التنبيهان يعملان في رمضان فقط، والتطبيق مفتوح أو في الخلفية. صوت المدفع من تسجيل مفتوح المصدر (OpenGameArt · CC0).</div></div>'+
-   '<div class="sec-t">عدد الختمات<span>ختماتك أنت</span></div>'+
-   '<div class="card" style="text-align:center"><div style="font-size:34px;font-weight:800;color:var(--accent2)" id="khN">'+arNum(kh.total||0)+'</div>'+
-     '<div class="small muted">إجمالي الختمات · هذا العام الهجري: '+arNum((kh.y&&kh.y[h.y])||0)+'</div>'+
-     '<button class="btn primary" id="khAdd" style="width:100%;margin-top:12px">'+ic('check')+' أتممت ختمة</button>'+
-     '<div class="small muted" style="margin-top:10px">العدد محفوظ على جهازك، ويزيد بواحد كل ما تختم المصحف.</div></div>'+
+     '<div class="row" style="justify-content:space-between;margin-top:14px"><div style="flex:1"><div style="font-weight:800">دعاء الإفطار بعد المغرب</div>'+
+       '<div class="small muted">تنبيه بالدعاء بعد المغرب بدقيقتين · '+hm(t.maghrib+2/60)+'</div></div>'+
+       '<div class="switch'+(S.iftarDua?' on':'')+'" id="iftarDuaSw"></div></div>'+
+     '<div class="row" style="gap:8px;margin-top:12px">'+
+       '<button class="btn" id="suhoorTest" style="flex:1">'+ic('play')+' تجربة السحور</button>'+
+       '<button class="btn" id="cannonTest" style="flex:1">'+ic('play')+' تجربة المدفع</button></div>'+
+     '<div class="small muted" style="margin-top:10px;line-height:1.8">التنبيهات دي بتشتغل والتطبيق مقفول، بمسار النظام زي الأذان، وفي رمضان بس. صوت المدفع: «Cannon fire» لـThimras من OpenGameArt، بترخيص CC0 1.0.</div></div>'+
+   '<div class="sec-t">ختمات رمضان<span>هدفك</span></div>'+
+   '<div class="card" style="text-align:center"><div style="font-size:34px;font-weight:800;color:var(--accent2)" id="khN">'+arNum(rk.n||0)+'</div>'+
+     '<div class="small muted">من هدف '+arNum(rk.target||1)+' ختمة · رمضان '+arNum(h.y)+' هـ</div>'+
+     '<div class="prog" style="margin-top:12px"><i style="width:'+Math.min(100,Math.round((rk.n||0)/(rk.target||1)*100))+'%"></i></div>'+
+     '<div class="row" style="justify-content:space-between;margin-top:12px"><div class="small muted">الهدف</div>'+
+       '<div class="chips">'+[1,2,3,5].map(function(m){return '<button class="chip'+((rk.target||1)===m?' on':'')+'" data-kt="'+m+'">'+arNum(m)+'</button>'}).join('')+'</div></div>'+
+     '<div class="row" style="gap:8px;margin-top:12px">'+
+       '<button class="btn" id="khMinus" style="flex:1">'+ic('refresh')+' تراجع</button>'+
+       '<button class="btn primary" id="khAdd" style="flex:1">'+ic('check')+' أتممت ختمة</button></div>'+
+     '<div class="row" style="justify-content:space-between;margin-top:14px;border-top:1px solid var(--line);padding-top:12px">'+
+       '<div style="flex:1"><div style="font-weight:800">ابدأ من الفاتحة مع أول رمضان</div>'+
+       '<div class="small muted">أول ما يبدأ رمضان، موضع القراءة يرجع لأول المصحف</div></div>'+
+       '<div class="switch'+(S.startFatiha?' on':'')+'" id="fatihaSw"></div></div>'+
+     '<div class="small muted" style="margin-top:10px">إجمالي ختماتك كلها: '+arNum(kh.total||0)+' · هذا العام الهجري: '+arNum((kh.y&&kh.y[h.y])||0)+'</div></div>'+
    '<div class="sec-t">تكبيرات العيد<span>عيد الفطر والأضحى</span></div>'+
    '<div class="card"><div class="row" style="justify-content:space-between"><div style="flex:1"><div style="font-weight:800">تكبيرات العيد بصوت</div>'+
      '<div class="small muted">من أذان العيد حتى تنتهي التكبيرات</div></div><div class="switch'+(S.takbir?' on':'')+'" id="takbirSw"></div></div>'+
      '<div class="row" style="justify-content:space-between;margin-top:14px"><div style="flex:1"><div style="font-weight:800">التكبير من مغرب ليلة العيد</div>'+
-       '<div class="small muted">لو مقفول: يبدأ من وقت صلاة العيد (بعد الشروق بعشرين دقيقة)</div></div><div class="switch'+(S.takbirEve?' on':'')+'" id="takbirEveSw"></div></div>'+
+       '<div class="small muted">لو مقفول: يبدأ من فجر يوم العيد</div></div><div class="switch'+(S.takbirEve?' on':'')+'" id="takbirEveSw"></div></div>'+
+     '<div class="row" style="justify-content:space-between;margin-top:14px"><div style="flex:1"><div style="font-weight:800">التكرار</div>'+
+       '<div class="small muted">عدد مرات التشغيل · بينتهي عند صلاة العيد</div></div>'+
+       '<div class="chips">'+[1,2,3,5].map(function(n){return '<button class="chip'+((S.takbirRepeat||1)===n?' on':'')+'" data-tr="'+n+'">'+arNum(n)+'×</button>'}).join('')+'</div></div>'+
+     '<div class="row" style="justify-content:space-between;margin-top:14px"><div style="flex:1"><div style="font-weight:800">مستوى الصوت</div>'+
+       '<div class="small muted">'+arNum(S.takbirVol==null?90:S.takbirVol)+'%</div></div>'+
+       '<input type="range" id="takbirVol" min="0" max="100" step="5" value="'+(S.takbirVol==null?90:S.takbirVol)+'" style="width:150px;accent-color:var(--accent2)"></div>'+
      '<button class="btn" id="takbirTest" style="width:100%;margin-top:12px">'+ic('play')+' تشغيل التكبيرات</button>'+
-     '<div class="small muted" style="margin-top:10px;line-height:1.8" id="takbirNote">التكبير بيلف لحد ما توقفه بزرار «إيقاف»، أو لآخر اليوم. صيغة التكبير مروية عن الصحابة وليست حديثًا مرفوعًا بلفظها.<br>الصوت: «تكبيرات العيد — الحرم المكي» من أرشيف الإنترنت، بترخيص Creative Commons Public Domain Mark 1.0.</div></div>'+
+     '<div class="small muted" style="margin-top:10px;line-height:1.8" id="takbirNote">التكبير بيبدأ من مغرب ليلة العيد (أو من فجر يوم العيد لو الخيار مقفول)، وبيقف عند صلاة العيد أو لما تدوس «إيقاف»، وبيكرر بعدد المرات المختارة. صيغة التكبير مروية عن الصحابة وليست حديثًا مرفوعًا بلفظها.<br>الصوت: «تكبيرات العيد» من أرشيف الإنترنت (archive.org/details/Takbeers_Eid) — رفعه مستخدم هناك بترخيص CC0 1.0 بتاريخ ١١ سبتمبر ٢٠١٦، والترخيص حسب بيانات الرافع.</div></div>'+
    '<div class="sec-t">فضل رمضان<span>من الصحيحين</span></div>'+
    '<div class="list">'+[
      ['الصيام','«من صام رمضان إيمانًا واحتسابًا غُفر له ما تقدم من ذنبه» · رواه البخاري ومسلم'],
@@ -1326,17 +1395,40 @@ route(/^ramadan$/,function(v){
      'الله أكبر، الله أكبر، لا إله إلا الله، والله أكبر، الله أكبر، ولله الحمد</div>'+
      '<div class="small muted" style="margin-top:10px;line-height:1.85">صيغة التكبير مروية عن الصحابة، ومنها ما رُوي عن ابن مسعود وابن عباس رضي الله عنهم. ليست حديثًا مرفوعًا إلى النبي ﷺ بلفظها.</div></div>'+
    '<div class="card small muted" style="margin-top:12px;line-height:1.9">صلاة العيد ركعتان تُصلّى بعد ارتفاع الشمس، ويُسنّ التكبير من غروب ليلة العيد إلى الصلاة. وهذا القدر متفق عليه بين أهل العلم.</div>';
-  $('#suhoorSw').onclick=function(){S.suhoor=!S.suhoor;saveS();render();toast(S.suhoor?'منبه السحور: مفعّل':'منبه السحور: متوقف')};
-  $('#cannonSw').onclick=function(){S.cannon=!S.cannon;saveS();render();toast(S.cannon?'مدفع الإفطار: مفعّل':'مدفع الإفطار: متوقف')};
-  $('#cannonTest').onclick=function(){playSound('iftar-cannon.mp3',.95,function(){toast('انتهى صوت المدفع')})};
-  $('#takbirSw').onclick=function(){S.takbir=!S.takbir;saveS();render();toast(S.takbir?'تكبيرات العيد: مفعّلة':'تكبيرات العيد: متوقفة')};
-  $('#takbirEveSw').onclick=function(){S.takbirEve=!S.takbirEve;saveS();render();toast(S.takbirEve?'التكبير من مغرب ليلة العيد':'التكبير من وقت صلاة العيد')};
-  $('#takbirTest').onclick=function(){store.set('takbirStop','');playTakbir()};
+  $('#suhoorSw').onclick=function(){S.suhoor=!S.suhoor;saveS();pushNative();render();toast(S.suhoor?'منبه السحور: مفعّل':'منبه السحور: متوقف')};
+  $$('.chip[data-sm]').forEach(function(b){b.onclick=function(){S.suhoorMin=parseInt(b.getAttribute('data-sm'),10);saveS();pushNative();render();toast('منبه السحور قبل الفجر بـ'+arNum(S.suhoorMin)+' دقيقة')}});
+  $$('.chip[data-im]').forEach(function(b){b.onclick=function(){S.imsakMin=parseInt(b.getAttribute('data-im'),10);saveS();pushNative();render();toast('هامش الإمساك: '+arNum(S.imsakMin)+' دقيقة قبل الفجر')}});
+  $('#cannonSw').onclick=function(){S.cannon=!S.cannon;saveS();pushNative();render();toast(S.cannon?'مدفع الإفطار: مفعّل':'مدفع الإفطار: متوقف')};
+  $('#iftarDuaSw').onclick=function(){S.iftarDua=!S.iftarDua;saveS();pushNative();render();toast(S.iftarDua?'دعاء الإفطار: مفعّل':'دعاء الإفطار: متوقف')};
+  $('#suhoorTest').onclick=function(){if(!nativeTest('suhoor'))toast('التجربة دي في نسخة الأندرويد')};
+  $('#cannonTest').onclick=function(){if(!nativeTest('cannon'))playSound('iftar-cannon.mp3',.95,function(){toast('انتهى صوت المدفع')})};
+  $$('.chip[data-kt]').forEach(function(b){b.onclick=function(){rk.target=parseInt(b.getAttribute('data-kt'),10);store.set('khatmatRam',rk);render();toast('هدف رمضان: '+arNum(rk.target)+' ختمة')}});
   $('#khAdd').onclick=function(){
+    rk.n=(rk.n||0)+1;store.set('khatmatRam',rk);
     kh.total=(kh.total||0)+1;kh.y[h.y]=(kh.y[h.y]||0)+1;store.set('khatmat',kh);
-    var e=$('#khN');if(e)e.textContent=arNum(kh.total);
-    vibrate(40);toast('تم تسجيل ختمة — إجمالي '+arNum(kh.total));
+    vibrate(40);toast('تم تسجيل ختمة — رمضان: '+arNum(rk.n)+' من '+arNum(rk.target||1));render();
   };
+  $('#khMinus').onclick=function(){
+    if(!rk.n){toast('مفيش ختمة تتشال');return}
+    rk.n--;store.set('khatmatRam',rk);
+    if(kh.total>0)kh.total--;if((kh.y[h.y]||0)>0)kh.y[h.y]--;
+    store.set('khatmat',kh);vibrate(20);toast('اتشالت ختمة — رمضان: '+arNum(rk.n));render();
+  };
+  $('#fatihaSw').onclick=function(){S.startFatiha=!S.startFatiha;saveS();render();toast(S.startFatiha?'أول رمضان هيبدأ من الفاتحة':'مش هيبدأ من الفاتحة')};
+  $('#takbirSw').onclick=function(){S.takbir=!S.takbir;saveS();pushNative();render();toast(S.takbir?'تكبيرات العيد: مفعّلة':'تكبيرات العيد: متوقفة')};
+  $('#takbirEveSw').onclick=function(){S.takbirEve=!S.takbirEve;saveS();pushNative();render();toast(S.takbirEve?'التكبير من مغرب ليلة العيد':'التكبير من فجر يوم العيد')};
+  $$('.chip[data-tr]').forEach(function(b){b.onclick=function(){S.takbirRepeat=parseInt(b.getAttribute('data-tr'),10);saveS();pushNative();render();toast('التكرار: '+arNum(S.takbirRepeat)+' مرة')}});
+  var tv=$('#takbirVol');
+  if(tv){
+    tv.oninput=function(){S.takbirVol=parseInt(tv.value,10);var e=tv.parentNode.querySelector('.small.muted');if(e)e.textContent=arNum(S.takbirVol)+'%'};
+    tv.onchange=function(){saveS();pushNative()};
+  }
+  $('#takbirTest').onclick=function(){
+    store.set('takbirStop','');
+    if(window.NoorNative&&NoorNative.startTakbir){try{NoorNative.startTakbir();showTakbar(true,false);return}catch(e){}}
+    playTakbir();
+  };
+
 });
 
 route(/^fiqh$/,function(v){
@@ -1570,6 +1662,9 @@ function renderNativeDiag(el){
   if(d.lastScreenAt&&d.lastScreenPath==='overlay')h+=' (بشاشة فوق التطبيقات من الخدمة نفسها)';
   if(d.fbOverlay!==undefined)h+='<br>• الظهور فوق التطبيقات وقت الأذان: '+(d.fbOverlay?'كان مسموح':'كان مقفول');
   if(d.fbAttempted)h+='<br>• حاولنا نفتح الشاشة بالمسار الاحتياطي ('+(d.fbVia==='alarmclock'?'منبه من النظام':'أمر مباشر')+')';
+  if(d.preScreenAt!==undefined)h+='<br>• آخر مرة ظهر تنبيه اقتراب الصلاة: '+(d.preScreenAt?esc(fmtClock(d.preScreenAt))+(d.preScreenPath==='overlay'?' (شاشة صغيرة فوق التطبيقات)':''):'ولا مرة');
+  if(d.nextRamadanAt!==undefined)h+='<br>• أقرب تنبيه رمضان/عيد مجدول: '+(d.nextRamadanAt?esc(fmtClock(d.nextRamadanAt)+(d.nextRamadanKind?' — '+d.nextRamadanKind:'')):'مفيش — إما مش رمضان، أو التنبيهات مقفولة');
+  if(d.lastRamadanAt)h+='<br>• آخر تنبيه رمضان وصل: '+esc(fmtClock(d.lastRamadanAt)+(d.lastRamadanKind?' — '+d.lastRamadanKind:''));
   if(d.lastScreenErr)h+=' · خطأ: '+esc(d.lastScreenErr);
   h+='<br>• التشغيل التلقائي: مش بنقدر نتأكد منه من جوه التطبيق — أهم واحدة، من «شغّل نور صح»';
   if(bad.length)h+='<div style="margin-top:8px;color:#e0574f;font-weight:700">ناقص: '+bad.join('، ')+' — افتح «شغّل نور صح»</div>';
@@ -1854,31 +1949,41 @@ function boot(){
         sysNotify('نُور','تذكير غدًا صيام '+nm+' — لا تنسَ السحور');
       }
     }
-    /* رمضان: منبه السحور ومدفع الإفطار */
+    /* رمضان: منبه السحور ومدفع الإفطار — في الأندرويد المسار الأصلي هو المسؤول */
     var hh=hijri(now);
-    if(hh.m===9){
+    if(!window.NoorNative&&hh.m===9){
       var mFa=Math.round(t.fajr*60),mMg=Math.round(t.maghrib*60);
-      if(S.suhoor&&mins===mFa-30&&lastAlert!=='sh'+day){
+      var sMin=S.suhoorMin||30;
+      if(S.suhoor&&mins===mFa-sMin&&lastAlert!=='sh'+day){
         lastAlert='sh'+day;vibrate(180);
-        toast('تذكير السحور · باقي نص ساعة على الفجر');
-        sysNotify('نُور · السحور','باقي نص ساعة على أذان الفجر — لا تنسَ السحور');
-        if(!q)say('تذكير السحور، باقي نصف ساعة على الفجر');
+        toast('تذكير السحور · باقي '+arNum(sMin)+' دقيقة على الفجر');
+        sysNotify('نُور · السحور','باقي '+arNum(sMin)+' دقيقة على أذان الفجر — لا تنسَ السحور');
+        if(!q)say('تذكير السحور، باقي '+arNum(sMin)+' دقيقة على الفجر');
       }
       if(S.cannon&&mins===mMg-1&&lastAlert!=='cn'+day){
         lastAlert='cn'+day;vibrate(200);
         toast('مدفع الإفطار · باقي دقيقة على المغرب');
         if(!q)playSound('iftar-cannon.mp3',.95);
       }
+      if(S.iftarDua&&mins===mMg+2&&lastAlert!=='if'+day){
+        lastAlert='if'+day;vibrate(120);
+        toast('دعاء الإفطار: ذهب الظمأ وابتلّت العروق');
+        sysNotify('دعاء الإفطار','ذهب الظمأ وابتلّت العروق وثبت الأجر إن شاء الله');
+      }
     }
     /* تكبيرات العيد */
     var isFitrDay=(hh.m===10&&hh.d===1), isAdhaDay=(hh.m===12&&hh.d===10);
     var isFitrEve=(hh.m===9&&(hh.d===29||hh.d===30)), isAdhaEve=(hh.m===12&&hh.d===9);
-    if(S.takbir&&(isFitrDay||isAdhaDay||isFitrEve||isAdhaEve)){
-      var tStart=-1;
-      if(isFitrDay||isAdhaDay)tStart=S.takbirEve?0:Math.round(t.sunrise*60)+20;
-      else tStart=Math.round(t.maghrib*60);
+    var isEidWin=(isFitrDay||isAdhaDay||isFitrEve||isAdhaEve);
+    if(S.takbir&&isEidWin){
+      var tStart=(isFitrDay||isAdhaDay)?(S.takbirEve?0:Math.round(t.fajr*60)):Math.round(t.maghrib*60);
+      var eidEnd=(isFitrDay||isAdhaDay)?(Math.round(t.sunrise*60)+20):24*60;
       var tStop=store.get('takbirStop','');
-      if(mins>=tStart&&tStop!==day&&!window.__tak){playTakbir()}
+      if(mins>=eidEnd){if(window.__tak)stopTakbir(false);if(window.__takStarted){showTakbar(false);window.__takStarted=0}}
+      else if(mins>=tStart&&tStop!==day&&!window.__tak&&!window.__takStarted){
+        if(window.NoorNative&&NoorNative.startTakbir){window.__takStarted=1;try{NoorNative.startTakbir();showTakbar(true,false)}catch(e){}}
+        else playTakbir();
+      }
     }else if(window.__tak){stopTakbir(false)}
     /* الصلاة على النبي كل ٣٠ دقيقة */
     if(S.notifSalawat&&mins>=8*60&&mins<=22*60&&mins%30===0&&lastAlert!=='sw'+day+mins){
@@ -1888,6 +1993,7 @@ function boot(){
       if(!q){say('اللهم صل وسلم على نبينا محمد',sayIdx++);}
     }
   },20000);
+  setTimeout(applyFatiha,2000);
   var sp=$('#splash');
   function playVoice(){
     try{
