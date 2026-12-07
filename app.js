@@ -6,7 +6,7 @@ var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelect
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
-var APPVER='162';
+var APPVER='163';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -824,7 +824,7 @@ route(/^quran$/,function(v){
     $$('#sheet .item').forEach(function(b){b.onclick=function(){S.reciter=b.getAttribute('data-r');saveS();closeSheet();render();toast('تم اختيار '+RECITERS[S.reciter].n)}});
   };
   $('#btnBulk').onclick=function(){
-    sheet('<h3>تحميل القرآن كامل</h3><div class="small muted" style="line-height:1.9">سيتم حفظ 114 سورة بصوت '+esc((RECITERS[S.reciter]||{}).n||'')+' على جهازك لتعمل بدون إنترنت. المساحة المطلوبة قد تصل إلى 300 ميجابايت، حسب القارئ. يمكنك إيقاف التحميل في أي وقت وإكماله لاحقاً.</div>'+
+    sheet('<h3>تحميل القرآن كامل</h3><div class="small muted" style="line-height:1.9">سيتم حفظ ١١٤ سورة بصوت '+esc((RECITERS[S.reciter]||{}).n||'')+' على جهازك لتعمل بدون إنترنت. المساحة المطلوبة قد تصل إلى ٣٠٠ ميجابايت، حسب القارئ. يمكنك إيقاف التحميل في أي وقت وإكماله لاحقاً.</div>'+
      '<button class="btn primary" id="bulkGo" style="width:100%;margin-top:14px">ابدأ التحميل</button>');
     $('#bulkGo').onclick=function(){closeSheet();bulkStart()};
   };
@@ -1567,7 +1567,7 @@ route(/^settings$/,function(v){
   countSaved().then(function(c){var e=document.getElementById('dlStat2');if(e)e.textContent=arNum(c)+' سورة محفوظة (تعمل بدون إنترنت)'});
   if(navigator.storage&&navigator.storage.estimate){navigator.storage.estimate().then(function(est){
     var mb=(est.usage/1048576).toFixed(0);var t=$('#dlStat2');
-    if(t)t.textContent=t.textContent+' · '+mb+' ميجابايت على جهازك';
+    if(t)t.textContent=t.textContent+' · '+arNum(mb)+' ميجابايت على جهازك';
   }).catch(function(){})}
   $('#resetAll').onclick=function(){
     if(confirm('تصفير كل البيانات والإعدادات؟')){try{localStorage.clear()}catch(e){}location.reload()}
