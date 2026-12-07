@@ -144,6 +144,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .tap .hint{position:absolute;bottom:52px;font-size:11.5px;color:var(--muted)}
 
 .dhikr{font-size:1.27em;line-height:2;text-align:center;padding:22px 14px;font-weight:500}
+.dhikr-src{font-size:.78em;line-height:1.9;text-align:center;color:var(--muted);margin-top:10px;padding:0 10px}
+.dhikr-src b{color:var(--accent2);font-weight:700}
 .dhikr-count{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:8px}
 .big-count{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;
   background:radial-gradient(circle at 50% 35%,rgba(var(--accent-rgb),.35),transparent 70%),var(--card);border:1px solid rgba(var(--accent-rgb),.4);color:var(--accent2)}

@@ -702,8 +702,8 @@ route(/^adhkar\/(.+)$/,function(v,m){
     var it=cat.items[p.i],target=it.c||1,left=Math.max(0,target-p.n);
     v.innerHTML='<a class="back" href="#/adhkar">'+ic('chevL')+' '+esc(cat.title)+'</a>'+
      '<div class="prog"><i style="width:'+Math.round(p.i/cat.items.length*100)+'%"></i></div>'+
-     '<div class="small muted" style="text-align:center">'+(p.i+1)+' من '+cat.items.length+' · التكرار: '+target+'</div>'+
-     '<div class="card" style="margin-top:12px"><div class="dhikr">'+esc(it.t)+'</div></div>'+
+     '<div class="small muted" style="text-align:center">'+arNum(p.i+1)+' من '+arNum(cat.items.length)+' · التكرار: '+arNum(target)+'</div>'+
+     '<div class="card" style="margin-top:12px"><div class="dhikr">'+esc(it.t)+'</div>'+(it.r?'<div class="dhikr-src">'+esc(it.r)+'</div>':'')+'</div>'+
      '<div class="dhikr-count"><button class="big-count'+(left===0?' done':'')+'" id="cnt">'+left+'</button>'+
      '<div class="small muted">اضغط للعدّ</div></div>'+
      '<div class="row" style="gap:10px;margin-top:16px;justify-content:center">'+
@@ -1220,7 +1220,7 @@ route(/^settings$/,function(v){
    'صاحب التطبيق: علي خلف — مسلم يحب أن ينفع الناس بما تعلّم.<br>'+
    'إن انتفعت بنُور فادعُ لصاحبه ولوالديه، وللمسلمين أجمعين.<br><br>'+
    '© 2026 علي خلف — جميع الحقوق محفوظة ali<br>'+
-   '<span style="opacity:.7">الإصدار 134 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
+   '<span style="opacity:.7">الإصدار 135 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
