@@ -7,7 +7,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
 function preMin(){return (S.preMin==null)?(S.pre5===false?0:5):(S.preMin|0)}
-var APPVER='201';
+var APPVER='202';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -292,7 +292,7 @@ function showAdhan(name,timeStr){
 }
 
 /* ---------- data ---------- */
-var DATA={quran:null,adhkar:null,stories:null,duas:null,names:null,hadith:null,occ:null,prophet:null,ayah:null,quiz:null,quizShard:null,quizTries:0};
+var DATA={quran:null,adhkar:null,stories:null,duas:null,names:null,hadith:null,occ:null,prophet:null,ayah:null,quiz:null,quizShard:null,quizTries:0,sunnah:null};
 /* قسم الفقه: fiqh.json لو موجود، وإلا المصفوفة المكتوبة جوه التطبيق */
 var FIQH=null,fiqhTried=false;
 function loadFiqh(cb){
@@ -304,7 +304,7 @@ function loadFiqh(cb){
   }).catch(function(){}).then(function(){cb&&cb()});
 }
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=147').then(function(r){return r.json()}).then(function(j){DATA[n]=j;if(n==='quiz'&&j&&j.n){try{store.set('quizTotal',j.n)}catch(e){}}}).catch(function(){});
+  return fetch((n==='occ'?'occasions':(n==='sunnah'?'sunnahs':n))+'.json?v=147').then(function(r){return r.json()}).then(function(j){DATA[n]=j;if(n==='quiz'&&j&&j.n){try{store.set('quizTotal',j.n)}catch(e){}}}).catch(function(){});
 }
 function loadShard(cb){
   var sh=(DATA.quiz&&DATA.quiz.shards)||[];
@@ -790,7 +790,7 @@ function render(){
   var h=location.hash||'#/';
   var path=h.replace(/^#\/?/,'').split('/').filter(Boolean);
   var view=$('#view');
-  var _need=(path[0]==='quran')?'quran':(path[0]==='adhkar')?'adhkar':(path[0]==='duas')?'duas':(path[0]==='names')?'names':(path[0]==='hadith')?'hadith':(path[0]==='prophet')?'prophet':(path[0]==='stories')?'stories':(path[0]==='quiz')?'quiz':null;
+  var _need=(path[0]==='sunnah')?'sunnah':(path[0]==='quran')?'quran':(path[0]==='adhkar')?'adhkar':(path[0]==='duas')?'duas':(path[0]==='names')?'names':(path[0]==='hadith')?'hadith':(path[0]==='prophet')?'prophet':(path[0]==='stories')?'stories':(path[0]==='quiz')?'quiz':null;
   if(_need&&!DATA[_need]){ensure(_need)}
   var found=false;
   for(var i=0;i<ROUTES.length;i++){
@@ -804,7 +804,7 @@ function render(){
   renderPlayer();
 }
 function buildNav(){
-  var items=[['','home','الرئيسية','home'],['quran','quran','القرآن','book'],['adhkar','adhkar','الأذكار','beads'],['stories','stories','القصص','stories'],['calendar','calendar','التقويم','cal']];
+  var items=[['','home','الرئيسية','home'],['quran','quran','القرآن','book'],['sunnah','sunnah','السنن','sun'],['adhkar','adhkar','الأذكار','beads'],['stories','stories','القصص','stories'],['calendar','calendar','التقويم','cal']];
   $('#nav').innerHTML=items.map(function(it){
     return '<a href="#/'+it[0]+'" data-id="'+(it[1])+'">'+ic(it[3])+'<span>'+it[2]+'</span></a>';
   }).join('');
@@ -1004,6 +1004,7 @@ route(/^$/,function(v){
   (occ.length?occ.map(function(o){
      return '<div class="card" style="margin-bottom:10px"><div style="font-weight:800">'+esc(o.t)+'</div><div class="small muted" style="margin-top:4px">'+esc(o.x)+'</div></div>'}).join('')+
      '<div class="small muted" style="margin:-2px 2px 6px;line-height:1.8;opacity:.8">المصدر: صحيح البخاري وصحيح مسلم في فضل الأيام، ولطائف المعارف لابن رجب</div>':'')+
+  '<div id="snHome">'+snDayCard()+'</div>'+
   '<a class="pfban" href="#/prophet"><div class="pfban-t">بطاقة النبي ﷺ</div><div class="pfban-s">النسب والمولد والزوجات والأبناء والغزوات — بمراجعها</div></a>'+
   '<div class="sec-t">الوقت والعبادة<span>مواقيت وأذان وقبلة وتقويم</span></div>'+tg(g1)+
   '<div class="sec-t">الذكر والدعاء<span>سبحة وأذكار وأدعية وصلاة على النبي</span></div>'+tg(g2)+
@@ -1012,6 +1013,8 @@ route(/^$/,function(v){
   '<a class="pfban" href="#/quiz" style="margin-top:12px"><div class="pfban-t">فكر وجاوب</div><div class="pfban-s">بنك أسئلة دينية يزيد على '+arNum(114)+' ألف سؤال بمراجعها</div></a>'+
   '<div style="height:14px"></div>';
   window.__wardRefresh=function(){wCard($('#wHome'))};wCard($('#wHome'));wRemind();
+  var _snH=$('#snHome');if(_snH)bindSn(_snH);
+  if(!DATA.sunnah){loadOne('sunnah').then(function(){var h=$('#snHome');if(h){h.innerHTML=snDayCard();bindSn(h)}})}
   var iv=setInterval(function(){var e=$('#cd');if(!e){clearInterval(iv);return}e.textContent=cd();
     var lc=$('#liveclock');if(lc)lc.textContent=clock12(new Date())},1000);
 });
@@ -2485,6 +2488,156 @@ function boot(){
     if(navigator.storage&&navigator.storage.persist){try{navigator.storage.persist().catch(function(){})}catch(e){}}
   });
 }
+
+/* ================= اتبع سنة نبيك ================= */
+ICONS.drop='<path d="M12 3.2c3.3 4.1 5.6 7 5.6 9.7a5.6 5.6 0 0 1-11.2 0c0-2.7 2.3-5.6 5.6-9.7Z"/><path d="M9.6 13.4a2.4 2.4 0 0 0 2.4 2.4"/>';
+ICONS.dhikr='<path d="M12 3.5a8.5 8.5 0 1 1-8.5 8.5"/><path d="M12 3.5A8.5 8.5 0 0 1 20.5 12"/><circle cx="12" cy="12" r="2.1"/><path d="M3.5 12h2.2M18.3 12h2.2"/>';
+ICONS.cup='<path d="M6 7h9.5v6.5A4.5 4.5 0 0 1 11 18h-1a4.5 4.5 0 0 1-4-4.5Z"/><path d="M15.5 8.5h1.7a2.3 2.3 0 0 1 0 4.6h-1.7"/><path d="M5.4 21h11"/>';
+ICONS.shirt='<path d="M9 3.5 12 5l3-1.5 4 2.6-1.7 3.1-1.8-.8V20.5H7.5V8.4l-1.8.8L4 6.1Z"/>';
+var SN_IC={prayer:'pray',calendar:'cal',dhikr:'dhikr',drop:'drop',cup:'cup',shirt:'shirt',sun:'sun',mosque:'mosque',moon:'moon',compass:'compass'};
+function snIcon(n){n=SN_IC[n]||n;return ic(ICONS[n]?n:'star')}
+function snData(){return DATA.sunnah||null}
+function snItems(cat){
+  var d=snData();if(!d)return [];
+  return (d.items||[]).filter(function(i){return !cat||i.category===cat});
+}
+function snCatById(id){
+  var d=snData();if(!d)return null;var out=null;
+  (d.categories||[]).forEach(function(c){if(c.id===id)out=c});
+  return out;
+}
+function snCats(){
+  var d=snData();if(!d)return [];
+  var n={};(d.items||[]).forEach(function(i){n[i.category]=(n[i.category]||0)+1});
+  return (d.categories||[]).slice().sort(function(a,b){return (a.order||0)-(b.order||0)}).map(function(c){
+    return {id:c.id,title:c.title,icon:c.icon,n:n[c.id]||0};
+  });
+}
+function snItemById(id){
+  var items=snItems(null);
+  for(var i=0;i<items.length;i++)if(items[i].id===id)return items[i];
+  return null;
+}
+function snCount(n){
+  if(!n)return '—';
+  if(n===1)return 'سنة واحدة';
+  if(n===2)return 'سنتان';
+  return n+' سنة';
+}
+function snGrade(it){
+  var g=it.grade||'',by=it.graded_by||'';
+  var book=(it.evidence&&it.evidence.book)||'';
+  var author=book.replace(/^صحيح\s+/,'').trim();
+  var verb=(by&&author&&by.indexOf(author)>=0)?'':(g==='حسن'?'حسّنه ':g==='ضعيف'?'ضعّفه ':'');
+  return esc(g+(by?' · '+verb+by:''));
+}
+function snGradeCls(it){
+  var g=it.grade||'';
+  return (g==='صحيح')?'ok':(g==='حسن')?'hs':'wk';
+}
+function snCard(it,showCat){
+  var cat=showCat?snCatById(it.category):null;
+  var rows='';
+  if(it.what)rows+='<div class="snrow"><b>إيه هي</b><p>'+esc(it.what)+'</p></div>';
+  if(it.how)rows+='<div class="snrow"><b>إزاي تعملها</b><p>'+esc(it.how)+'</p></div>';
+  if(it.when)rows+='<div class="snrow"><b>امتى</b><p>'+esc(it.when)+'</p></div>';
+  var rw=it.reward?('<div class="snrw"><b>الأجر</b><p>'+esc(it.reward)+'</p></div>'):'';
+  var ev=it.evidence||{};
+  var narr=(ev.narrator||'').trim(),hasNarr=!!narr&&narr!=='—'&&narr!=='-';
+  return '<article class="sncard">'+
+    (cat?('<a class="sncat-tag" href="#/sunnah/'+cat.id+'">'+esc(cat.title)+'</a>'):'')+
+    '<div class="sncard-t">'+esc(it.title)+'</div>'+
+    rows+rw+
+    '<button class="snev" data-sn="'+esc(it.id)+'">'+
+      '<svg viewBox="0 0 24 24" class="ei">'+ICONS.book+'</svg>'+
+      '<span class="snev-m"><b>'+esc(ev.book||'')+(ev.number?' · '+esc(ev.number):'')+'</b>'+(hasNarr?'<i>'+esc(narr)+'</i>':'')+'</span>'+
+      '<span class="snbadge '+snGradeCls(it)+'">'+snGrade(it)+'</span>'+
+      '<svg viewBox="0 0 24 24" class="ech">'+ICONS.chev+'</svg>'+
+    '</button>'+
+  '</article>';
+}
+function snEvidence(it){
+  var ev=it.evidence||{};
+  var narr=(ev.narrator||'').trim(),hasNarr=!!narr&&narr!=='—'&&narr!=='-';
+  sheet('<h3>'+esc(it.title)+'</h3>'+
+    '<div class="snevtx">«'+esc(ev.text||'')+'»</div>'+
+    '<div class="snevmeta"><b>'+esc(ev.book||'')+'</b>'+(ev.number?' · حديث رقم '+esc(ev.number):'')+(hasNarr?' · رواه '+esc(narr):'')+'</div>'+
+    '<div class="snevgrade"><span class="snbadge '+snGradeCls(it)+'">'+snGrade(it)+'</span></div>'+
+    '<button class="snclose" id="snClose">إغلاق</button>');
+  var b=$('#snClose');if(b)b.onclick=closeSheet;
+}
+function bindSn(root){
+  if(!root)return;
+  var btns=root.querySelectorAll('.snev');
+  for(var i=0;i<btns.length;i++)(function(b){
+    b.onclick=function(){var it=snItemById(b.getAttribute('data-sn'));if(it)snEvidence(it)};
+  })(btns[i]);
+  var db=root.querySelectorAll('.snday-b');
+  for(var j=0;j<db.length;j++)(function(b){
+    b.onclick=function(e){if(e){e.preventDefault();e.stopPropagation()}var it=snItemById(b.getAttribute('data-sn'));if(it)snEvidence(it)};
+  })(db[j]);
+}
+function snDayItem(){
+  var items=snItems(null);if(!items.length)return null;
+  var d=new Date(),idx=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%items.length;
+  return items[idx];
+}
+function snDayCard(){
+  var it=snDayItem();if(!it)return '';
+  var c=snCatById(it.category);
+  var cid=c?c.id:it.category, cttl=c?esc(c.title):'القسم';
+  return '<div class="sec-t">اتبع سنة نبيك<span>سنة اليوم</span></div>'+
+    '<div class="snday">'+
+      '<a class="snday-l" href="#/sunnah/'+cid+'">'+
+        '<div class="snday-k">سنة اليوم</div>'+
+        '<div class="snday-t">'+esc(it.title)+'</div>'+
+        '<div class="snday-w">'+esc(it.what)+'</div>'+
+      '</a>'+
+      '<div class="snday-f">'+
+        '<button class="snday-b" data-sn="'+esc(it.id)+'">اقرأ السنة كاملة</button>'+
+        '<a class="snday-go" href="#/sunnah/'+cid+'">'+cttl+ic('chev')+'</a>'+
+      '</div>'+
+    '</div>';
+}
+route(/^sunnah$/,function(v){
+  if(!snData()){v.innerHTML='<div class="empty">جارٍ تحميل السنن…</div>';return}
+  var cats=snCats(),items=snItems(null);
+  v.innerHTML='<div class="sec-t">اتبع سنة نبيك<span>'+snCount(items.length)+'</span></div>'+
+   '<input class="search" id="snQ" placeholder="ابحث في السنن: العنوان أو النص">'+
+   '<div class="small muted" id="snC" style="margin:10px 2px 0;font-weight:700"></div>'+
+   '<div class="sngrid" id="snCats">'+cats.map(function(c){
+      return '<a class="sncat'+(c.id==='abandoned'?' sncat-ab':'')+'" href="#/sunnah/'+c.id+'">'+
+        '<span class="sncat-ic">'+snIcon(c.icon)+'</span>'+
+        '<span class="sncat-tt">'+esc(c.title)+'</span>'+
+        '<span class="sncat-n">'+snCount(c.n)+'</span></a>';
+   }).join('')+'</div>'+
+   '<div id="snRes" class="hidden"></div>';
+  var q=$('#snQ'),res=$('#snRes'),grid=$('#snCats'),cnt=$('#snC');
+  q.oninput=function(){
+    var s=hNorm(q.value);
+    if(!s){res.classList.add('hidden');grid.classList.remove('hidden');cnt.textContent='';return}
+    var hits=items.filter(function(i){
+      var hay=hNorm([i.title,i.what,i.how,i.when,i.reward||'',(i.evidence&&i.evidence.text)||''].join(' '));
+      return hay.indexOf(s)>=0;
+    });
+    grid.classList.add('hidden');res.classList.remove('hidden');
+    cnt.textContent=hits.length?('نتائج البحث: '+arNum(hits.length)):'مفيش نتائج';
+    res.innerHTML=hits.length?hits.map(function(i){return snCard(i,true)}).join(''):'<div class="empty">مفيش سنة فيها الكلمة دي.</div>';
+    bindSn(res);
+  };
+  bindSn(v);
+});
+route(/^sunnah\/([a-z]+)$/,function(v,m){
+  var c=snCatById(m[1]);
+  if(!c){v.innerHTML='<div class="empty">القسم غير موجود</div>';return}
+  var items=snItems(c.id);
+  v.innerHTML='<a class="back" href="#/sunnah">'+ic('chevL')+' كل الأقسام</a>'+
+   '<div class="sec-t">'+esc(c.title)+'<span>'+snCount(items.length)+'</span></div>'+
+   '<div class="snlist">'+items.map(function(i){return snCard(i,false)}).join('')+'</div>';
+  bindSn(v);
+});
+/* =============== نهاية اتبع سنة نبيك =============== */
+
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();}
 try{window.__noor={showAdhan:showAdhan,stopAdhan:stopAdhan,playAdhan:playAdhan,render:render}}catch(e){}
 if(typeof module!=='undefined'&&module.exports){module.exports={prayerTimes:prayerTimes,hijri:hijri,qiblaBearing:qiblaBearing,hm:hm,fixH:fixH}}
