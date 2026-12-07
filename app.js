@@ -7,7 +7,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
 function preMin(){return (S.preMin==null)?(S.pre5===false?0:5):(S.preMin|0)}
-var APPVER='192';
+var APPVER='193';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -513,7 +513,7 @@ route(/^$/,function(v){
      var on=(np.name===p[1]);
      var iq=(p[0]==='sunrise')?'':('<i>الإقامة بعد '+arNum(S.iqama[p[0]]||0)+' د</i>');
      return '<div class="pm'+(on?' on':'')+'"><b>'+p[1]+'</b><span>'+hm(t[p[0]])+'</span>'+iq+'</div>'}).join('')+'</div>'+
-  '<div class="sec-t">ايه اليوم<span>آية اليوم ومناسباته وبطاقة النبي ﷺ</span></div>'+
+  '<div class="sec-t">آية اليوم<span>آية اليوم ومناسباته وبطاقة النبي ﷺ</span></div>'+
   (ay?'<div class="card aycard"><div class="aytext">'+esc(ay.t)+'</div>'+
      '<div class="aysrc">'+arEsc(ay.r)+' · المصحف العثماني (التنزيل)</div></div>':'')+
   (occ.length?occ.map(function(o){
@@ -563,7 +563,7 @@ route(/^adhan$/,function(v){
      '<div class="small muted" style="margin-top:10px">عبد الباسط عبد الصمد: يُضاف عند التأكد من تسجيله.</div></div>'+
    '<div class="card" style="margin-top:12px">'+
      '<div class="row"><div style="flex:1"><div style="font-weight:800">تنبيه قبل الأذان</div>'+
-       '<div class="small muted">'+(preMin()>0?('قبل الوقت بـ'+arNum(preMin())+' دقايق: «اقتربت صلاة الظهر»'):'مقفول — فعّله من الإعدادات')+'</div></div><div class="switch'+(preMin()>0?' on':'')+'" id="adPre"></div></div>'+
+       '<div class="small muted">'+(preMin()>0?('قبل الوقت بـ'+arNum(preMin())+' دقائق: «اقتربت صلاة الظهر»'):'متوقف — فعّله من الإعدادات')+'</div></div><div class="switch'+(preMin()>0?' on':'')+'" id="adPre"></div></div>'+
      '<div class="row" style="margin-top:12px"><div style="flex:1"><div style="font-weight:800">تنبيه دخول الوقت</div>'+
        '<div class="small muted">تنبيه في اللحظة التي يدخل فيها وقت الصلاة</div></div><div class="switch'+(S.notify?' on':'')+'" id="adNotif"></div></div>'+
      '<div class="row" style="margin-top:12px"><div style="flex:1"><div style="font-weight:800">تشغيل الأذان كاملًا</div>'+
@@ -580,7 +580,7 @@ route(/^adhan$/,function(v){
     var id=b.getAttribute('data-a');var x=ADHANS.filter(function(y){return y[0]===id})[0];
     if(!x||!x[2]){toast('صوت هذا المؤذن يُضاف قريبًا');return}
     S.adhanReciter=id;saveS();render();toast('صوت الأذان: '+x[1])}});
-  $('#adPre').onclick=function(){var on=preMin()>0;S.preMin=on?0:(S.preLast||5);S.pre5=(S.preMin>0);saveS();render();toast(S.preMin?('سيُنبّهك قبل الأذان بـ'+arNum(S.preMin)+' دقايق'):'تم إيقاف تنبيه ما قبل الأذان')};
+  $('#adPre').onclick=function(){var on=preMin()>0;S.preMin=on?0:(S.preLast||5);S.pre5=(S.preMin>0);saveS();render();toast(S.preMin?('سيُنبّهك قبل الأذان بـ'+arNum(S.preMin)+' دقائق'):'تم إيقاف تنبيه ما قبل الأذان')};
   $('#adNotif').onclick=function(){S.notify=!S.notify;saveS();render()};
   $('#adSw').onclick=function(){S.adhan=!S.adhan;saveS();render();toast(S.adhan?'سيُشغّل الأذان عند دخول الوقت':'تم إيقاف صوت الأذان')};
   $('#adNow').onclick=function(){playAdhan(np.name,fmt12(np.time))};
@@ -1507,6 +1507,7 @@ route(/^quiz$/,function(v){
   $$('#qopts .qopt').forEach(function(b){b.onclick=function(){answer(parseInt(b.getAttribute('data-i'),10))}});
 });
 
+function verLine(){var n=(DATA.quiz&&DATA.quiz.n)||store.get('quizTotal',0);return 'الإصدار '+arNum(APPVER)+' · بنك الأسئلة '+(n?arNum(n):'…')+' سؤالًا'}
 route(/^settings$/,function(v){
   v.innerHTML='<div class="sec-t">الإعدادات</div>'+
    '<div class="card"><div style="font-weight:800;margin-bottom:10px">المظهر</div><div class="chips" id="themes">'+
@@ -1524,17 +1525,17 @@ route(/^settings$/,function(v){
      [['shafi','الجمهور'],['hanafi','الحنفي']].map(function(m){return '<button class="chip'+(S.madhab===m[0]?' on':'')+'" data-mad="'+m[0]+'">'+m[1]+'</button>'}).join('')+'</div></div>'+
    '<div class="card" style="margin-top:12px"><div style="font-weight:800;font-size:17px;margin-bottom:10px">مركز التنبيهات</div>'+
      '<div class="row"><div style="flex:1"><div style="font-weight:800">تنبيه الأذان</div>'+
-     '<div class="small muted">المفتاح الرئيسي لمنبهات الصلاة. لو قافله مفيش أذان ولا تنبيه خالص.</div></div><div class="switch'+(S.notify?' on':'')+'" id="notif"></div></div>'+
+     '<div class="small muted">المفتاح الرئيسي لمنبهات الصلاة. إذا أُغلق فلن يصلك أذان ولا تنبيه.</div></div><div class="switch'+(S.notify?' on':'')+'" id="notif"></div></div>'+
      '<div class="row" style="margin-top:12px"><div style="flex:1"><div style="font-weight:800">صامت أثناء الصلاة</div>'+
-     '<div class="small muted">بيكتم الأذان والتنبيهات من الأذان لحد الإقامة + ١٠ دقايق. رنين الهاتف ما بيتغيّرش.</div></div><div class="switch'+(S.silent?' on':'')+'" id="silentSw"></div></div>'+
+     '<div class="small muted">يكتم الأذان والتنبيهات من الأذان حتى الإقامة + ١٠ دقائق، دون تغيير رنين الهاتف.</div></div><div class="switch'+(S.silent?' on':'')+'" id="silentSw"></div></div>'+
      '<div style="margin-top:12px"><div style="font-weight:800">تنبيه قبل الأذان</div>'+
-     '<div class="small muted">إشعار وشاشة باسم الصلاة قبل الوقت بالدقايق اللي تختارها.</div>'+
+     '<div class="small muted">إشعار وشاشة باسم الصلاة قبل الوقت بالمدة التي تختارها.</div>'+
      '<div class="chips" id="preMinChips" style="margin-top:10px">'+[5,10,15,20].map(function(m){
-        return '<button class="chip'+(preMin()===m?' on':'')+'" data-pm="'+m+'">'+arNum(m)+' دقايق</button>'}).join('')+
+        return '<button class="chip'+(preMin()===m?' on':'')+'" data-pm="'+m+'">'+arNum(m)+' دقائق</button>'}).join('')+
         '<button class="chip'+(preMin()===0?' on':'')+'" data-pm="0">إيقاف</button></div></div>'+
      '<div class="row" style="margin-top:12px"><div style="flex:1"><div style="font-weight:800">صوت الأذان</div>'+
-     '<div class="small muted">بيشغّل صوت الأذان. الشاشة والإشعار بيفضلوا شغالين.</div></div><div class="switch'+(S.adhan?' on':'')+'" id="adhanSw"></div></div>'+
-     '<div class="small muted" style="margin:14px 0 4px;line-height:1.8">تنبيهات الذكر والصيام — بتشتغل والتطبيق مفتوح بس دلوقتي.</div>'+
+     '<div class="small muted">يشغّل صوت الأذان، وتبقى الشاشة والإشعار عاملين.</div></div><div class="switch'+(S.adhan?' on':'')+'" id="adhanSw"></div></div>'+
+     '<div class="small muted" style="margin:14px 0 4px;line-height:1.8">تنبيهات الذكر والصيام — تعمل والتطبيق مفتوح فقط حاليًا.</div>'+
      [['notifAm','أذكار الصباح','«أصبحنا وأصبح الملك لله» بعد الفجر بساعة'],
       ['notifPm','أذكار المساء','«أمسينا وأمسى الملك لله» بعد المغرب بعشرين دقيقة'],
       ['notifFast','صيام الاثنين والخميس','تذكير مساء اليوم الذي قبله: «تذكير غدًا صيام الاثنين»'],
@@ -1545,7 +1546,7 @@ route(/^settings$/,function(v){
          '<div class="small muted">'+x[2]+'</div></div><div class="switch'+(S[x[0]]?' on':'')+'" data-nk="'+x[0]+'"></div></div>'}).join('')+
      '<div class="small muted" style="margin-top:10px;line-height:1.8">أصوات التنبيه من أصوات الجهاز نفسه (تحويل النص إلى كلام)، فقد تختلف من هاتف لآخر.</div>'+
      '<button class="btn" id="adhanTest" style="width:100%;margin-top:12px">'+ic('play')+' تجربة صوت الأذان</button>'+
-     (window.NoorNative?'<button class="btn" id="alarmTest" style="width:100%;margin-top:10px">'+ic('bell')+' اختبر المنبه بعد دقيقتين — اقفل التطبيق واستنى</button><div class="small muted" id="nativeStatus" style="margin-top:10px;line-height:1.9"></div>':'')+
+     (window.NoorNative?'<button class="btn" id="alarmTest" style="width:100%;margin-top:10px">'+ic('bell')+' اختبر المنبه بعد دقيقتين — أغلق التطبيق وانتظر</button><div class="small muted" id="nativeStatus" style="margin-top:10px;line-height:1.9"></div>':'')+
      (window.NoorNative
        ?'<button class="btn" id="setupBtn" style="width:100%;margin-top:14px">'+ic('bell')+' تشغيل نور صح — الإذونات والتشغيل التلقائي</button>'
        :'<div class="row" style="margin-top:14px"><div style="flex:1"><div style="font-weight:800">إشعارات النظام</div>'+
@@ -1557,7 +1558,7 @@ route(/^settings$/,function(v){
        ?'<button class="btn" id="pickAdhan" style="width:100%;margin-top:10px">'+ic('play')+' اختيار ملف أذان من الهاتف</button>'
        :'<div class="small muted" style="margin-top:10px;line-height:1.8">اختيار ملف أذان من ذاكرة الهاتف متاح في تطبيق الأندرويد.</div>')+
      '<div class="row" style="margin-top:14px"><div style="flex:1"><div style="font-weight:800">صوت مختلف لكل صلاة</div>'+
-       '<div class="small muted">تختار لكل صلاة أذانها لوحدها</div></div><div class="switch'+(S.soundsPerPrayer?' on':'')+'" id="perPrayerSw"></div></div>'+
+       '<div class="small muted">تختار لكل صلاة أذانها على حدة</div></div><div class="switch'+(S.soundsPerPrayer?' on':'')+'" id="perPrayerSw"></div></div>'+
      (S.soundsPerPrayer?PRAYERS.map(function(p){
         var cur=(S.sounds&&S.sounds[p[0]])||'';
         return '<div class="row" style="margin-top:8px"><div style="flex:1;font-weight:700">'+p[1]+'</div>'+
@@ -1566,7 +1567,7 @@ route(/^settings$/,function(v){
           ADHANS.filter(adhanOk).map(function(a){return '<option value="'+a[0]+'"'+(cur===a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('')+
           '</select></div>'}).join(''):'')+
      '<div class="row" style="margin-top:14px"><div style="flex:1"><div style="font-weight:800">مستوى صوت الأذان</div>'+
-       '<div class="small muted">صوت الأذان نفسه، مش صوت الإشعارات</div></div><span id="volLbl" style="font-weight:800">'+arNum(S.adhanVol||90)+'٪</span></div>'+
+       '<div class="small muted">صوت الأذان نفسه، لا صوت الإشعارات</div></div><span id="volLbl" style="font-weight:800">'+arNum(S.adhanVol||90)+'٪</span></div>'+
      '<input type="range" id="volRange" min="10" max="100" step="5" value="'+(S.adhanVol||90)+'" style="width:100%;margin-top:8px">'+
      '<div class="small muted" style="margin-top:8px;line-height:1.8">الأصوات (١) و(٢) تسجيلان برخصة CC0، و(٣) برخصة CC BY 3.0 من ويكيميديا كومنز — التفاصيل في «المصادر» أسفل الصفحة.</div></div>'+
    
@@ -1579,7 +1580,7 @@ route(/^settings$/,function(v){
          '<span style="min-width:56px;text-align:center;font-weight:800">'+arNum(v)+' د</span>'+
          '<button class="ic" data-iq="'+p[0]+'" data-d="1">+</button>'+
          '<div class="switch'+((S.mute&&S.mute[p[0]])?' on':'')+'" data-mt="'+p[0]+'" style="margin-inline-start:12px" title="كتم أذان هذه الصلاة"></div></div>'}).join('')+
-     '<div class="small muted" style="margin-top:10px;line-height:1.8">السويتش الأخير بيكتم صوت أذان الصلاة دي لوحدها (الإشعار بيفضل ييجي).</div></div>'+
+     '<div class="small muted" style="margin-top:10px;line-height:1.8">المفتاح الأخير يكتم صوت أذان هذه الصلاة وحدها (ويبقى الإشعار يصلك).</div></div>'+
    '<div class="card" style="margin-top:12px"><div style="font-weight:800">التلاوات المحفوظة</div>'+
      '<div class="small muted" id="dlStat2">جارٍ الحساب…</div>'+
      '<div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="dlAll" style="flex:1">تحميل القرآن كامل</button>'+
@@ -1607,7 +1608,7 @@ route(/^settings$/,function(v){
    'صاحب التطبيق: علي خلف — مسلم يحب أن ينفع الناس بما تعلّم.<br>'+
    'إن انتفعت بنُور فادعُ لصاحبه ولوالديه، وللمسلمين أجمعين.<br><br>'+
    '© ٢٠٢٦ علي خلف — جميع الحقوق محفوظة ali<br>'+
-   '<span style="opacity:.7">الإصدار '+arNum(APPVER)+' · بنك الأسئلة '+arNum((DATA.quiz&&DATA.quiz.n)||store.get('quizTotal',0)||'…')+' سؤالًا</span></div>'+
+   '<span id="verLine" style="opacity:.7">'+verLine()+'</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
@@ -1634,16 +1635,16 @@ route(/^settings$/,function(v){
   $('#notif').onclick=function(){S.notify=!S.notify;saveS();render()};
   $$('#preMinChips .chip').forEach(function(b){b.onclick=function(){
     var m=+b.getAttribute('data-pm');S.preMin=m;S.pre5=(m>0);if(m>0)S.preLast=m;saveS();render();
-    toast(m?('هيتبعت تنبيه قبل الأذان بـ'+arNum(m)+' دقايق'):'تم إيقاف تنبيه ما قبل الأذان')}});
+    toast(m?('سيُرسل تنبيه قبل الأذان بـ'+arNum(m)+' دقائق'):'تم إيقاف تنبيه ما قبل الأذان')}});
   $('#silentSw').onclick=function(){S.silent=!S.silent;saveS();render();toast(S.silent?'صامت أثناء الصلاة: مفعّل':'صامت أثناء الصلاة: متوقف')};
   $$('.switch[data-nk]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-nk');S[k]=!S[k];saveS();render();toast(S[k]?'تم التشغيل':'تم الإيقاف')}});
   $('#adhanSw').onclick=function(){S.adhan=!S.adhan;saveS();render();toast(S.adhan?'سيُشغّل الأذان عند دخول الوقت':'تم إيقاف صوت الأذان')};
   $('#adhanTest').onclick=function(){if(window.NoorNative&&window.NoorNative.testAdhan){NoorNative.testAdhan();return}playAdhan('', '')};
-  var _atb=$('#alarmTest'); if(_atb)_atb.onclick=function(){try{NoorNative.testAlarm(2);toast('اتظبط منبه حقيقي بعد دقيقتين — اقفل التطبيق واستنى')}catch(e){toast('تعذر ضبط المنبه')}};
+  var _atb=$('#alarmTest'); if(_atb)_atb.onclick=function(){try{NoorNative.testAlarm(2);toast('تم ضبط منبه حقيقي بعد دقيقتين — أغلق التطبيق وانتظر')}catch(e){toast('تعذر ضبط المنبه')}};
   var _ns=$('#nativeStatus'); if(_ns&&window.NoorNative&&NoorNative.info){try{
     var _i=JSON.parse(NoorNative.info());
     var _tm=_i.nextAt?new Date(_i.nextAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
-    _ns.innerHTML='حالة المنبهات من النظام:<br>• القادم: '+(_i.nextAt?esc(_tm+' — '+(_i.nextName||'')):'مفيش منبه مجدول')+
+    _ns.innerHTML='حالة المنبهات من النظام:<br>• القادم: '+(_i.nextAt?esc(_tm+' — '+(_i.nextName||'')):'لا يوجد منبه مجدول')+
       '<br>• المنبهات الدقيقة: '+(_i.exact?'مسموحة':'مقفولة — افتح «شغّل نور صح»')+
       '<br>• البطارية: '+(_i.batteryOk?'مستثناة من التقييد':'مقيّدة — افتح «شغّل نور صح»');
   }catch(e){}};
@@ -1681,6 +1682,10 @@ route(/^settings$/,function(v){
     var mb=(est.usage/1048576).toFixed(0);var t=$('#dlStat2');
     if(t)t.textContent=t.textContent+' · '+arNum(mb)+' ميجابايت على جهازك';
   }).catch(function(){})}
+  var _vl=$('#verLine');
+  if(_vl&&!((DATA.quiz&&DATA.quiz.n)||store.get('quizTotal',0))){
+    loadOne('quiz').then(function(){var el=$('#verLine');if(el)el.innerHTML=verLine()}).catch(function(){});
+  }
   $('#resetAll').onclick=function(){
     if(confirm('تصفير كل البيانات والإعدادات؟')){try{localStorage.clear()}catch(e){}location.reload()}
   };
@@ -1736,8 +1741,8 @@ function boot(){
       var pm=preMin();
       if(S.notify&&pm>0&&mins>=m2-pm&&mins<=m2-pm+2&&lastAlert!=='pre'+p[0]+day){
         lastAlert='pre'+p[0]+day;vibrate(200);
-        toast('اقتربت صلاة '+p[1]+' · باقي '+arNum(pm)+' دقايق');
-        if(!q){say('اقتربت صلاة '+p[1]);sysNotify('اقتربت صلاة '+p[1],'باقي '+arNum(pm)+' دقايق')}
+        toast('اقتربت صلاة '+p[1]+' · باقي '+arNum(pm)+' دقائق');
+        if(!q){say('اقتربت صلاة '+p[1]);sysNotify('اقتربت صلاة '+p[1],'باقي '+arNum(pm)+' دقائق')}
       }
       if(S.notify&&mins>=m2&&mins<=m2+3&&lastAlert!=='ad'+p[0]+day){
         lastAlert='ad'+p[0]+day;vibrate(300);
