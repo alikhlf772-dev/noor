@@ -6,7 +6,7 @@ var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelect
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
-var APPVER='151';
+var APPVER='152';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -192,22 +192,32 @@ function playAdhan(name,timeStr){
     window.__ad.play().catch(function(){toast('تعذر تشغيل صوت الأذان');revealAdhanDua()});
   }catch(e){revealAdhanDua()}
 }
-function showTakbar(on){
+function showTakbar(on,blocked){
   var el=document.getElementById('takbar');
   if(!on){if(el)el.remove();return}
-  if(el)return;
-  el=document.createElement('div');el.id='takbar';
+  if(!el){
+    el=document.createElement('div');el.id='takbar';
+    document.body.appendChild(el);
+  }
+  if(blocked){
+    el.innerHTML='<span>تكبيرات العيد جاهزة — المتصفح منع التشغيل التلقائي</span><button id="takbarStop">تشغيل</button>';
+    document.getElementById('takbarStop').onclick=function(){
+      try{if(window.__tak){window.__tak.play().then(function(){showTakbar(true,false)},function(){toast('تعذر تشغيل التكبيرات')})}}catch(e){}
+    };
+    return;
+  }
   el.innerHTML='<span>تكبيرات العيد تعمل الآن</span><button id="takbarStop">إيقاف</button>';
-  document.body.appendChild(el);
   document.getElementById('takbarStop').onclick=function(){stopTakbir(true)};
 }
 function playTakbir(){
   if(window.__tak)return;
   try{
     var a=new Audio('takbir-eid.mp3');a.loop=true;a.volume=.9;
-    a.play().catch(function(){toast('تعذر تشغيل التكبيرات')});
-    window.__tak=a;showTakbar(true);
-  }catch(e){}
+    window.__tak=a;
+    var pr=a.play();
+    if(pr&&pr.catch)pr.catch(function(){showTakbar(true,true)});
+    showTakbar(true,false);
+  }catch(e){showTakbar(true,true)}
 }
 function stopTakbir(user){
   try{if(window.__tak){window.__tak.pause();window.__tak=null}}catch(e){}
