@@ -1,0 +1,75 @@
+{
+ "books": [
+  {
+   "id": "bukhari",
+   "name": "صحيح البخاري",
+   "count": 7589,
+   "graded": 0,
+   "kb": 8675
+  },
+  {
+   "id": "muslim",
+   "name": "صحيح مسلم",
+   "count": 7563,
+   "graded": 0,
+   "kb": 7600
+  },
+  {
+   "id": "abudawud",
+   "name": "سنن أبي داود",
+   "count": 5274,
+   "graded": 5274,
+   "kb": 5836
+  },
+  {
+   "id": "tirmidhi",
+   "name": "جامع الترمذي",
+   "count": 3998,
+   "graded": 3954,
+   "kb": 5957
+  },
+  {
+   "id": "nasai",
+   "name": "سنن النسائي",
+   "count": 5765,
+   "graded": 5758,
+   "kb": 5657
+  },
+  {
+   "id": "ibnmajah",
+   "name": "سنن ابن ماجه",
+   "count": 4343,
+   "graded": 4341,
+   "kb": 4325
+  },
+  {
+   "id": "malik",
+   "name": "موطأ مالك",
+   "count": 1858,
+   "graded": 1858,
+   "kb": 1806
+  },
+  {
+   "id": "nawawi",
+   "name": "الأربعون النووية",
+   "count": 42,
+   "graded": 0,
+   "kb": 43
+  },
+  {
+   "id": "qudsi",
+   "name": "الأربعون القدسية",
+   "count": 40,
+   "graded": 0,
+   "kb": 49
+  },
+  {
+   "id": "dehlawi",
+   "name": "أربعون الشاه ولي الله",
+   "count": 40,
+   "graded": 0,
+   "kb": 4
+  }
+ ],
+ "total": 36512
+}
