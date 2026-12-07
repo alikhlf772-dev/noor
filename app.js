@@ -7,7 +7,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
 function preMin(){return (S.preMin==null)?(S.pre5===false?0:5):(S.preMin|0)}
-var APPVER='200';
+var APPVER='201';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -18,7 +18,7 @@ var store={get:function(k,d){try{var v=localStorage.getItem('noor:'+k);return v?
            set:function(k,v){try{localStorage.setItem('noor:'+k,JSON.stringify(v))}catch(e){}}};
 
 var S=Object.assign({theme:'blue',fs:1,city:'الجيزة',lat:30.0131,lon:31.2089,autoLoc:false,
-  method:'egypt',madhab:'shafi',notify:true,adhan:true,pre5:true,preMin:5,sysNotif:false,silent:false,notifAm:true,notifPm:true,notifFast:true,notifNight:true,notifSalawat:true,suhoor:true,suhoorMin:30,cannon:true,iftarDua:true,imsakMin:10,takbir:true,takbirEve:false,takbirRepeat:1,takbirVol:90,startFatiha:true,wardOn:true,wardUnit:'p4',wardRemOn:true,wardRemMin:null,splashSeen:false,reciter:'sobhi',
+  method:'egypt',madhab:'shafi',notify:true,adhan:true,pre5:true,preMin:5,sysNotif:false,silent:false,notifAm:true,notifPm:true,notifFast:true,notifNight:true,notifSalawat:true,suhoor:true,suhoorMin:30,cannon:true,iftarDua:true,imsakMin:10,takbir:true,takbirEve:false,takbirRepeat:1,takbirVol:90,startFatiha:true,wardOn:true,wardUnit:'p4',wardRemOn:true,wardRemMin:null,tafsirOn:false,splashSeen:false,reciter:'sobhi',
   adhanReciter:'alafasy',adhanSound:'alafasy',adhanVol:90,soundsPerPrayer:false,sounds:{},mute:{},iqama:{fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15}},store.get('settings',{}));
 if(!S.iqama||typeof S.iqama!=='object')S.iqama={fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15};
 if(S.ui!==2){S.ui=2;S.theme='light';try{saveS()}catch(e){}}
@@ -578,6 +578,155 @@ function wWeekStrip(w){
   var lab=(done===0)?'ولا يوم':'خلصت '+arNum(done)+' من ٧';
   return '<div style="margin-top:12px"><div class="small muted" style="margin-bottom:5px">آخر ٧ أيام — '+lab+'</div>'+
     '<div class="row" style="gap:5px;align-items:flex-end">'+cells+'</div></div>';
+}
+
+/* ---------- التفسير الميسر ---------- */
+var TF=null,tfCb=[];
+function tafsirMeta(cb){
+  if(TF){cb(TF);return}
+  tfCb.push(cb);
+  if(tfCb.length>1)return;
+  fetch('tafsir.json').then(function(r){return r.json()}).then(function(j){
+    var off=[],sum=0,i;
+    for(i=0;i<j.c.length;i++){off.push(sum);sum+=j.c[i]}
+    j.off=off;j.n=sum;TF=j;
+    var q=tfCb.slice();tfCb=[];
+    for(i=0;i<q.length;i++){try{q[i](TF)}catch(e){}}
+  }).catch(function(){tfCb=[]});
+}
+function tfAt(n,i){
+  if(!TF)return '';
+  var o=TF.off[n-1];if(o==null)return '';
+  return TF.a[o+(i-1)]||'';
+}
+var TF_SRC='التفسير الميسر — إنتاج مجمع الملك فهد لطباعة المصحف الشريف، مأخوذ من QuranEnc.com ويُعرض بدون تعديل.';
+function tfWrap(g,text,maxW){
+  var w=String(text).split(/\s+/),lines=[],cur='',i,t;
+  for(i=0;i<w.length;i++){
+    if(!w[i])continue;
+    t=cur?cur+' '+w[i]:w[i];
+    if(g.measureText(t).width>maxW&&cur){lines.push(cur);cur=w[i]}
+    else cur=t;
+  }
+  if(cur)lines.push(cur);
+  return lines;
+}
+function tfDraw(n,i,sq,cb){
+  var s=DATA.quran.surahs[n-1],ay=s.ayat[i-1]||'';
+  var W=1080,H=sq?1080:1920;
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var g=cv.getContext('2d');
+  var grd=g.createLinearGradient(0,0,0,H);
+  grd.addColorStop(0,'#fbf6e8');grd.addColorStop(1,'#f1e6cd');
+  g.fillStyle=grd;g.fillRect(0,0,W,H);
+  g.strokeStyle='#d9c6a0';g.lineWidth=6;g.strokeRect(34,34,W-68,H-68);
+  g.strokeStyle='rgba(184,134,47,.4)';g.lineWidth=2;g.strokeRect(56,56,W-112,H-112);
+  var size=sq?52:62,maxW=W-250;
+  g.font=size+'px AmiriQuran, serif';
+  var lines=tfWrap(g,ay,maxW),lh=Math.round(size*1.8);
+  var total=lines.length*lh,top=Math.round(H/2-total/2-(sq?30:70));
+  g.fillStyle='#132a56';g.textAlign='center';g.textBaseline='top';
+  for(var k=0;k<lines.length;k++)g.fillText(lines[k],W/2,top+k*lh);
+  var yb=top+total+(sq?64:104);
+  g.fillStyle='#b8862f';g.font='600 38px Cairo, sans-serif';
+  g.fillText('سورة '+s.name+' · آية '+arNum(i),W/2,yb);
+  var lY=H-(sq?200:250);
+  g.strokeStyle='rgba(184,134,47,.55)';g.lineWidth=3;
+  g.beginPath();g.moveTo(W/2-46,lY-36);g.lineTo(W/2+46,lY-36);g.stroke();
+  g.fillStyle='#132a56';g.font='800 64px Cairo, sans-serif';
+  g.fillText('نُور',W/2,lY);
+  g.fillStyle='#8a7550';g.font='700 '+(sq?36:32)+'px Cairo, sans-serif';
+  g.fillText('N O O R',W/2,lY+(sq?96:94));
+  cb(cv);
+}
+function tfDlUrl(url,n,i){
+  if(!url)return;
+  var a=document.createElement('a');a.href=url;a.download='noor-ayah-'+n+'-'+i+'.png';
+  document.body.appendChild(a);a.click();a.remove();toast('اتنزلت الصورة في جهازك');
+}
+function tfShareSheet(n,i){
+  var fmt=0;
+  function draw(){
+    return new Promise(function(res){
+      var run=function(){tfDraw(n,i,fmt===1,function(cv){res(cv)})};
+      try{
+        if(document.fonts&&document.fonts.load){
+          Promise.all([document.fonts.load('56px AmiriQuran'),document.fonts.load('800 62px Cairo')]).then(run,run);
+        }else run();
+      }catch(e){run()}
+    });
+  }
+  function render(){
+    draw().then(function(cv){
+      var url=cv.toDataURL('image/png');
+      var img=$('#tfPrev'),btn=$('#tfGo');
+      if(img){img.src=url}
+      if(btn)btn.setAttribute('data-url',url);
+    });
+  }
+  sheet('<h3>مشاركة الآية كصورة</h3>'+
+    '<div class="chips" id="tfFmt"><button class="chip on" data-f="0">ستوري ٩:١٦</button><button class="chip" data-f="1">مربع</button></div>'+
+    '<div style="margin-top:12px;text-align:center"><img id="tfPrev" alt="معاينة الصورة" style="max-width:100%;max-height:50vh;border-radius:14px;box-shadow:var(--shadow)"></div>'+
+    '<div class="row" style="gap:8px;margin-top:12px"><button class="btn primary" id="tfGo" style="flex:1">مشاركة</button><button class="btn" id="tfDl">تنزيل</button></div>'+
+    '<div class="small muted" style="margin-top:8px;line-height:1.7;opacity:.85">الصورة بتتولد على جهازك، ومحتاجة إنترنت صفر.</div>');
+  $$('#tfFmt .chip').forEach(function(c){c.onclick=function(){
+    fmt=parseInt(c.getAttribute('data-f'),10);
+    $$('#tfFmt .chip').forEach(function(x){x.classList.remove('on')});c.classList.add('on');
+    render();
+  }});
+  $('#tfGo').onclick=function(){
+    var url=this.getAttribute('data-url');
+    if(!url)return;
+    try{
+      if(navigator.canShare&&window.File){
+        var bin=atob(url.split(',')[1]),arr=new Uint8Array(bin.length),k;
+        for(k=0;k<bin.length;k++)arr[k]=bin.charCodeAt(k);
+        var f=new File([arr],'noor-ayah.png',{type:'image/png'});
+        if(navigator.canShare({files:[f]})){
+          navigator.share({files:[f]}).catch(function(){tfDlUrl(url,n,i)});
+          return;
+        }
+      }
+    }catch(e){}
+    tfDlUrl(url,n,i);
+  };
+  $('#tfDl').onclick=function(){tfDlUrl($('#tfGo').getAttribute('data-url'),n,i)};
+  render();
+}
+function tafsirSheet(n,i){
+  tafsirMeta(function(){
+    var s=DATA.quran.surahs[n-1],ay=s.ayat[i-1]||'';
+    sheet('<h3 style="margin:0 0 8px">سورة '+esc(s.name)+' · آية '+arNum(i)+'</h3>'+
+      '<div style="font-family:AmiriQuran,serif;font-size:21px;line-height:2.1;text-align:center;padding:12px 10px;background:var(--card2);border-radius:14px">'+esc(ay)+'</div>'+
+      '<div class="small muted" style="margin:14px 0 6px;font-weight:700">التفسير الميسر</div>'+
+      '<div style="line-height:2.1;font-size:15px;text-align:right;direction:rtl">'+esc(tfAt(n,i)||'التفسير غير متوفر لهذه الآية.')+'</div>'+
+      '<div class="small muted" style="margin-top:12px;line-height:1.7;opacity:.8;text-align:right;direction:rtl">'+esc(TF_SRC)+'</div>'+
+      '<div class="row" style="gap:8px;margin-top:12px"><button class="btn primary" id="tfSh" style="flex:1">مشاركة كصورة</button>'+
+      '<button class="btn" id="tfCp" style="flex:1">نسخ الآية</button></div>'+
+      '<button class="btn" id="tfMk" style="width:100%;margin-top:8px">احفظ موضعي هنا</button>');
+    $('#tfSh').onclick=function(){tfShareSheet(n,i)};
+    $('#tfCp').onclick=function(){
+      var full='"'+ay+'"\n(سورة '+s.name+' · آية '+i+')';
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(full).then(function(){toast('تم نسخ الآية')},function(){toast('تعذر النسخ')})}
+        else{var ta=document.createElement('textarea');ta.value=full;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('تم نسخ الآية')}
+      }catch(err){toast('تعذر النسخ')}
+    };
+    $('#tfMk').onclick=function(){
+      store.set('quranMark',{n:n,i:i,ts:Date.now()});
+      closeSheet();toast('حُفظ موضعك: سورة '+s.name+' · آية '+i);
+    };
+  });
+}
+function tfInline(n){
+  tafsirMeta(function(){
+    $$('#ayat .ayah').forEach(function(el){
+      var i=parseInt(el.getAttribute('data-i'),10);
+      var box=el.querySelector('.tfbox');
+      if(!box){box=document.createElement('div');box.className='tfbox';el.appendChild(box)}
+      box.textContent=tfAt(n,i);
+    });
+  });
 }
 function wStreakText(n){
   n=n||0;
@@ -1210,8 +1359,9 @@ route(/^quran\/(\d+)$/,function(v,m){
   store.set('lastSurah',n);
   PLAY.surah=n;
   v.innerHTML='<a class="back" href="#/quran">'+ic('chevL')+' فهرس السور</a>'+
-   '<div class="card" style="text-align:center;margin-bottom:14px"><div style="font-size:19px;font-weight:800">سورة '+esc(s.name)+'</div>'+
+   '<div class="card" style="text-align:center;margin-bottom:10px"><div style="font-size:19px;font-weight:800">سورة '+esc(s.name)+'</div>'+
    '<div class="small muted">'+s.type+' · '+ayahLabel(s.count)+'</div></div>'+
+   '<div class="row" style="gap:8px;margin-bottom:14px"><button class="btn" id="tfTog" style="flex:1">'+(S.tafsirOn?'إخفاء التفسير':'إظهار التفسير')+'</button></div>'+
    (n!==1&&n!==9?'<div class="basmala">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>':'')+
    '<div id="ayat">'+s.ayat.map(function(a,i){
      return '<div class="ayah" data-i="'+(i+1)+'">'+esc(a)+'<span class="no">'+arNum(i+1)+'</span>'+
@@ -1220,18 +1370,15 @@ route(/^quran\/(\d+)$/,function(v,m){
      '<div class="card"><div class="dhikr">اللَّهُمَّ ارْحَمْنِي بِالْقُرْآنِ، وَاجْعَلْهُ لِي إِمَامًا وَنُورًا وَهُدًى وَرَحْمَةً، اللَّهُمَّ ذَكِّرْنِي مِنْهُ مَا نَسِيتُ، وَعَلِّمْنِي مِنْهُ مَا جَهِلْتُ، وَارْزُقْنِي تِلَاوَتَهُ آنَاءَ اللَّيْلِ وَأَطْرَافَ النَّهَارِ، وَاجْعَلْهُ لِي حُجَّةً يَا رَبَّ الْعَالَمِينَ.</div>'+
      '<div class="dhikr-src">دعاء متداول في ختم القرآن، وليس حديثًا مرفوعًا إلى النبي ﷺ بلفظه. واقرأ بعده: «سبحان ربك رب العزة عما يصفون، وسلام على المرسلين، والحمد لله رب العالمين» (الصافات: ١٨٠-١٨٢).</div></div>':'')+
    (surahSrc(n).fb?'<div class="card small muted" style="margin-top:0;margin-bottom:14px">تلاوة هذه السورة غير متوفرة بصوت '+esc(surahSrc(n).owner)+'، وتُشغّل تلقائياً بصوت '+esc(surahSrc(n).rec)+'.</div>':'')+
-   '<div class="card small muted" style="margin-top:14px;line-height:1.9">اضغط على أي آية لحفظ موضعك، وزر المشاركة ينسخ الآية مع اسمها ورقمها. النص برواية حفص عن عاصم (الرسم العثماني) من مشروع تنزيل، والتلاوة من mp3quran وتُحفظ على جهازك عند التحميل لتعمل بدون إنترنت.</div>';
+   '<div class="card small muted" style="margin-top:14px;line-height:1.9">اضغط على أي آية يظهر تفسيرها الميسر، ومن هناك تقدر تحفظ موضعك أو تشارك الآية كصورة. وزر المشاركة الصغير ينسخ الآية مع اسمها ورقمها. النص برواية حفص عن عاصم (الرسم العثماني) من مشروع تنزيل، والتلاوة من mp3quran وتُحفظ على جهازك عند التحميل لتعمل بدون إنترنت.</div>';
   renderPlayer();
   var mk=store.get('quranMark',null);
   $$('#ayat .ayah').forEach(function(el){
     var i=parseInt(el.getAttribute('data-i'),10);
     if(mk&&mk.n===n&&mk.i===i)el.classList.add('mk');
     el.onclick=function(e){
-      if(e.target.closest&&e.target.closest('.ay-cp'))return;
-      store.set('quranMark',{n:n,i:i,ts:Date.now()});
-      $$('#ayat .ayah.mk').forEach(function(x){x.classList.remove('mk')});
-      el.classList.add('mk');
-      toast('حُفظ موضعك: سورة '+s.name+' · آية '+i);
+      if(e.target.closest&&(e.target.closest('.ay-cp')||e.target.closest('.tfbox')))return;
+      tafsirSheet(n,i);
     };
   });
   $$('#ayat .ay-cp').forEach(function(b){
@@ -1245,6 +1392,14 @@ route(/^quran\/(\d+)$/,function(v,m){
       }catch(err){toast('تعذر النسخ')}
     };
   });
+  var tt=$('#tfTog');
+  if(tt)tt.onclick=function(){
+    S.tafsirOn=!S.tafsirOn;saveS();
+    tt.textContent=S.tafsirOn?'إخفاء التفسير':'إظهار التفسير';
+    if(S.tafsirOn)tfInline(n);
+    else $$('#ayat .tfbox').forEach(function(x){x.parentNode.removeChild(x)});
+  };
+  if(S.tafsirOn)tfInline(n);
   wObserve(n);
   if(mk&&mk.n===n){
     var tgt=document.querySelector('#ayat .ayah[data-i="'+mk.i+'"]');
@@ -2066,6 +2221,7 @@ route(/^settings$/,function(v){
      ['التقويم الهجري','تقويم أم القرى (١ رمضان ١٤٤٨ = ٨ فبراير ٢٠٢٧)'],
      ['مواقيت الصلاة','حساب فلكي على جهازك، والطريقة قابلة للتغيير: الهيئة المصرية العامة للمساحة، رابطة العالم الإسلامي، أم القرى، ISNA، كراتشي'],
      ['الأذان','بصوت الشيخ مشاري راشد العفاسي وعبد الباسط عبد الصمد (ملفات داخل التطبيق)، مع ثلاثة تسجيلات حرة: «Beautiful adhan» و«The Adhan — Aaqib Azeez» برخصة CC0، و«Call to prayer — ejaz215» برخصة CC BY 3.0 من ويكيميديا كومنز (commons.wikimedia.org).'],
+     ['التفسير','التفسير الميسر — إنتاج مجمع الملك فهد لطباعة المصحف الشريف، مأخوذ من QuranEnc.com (نسخة ٨ ديسمبر ٢٠٢٦) ويُعرض بدون تعديل'],
      ['الخطوط','Cairo و Amiri Quran — خطوط مفتوحة المصدر']
    ].map(function(x){return '<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b style="color:var(--accent2)">'+x[0]+'</b><div style="margin-top:2px">'+x[1]+'</div></div>'}).join('')+'</div>'+
    '<div class="card small muted" style="line-height:1.95">نُور | NOOR — رفيقك في طريق الطاعة والهداية.<br>'+
