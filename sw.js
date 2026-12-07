@@ -1,5 +1,5 @@
-const V='noor-v133';
-const VQ='?v=98';
+const V='noor-v134';
+const VQ='?v='+V.replace(/\D/g,'');
 const SHELL=['./','index.html','style.css'+VQ,'app.js'+VQ,'manifest.webmanifest','splash.jpg',
  'icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png',
  'cairo.woff2','amiri-quran.woff2','splash.mp3','adhan.mp3','adhan-alafasy.mp3','splash-voice.mp3',
@@ -27,10 +27,10 @@ self.addEventListener('fetch',e=>{
       e.respondWith(fetch(req).then(res=>{
         if(res.ok)caches.open(V).then(c=>c.put(req,res.clone()));
         return res;
-      }).catch(()=>caches.match(req)));
+      }).catch(()=>caches.match(req,{ignoreSearch:true})));
       return;
     }
-    e.respondWith(caches.match(req).then(hit=>{
+    e.respondWith(caches.match(req,{ignoreSearch:true}).then(hit=>{
       const net=fetch(req).then(res=>{
         if(res.ok)caches.open(V).then(c=>c.put(req,res.clone()));
         return res;
