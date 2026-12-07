@@ -88,7 +88,7 @@ function prayerTimes(date,lat,lon,tz,method,madhab){
       maghrib=angleTime(jd,lat,0.833,18/24,'cw');
   var isha=m.iMin?maghrib+m.iMin/60:angleTime(jd,lat,m.i,18/24,'cw');
   var adj=function(x){return fixH(x+tz-lon/15)};
-  return {fajr:adj(fajr),sunrise:adj(sunrise),dhuhr:adj(dhuhr)+2/60,asr:adj(asr),maghrib:adj(maghrib),isha:adj(isha)};
+  return {fajr:adj(fajr),sunrise:adj(sunrise),dhuhr:adj(dhuhr),asr:adj(asr),maghrib:adj(maghrib),isha:adj(isha)};
 }
 function tzOffset(date){return -date.getTimezoneOffset()/60}
 function hm(h){if(isNaN(h))return '--:--';var t=Math.round(h*60);t=((t%1440)+1440)%1440;
@@ -406,7 +406,7 @@ route(/^$/,function(v){
   '<div class="sec-t">مواقيت اليوم والإقامة<span>'+esc(S.city)+'</span></div>'+
   '<div class="card ptmini">'+PNAMES.map(function(p){
      var on=(np.name===p[1]);
-     var iq=(p[0]==='sunrise')?'':('<i>إقامة '+hm(t[p[0]]+(S.iqama[p[0]]||0)/60)+'</i>');
+     var iq=(p[0]==='sunrise')?'':('<i>الإقامة بعد '+(S.iqama[p[0]]||0)+' د</i>');
      return '<div class="pm'+(on?' on':'')+'"><b>'+p[1]+'</b><span>'+hm(t[p[0]])+'</span>'+iq+'</div>'}).join('')+'</div>'+
   (ay?'<div class="sec-t">آية اليوم<span>'+esc(ay.r)+'</span></div><div class="card aycard"><div class="aytext">'+esc(ay.t)+'</div>'+
      '<div class="aysrc">'+esc(ay.r)+' · المصحف العثماني (التنزيل)</div></div>':'')+
@@ -432,8 +432,8 @@ route(/^prayer$/,function(v){
      return '<div class="r'+(on?' on':'')+'"><span class="nm">'+p[1]+'</span>'+
        (on?'<span class="badge" style="margin-inline-start:8px">القادمة</span>':'')+
        '<span class="tm">'+hm(t[p[0]])+'</span>'+
-       (p[0]==='sunrise'?'':'<span class="iq">إقامة <b>'+hm(t[p[0]]+(S.iqama[p[0]]||0)/60)+'</b></span>')+'</div>'}).join('')+'</div>'+
-   '<div class="card" style="margin-top:12px"><div class="row"><div style="flex:1"><div style="font-weight:700">'+esc((METHODS[S.method]||{}).n||'')+'</div>'+
+       (p[0]==='sunrise'?'':'<span class="iq">الإقامة بعد <b>'+(S.iqama[p[0]]||0)+' د</b></span>')+'</div>'}).join('')+'</div>'+
+   '<div class="small muted" style="margin:10px 4px 0;line-height:1.8">فاصل الإقامة هنا مدة تحدّدها أنت بعد الأذان، وليس مواقيت إقامة مسجد بعينه. تُضبط من الإعدادات.</div>'+'<div class="card" style="margin-top:12px"><div class="row"><div style="flex:1"><div style="font-weight:700">'+esc((METHODS[S.method]||{}).n||'')+'</div>'+
    '<div class="small muted">طريقة الحساب · '+esc(S.madhab==='hanafi'?'مذهب الحنفي':'الجمهور')+'</div></div>'+
    '<a class="btn" href="#/settings">تعديل</a></div></div>'+
    '<div class="sec-t">ملاحظات</div><div class="card small muted" style="line-height:1.9">'+
@@ -447,7 +447,7 @@ route(/^adhan$/,function(v){
     var on=(np.name===p[1]);
     return '<div class="r'+(on?' on':'')+'"><span class="nm">'+p[1]+'</span>'+
       '<span class="tm">'+hm(t[p[0]])+'</span>'+
-      (p[0]==='sunrise'?'':'<span class="iq">إقامة <b>'+hm(t[p[0]]+(S.iqama[p[0]]||0)/60)+'</b></span>')+
+      (p[0]==='sunrise'?'':'<span class="iq">الإقامة بعد <b>'+(S.iqama[p[0]]||0)+' د</b></span>')+
       '<button class="ic" data-play="'+p[0]+'" data-nm="'+esc(p[1])+'" aria-label="تجربة الأذان" style="margin-inline-start:auto">'+ic('play')+'</button></div>'}).join('');
   v.innerHTML='<div class="sec-t">الأذان والإقامة<span>'+esc(S.city)+'</span></div>'+
    '<div class="card pt">'+rows+'</div>'+
@@ -468,7 +468,7 @@ route(/^adhan$/,function(v){
    '<div class="card"><div style="font-family:AmiriQuran,serif;font-size:20px;line-height:2.1;text-align:center">'+
      'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ، وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ</div>'+
      '<div class="small muted" style="margin-top:10px;text-align:center">رواه البخاري في كتاب الأذان</div></div>'+
-   '<div class="card small muted" style="margin-top:12px;line-height:1.9">الأذان والتنبيهات تعمل والتطبيق مفتوح أو في الخلفية. أما الأذان والتطبيق مغلق تمامًا فيحتاج تطبيق أندرويد بإشعارات، وهو خارج نطاق الموقع.</div>';
+   '<div class="card small muted" style="margin-top:12px;line-height:1.9">الأذان والتنبيهات تعمل والتطبيق مفتوح أو في الخلفية. أما أذان والتطبيق مغلق تمامًا فهو من تطبيق أندرويد بإشعارات، وليس من الموقع.</div>';
   $$('[data-play]',v).forEach(function(b){b.onclick=function(){playAdhan(b.getAttribute('data-nm'),'')}});
   $$('#adCh .chip',v).forEach(function(b){b.onclick=function(){
     var id=b.getAttribute('data-a');var x=ADHANS.filter(function(y){return y[0]===id})[0];
@@ -1020,7 +1020,7 @@ route(/^settings$/,function(v){
      '<div style="font-weight:800;margin:16px 0 8px">صوت المؤذن</div><div class="chips" id="adhans">'+
        ADHANS.map(function(a){return '<button class="chip'+(S.adhanReciter===a[0]?' on':'')+'" data-a="'+a[0]+'"'+(a[2]?'':' disabled style="opacity:.45"')+'>'+a[1]+(a[2]?'':' · قريبًا')+'</button>'}).join('')+'</div></div>'+
    '<div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:6px">مواقيت الإقامة</div>'+
-     '<div class="small muted" style="margin-bottom:10px">كم دقيقة بعد الأذان تُقام الصلاة</div>'+
+     '<div class="small muted" style="margin-bottom:10px">فاصل الإقامة بعد الأذان بالدقائق، إعداد شخصي لك وليس مواقيت إقامة مسجد بعينه</div>'+
      PRAYERS.map(function(p){
        var v=S.iqama[p[0]]||0;
        return '<div class="row" style="padding:6px 0"><div style="flex:1;font-weight:700">'+p[1]+'</div>'+
@@ -1042,7 +1042,7 @@ route(/^settings$/,function(v){
    'صاحب التطبيق: علي خلف — مسلم يحب أن ينفع الناس بما تعلّم.<br>'+
    'إن انتفعت بنُور فادعُ لصاحبه ولوالديه، وللمسلمين أجمعين.<br><br>'+
    '© 2026 علي خلف — جميع الحقوق محفوظة ali<br>'+
-   '<span style="opacity:.7">الإصدار 126 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
+   '<span style="opacity:.7">الإصدار 127 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
