@@ -1,8 +1,8 @@
-const V='noor-v149';
+const V='noor-v150';
 const VQ='?v='+V.replace(/\D/g,'');
 const SHELL=['./','index.html','style.css'+VQ,'app.js'+VQ,'manifest.webmanifest','splash.jpg',
  'icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png',
- 'cairo.woff2','amiri-quran.woff2','splash.mp3','adhan.mp3','adhan-alafasy.mp3','adhan-abdulbasit.mp3','splash-voice.mp3',
+ 'cairo.woff2','amiri-quran.woff2','splash.mp3','adhan.mp3','adhan-alafasy.mp3','adhan-abdulbasit.mp3','iftar-cannon.mp3','splash-voice.mp3',
  'quran.json'+VQ,'ayah.json'+VQ,'quiz.json'+VQ,'adhkar.json'+VQ,'stories.json'+VQ,'duas.json'+VQ,'names.json'+VQ,'hadith.json'+VQ,'occasions.json'+VQ,'prophet.json'+VQ,
  'prophets.jpg','miracles.jpg','sahaba.jpg','sahabiyat.jpg','mothers.jpg','quranic.jpg','stories.jpg','friday.jpg'];
 self.addEventListener('install',e=>{

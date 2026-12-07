@@ -489,3 +489,6 @@ body[data-theme="multi"]{--bg:#06050f;--bg2:#150d2b;--txt:#f2eeff;--muted:#a99cd
 .ayah{padding-bottom:4px}
 .ay-cp svg{width:15px;height:15px}
 .ay-cp:active{transform:scale(.94)}
+
+.ad-dua{transition:opacity .5s ease,transform .5s ease}
+.ad-dua.off{opacity:0;transform:translateY(8px);pointer-events:none}
