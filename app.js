@@ -7,7 +7,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
 function preMin(){return (S.preMin==null)?(S.pre5===false?0:5):(S.preMin|0)}
-var APPVER='199';
+var APPVER='200';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -28,6 +28,11 @@ function pushNative(){
   try{
     if(!(window.NoorNative&&NoorNative.sync))return false;
     var t=JSON.parse(JSON.stringify(S));
+    try{
+      var _w=store.get('ward',null),_k=wKey();
+      if(_w&&_w.days&&_w.days[_k]&&_w.days[_k].done)t.wardDoneAt=_w.days[_k].at||Date.now();
+      if(S.wardRemMin==null){t.wardRemMin=wRemMin()}
+    }catch(e){}
     try{if(typeof UMQ!=='undefined')t.umq=JSON.stringify(UMQ)}catch(e){}
     NoorNative.sync(JSON.stringify(t));
     return true;
@@ -392,9 +397,9 @@ function wToday(w){
   var b=wEnd(a,S.wardUnit||'p4');
   d={a:a,b:b,seen:{},done:false};
   w.days[k]=d;
-  if(b>=QM.total-1)w.khatmaPending=true;
+  if(b>=QM.total-1)d.final=true;
   var nx=b+1;
-  if(nx>=QM.total)w.pos={n:114,i:6};else{var p=wS(nx);w.pos={n:p.n,i:p.i}}
+  if(nx>=QM.total)w.pos={n:1,i:1};else{var p=wS(nx);w.pos={n:p.n,i:p.i}}
   var keys=Object.keys(w.days).sort();
   while(keys.length>90)delete w.days[keys.shift()];
   wSave(w);
@@ -421,7 +426,7 @@ function wFinish(manual){
     if(w.streak>(w.best||0))w.best=w.streak;
     w.lastDone=k;
     var msg='تم ورد النهارده ✓ سلسلتك: '+arNum(w.streak)+' يوم';
-    if(w.khatmaPending){
+    if(d.final||d.b>=QM.total-1||w.khatmaPending){
       var kh=store.get('khatmat',{total:0,y:{}}),hh=hijri(new Date());
       kh.total=(kh.total||0)+1;kh.y=kh.y||{};kh.y[hh.y]=(kh.y[hh.y]||0)+1;store.set('khatmat',kh);
       w.khatmaPending=false;w.pos={n:1,i:1};
@@ -511,28 +516,68 @@ function wSettings(){
       '<div class="chips" id="wU">'+WUNITS.map(function(u){return '<button class="chip'+((S.wardUnit||'p4')===u[0]?' on':'')+'" data-u="'+u[0]+'">'+u[1]+'</button>'}).join('')+'</div>'+
       '<div class="small muted" style="margin:14px 0 6px">وقت التذكير اليومي</div>'+
       '<input type="time" id="wT" value="'+hh+':'+mm+'" style="width:100%;padding:10px;border-radius:12px;border:1px solid rgba(0,0,0,.15)">'+
+      '<div class="small muted" id="wTLab" style="margin-top:8px;line-height:1.8">'+wRemLabel()+'</div>'+
       '<div class="row" style="margin-top:10px;gap:8px"><button class="btn" id="wOff" style="flex:1">'+(S.wardRemOn===false?'تشغيل التذكير':'إيقاف التذكير')+'</button>'+
       '<button class="btn" id="wFatiha" style="flex:1">ابدأ من الفاتحة</button></div>'+
       '<button class="btn primary" id="wSave" style="width:100%;margin-top:12px">حفظ</button>'+
-      '<div class="small muted" style="margin-top:10px;line-height:1.7;opacity:.85">التذكير في النسخة دي جوه التطبيق بس (بيشتغل والتطبيق مفتوح). إشعار النظام، واحد في اليوم، هييجي في نسخة الأندرويد.</div>');
+      (wNative()?'<button class="btn" id="wBat2" style="width:100%;margin-top:8px">استثناء من تحسين البطارية</button>':'')+
+      '<div class="small muted" style="margin-top:10px;line-height:1.7;opacity:.85">التنبيه بيوصل من النظام حتى لو التطبيق مقفول (نسخة الأندرويد)، مرة واحدة في اليوم، ومش بيطلع لو خلصت وردك.</div>');
     $$('#wU .chip').forEach(function(c){c.onclick=function(){
       S.wardUnit=c.getAttribute('data-u');saveS();
       $$('#wU .chip').forEach(function(x){x.classList.remove('on')});c.classList.add('on');
       toast('المقدار الجديد بيسري من بكرة');
     }});
-    $('#wOff').onclick=function(){S.wardRemOn=(S.wardRemOn===false);saveS();wSettings();toast(S.wardRemOn===false?'اتوقف التذكير':'اتشغل التذكير')};
+    $('#wOff').onclick=function(){S.wardRemOn=(S.wardRemOn===false);saveS();try{pushNative()}catch(e){};wSettings();toast(S.wardRemOn===false?'اتوقف التذكير':'اتشغل التذكير')};
     $('#wFatiha').onclick=function(){
       var w=wWard();w.pos={n:1,i:1};delete w.days[wKey()];wSave(w);
       closeSheet();toast('ورد بكرة ه يبدأ من الفاتحة');
       if(window.__wardRefresh)window.__wardRefresh();
     };
+    var _ti=$('#wT');
+    if(_ti)_ti.oninput=_ti.onchange=function(){
+      var v=_ti.value||'';
+      if(/^\d{1,2}:\d{2}$/.test(v)){
+        var q=v.split(':'),lab=$('#wTLab');
+        if(lab)lab.textContent='هيوصلك التنبيه الساعة '+wFmtMin((+q[0])*60+(+q[1]));
+      }
+    };
+    var _wb=$('#wBat2');
+    if(_wb)_wb.onclick=function(){try{NoorNative.requestBattery()}catch(e){}};
     $('#wSave').onclick=function(){
       var v=($('#wT')||{}).value||'';
       if(/^\d{1,2}:\d{2}$/.test(v)){var p=v.split(':');S.wardRemMin=(+p[0])*60+(+p[1])}
-      saveS();closeSheet();toast('اتحفظ');
+      saveS();try{pushNative()}catch(e){}closeSheet();toast('اتحفظ');
       if(window.__wardRefresh)window.__wardRefresh();
     };
   });
+}
+function wFmtMin(t){
+  t=(((t|0)%1440)+1440)%1440;
+  var h=Math.floor(t/60),m=t%60,h12=h%12;
+  if(h12===0)h12=12;
+  return h12+':'+('0'+m).slice(-2)+' '+(h<12?'ص':'م');
+}
+function wRemLabel(){
+  if(S.wardOn===false||S.wardRemOn===false)return 'التذكير مقفول';
+  return 'التنبيه اليومي '+wFmtMin(wRemMin());
+}
+var WDN=['ح','ن','ث','ر','خ','ج','س'];
+function wWeekStrip(w){
+  var cells='',done=0,i;
+  for(i=0;i<=6;i++){
+    var d=new Date();d.setDate(d.getDate()-i);
+    var key=wKey(d),x=w.days[key];
+    var st=(x&&x.done)?'done':((i===0)?((x&&x.seen&&Object.keys(x.seen).length)?'part':'none'):'miss');
+    if(st==='done')done++;
+    var bg=st==='done'?'var(--accent)':(st==='part'?'rgba(201,162,94,.45)':(st==='miss'?'rgba(0,0,0,.12)':'rgba(0,0,0,.04)'));
+    cells+='<div style="flex:1;text-align:center">'+
+      '<div class="small muted" style="font-size:13px;font-weight:700;opacity:.95">'+WDN[d.getDay()]+'</div>'+
+      '<div style="height:26px;border-radius:6px;background:'+bg+';margin-top:3px'+(st==='none'?';border:1px dashed rgba(0,0,0,.18)':'')+'"></div>'+
+      '</div>';
+  }
+  var lab=(done===0)?'ولا يوم':'خلصت '+arNum(done)+' من ٧';
+  return '<div style="margin-top:12px"><div class="small muted" style="margin-bottom:5px">آخر ٧ أيام — '+lab+'</div>'+
+    '<div class="row" style="gap:5px;align-items:flex-end">'+cells+'</div></div>';
 }
 function wStreakText(n){
   n=n||0;
@@ -543,6 +588,24 @@ function wStreakText(n){
   return arNum(n)+' يومًا';
 }
 function wKhatText(n){return (n|0)?arNum(n):'ولا واحدة'}
+function wNative(){try{return !!(window.NoorNative&&NoorNative.requestBattery)}catch(e){return false}}
+function wBatteryInto(v){
+  try{
+    if(!v||!wNative())return;
+    var info={};
+    try{if(NoorNative.batteryInfo)info=JSON.parse(NoorNative.batteryInfo()||'{}')}catch(e){}
+    var d=document.createElement('div');
+    d.className='card';
+    d.style.cssText='margin-top:12px';
+    d.innerHTML='<div style="font-weight:800;margin-bottom:6px">تنبيهات في الخلفية</div>'+
+      '<div class="small muted" style="line-height:1.8">'+(info.ignoring?'التطبيق مستثنى من تحسين البطارية ✓ — التنبيهات توصل في وقتها.':'التطبيق لسه تحت تحسين البطارية. لازم تستثنيه، وإلا النظام ممكن يقتل تنبيهات الأذان والورد.' )+'</div>'+
+      '<button class="btn primary" id="wBat" style="width:100%;margin-top:10px">'+(info.ignoring?'مراجعة الاستثناء':'استثناء من تحسين البطارية')+'</button>'+
+      '<div class="small muted" style="margin-top:8px;line-height:1.75;opacity:.85">على Oppo وColorOS: بعد الموافقة افتح الإعدادات ← البطارية ← استهلاك التطبيقات في الخلفية ← نور ← اسمح بالعمل في الخلفية.</div>';
+    v.appendChild(d);
+    var b=d.querySelector('#wBat');
+    if(b)b.onclick=function(){try{NoorNative.requestBattery()}catch(e){}};
+  }catch(e){}
+}
 function wCard(box){
   if(!box)return;
   wardMeta(function(){
@@ -555,12 +618,14 @@ function wCard(box){
       '<div style="height:8px;background:rgba(0,0,0,.08);border-radius:6px;margin:10px 0 6px;overflow:hidden"><div id="wBar" style="height:100%;width:'+pct+'%;background:var(--accent);border-radius:6px;transition:width .3s"></div></div>'+
       '<div class="small muted" id="wBarT">'+(d.done?'خلصت ورد النهارده ✓':p.c?('قرأت '+arNum(p.c)+' من '+arNum(p.t)+' آية'):('لسه ما قريتش — ورد النهارده '+arNum(p.t)+' آية'))+'</div>'+
       '<div class="small muted" style="margin-top:6px">السلسلة: '+wStreakText(w.streak)+' · الختمات: '+wKhatText(kh.total)+'</div>'+
+      '<div class="small muted" style="margin-top:4px">'+wRemLabel()+'</div>'+
+      wWeekStrip(w)+
       (miss.length?'<div class="small muted" style="margin-top:8px;line-height:1.8">فايتك '+arNum(miss.length)+' يوم — تقدر تعوّضهم براحتك.</div><button class="btn" id="wMake" style="width:100%;margin-top:8px">اعوّض الأيام الفايتة</button>':'')+
       '<div class="row" style="gap:8px;margin-top:10px">'+
       '<a class="btn primary" href="#/quran/'+A.n+'" style="flex:1;text-align:center">افتح الورد</a>'+
       '<button class="btn" id="wDone" style="flex:1">'+(d.done?'تم ✓':'خلصت وردي')+'</button></div>'+
       '<button class="btn" id="wSet" style="width:100%;margin-top:8px">إعدادات الورد والتذكير</button>'+
-      '<div class="small muted" style="margin-top:8px;line-height:1.7;opacity:.85">التقدم بيتحسب من قراءتك جوّه التطبيق: الآية بتتحسب لما تفضل على الشاشة ١.٥ ثانية. التذكير اليومي هنا بيشتغل والتطبيق مفتوح بس — الإشعار الحقيقي في نسخة الأندرويد.</div>'+
+      '<div class="small muted" style="margin-top:8px;line-height:1.7;opacity:.85">التقدم بيتحسب من قراءتك جوّه التطبيق: الآية بتتحسب لما تفضل على الشاشة ١.٥ ثانية.</div>'+
       '</div>';
     var b=$('#wDone',box);if(b)b.onclick=function(){wFinish(true)};
     var m=$('#wMake',box);if(m)m.onclick=function(){wMakeup()};
@@ -1911,6 +1976,7 @@ function renderNativeDiag(el){
 }
 function verLine(){var n=(DATA.quiz&&DATA.quiz.n)||store.get('quizTotal',0);return 'الإصدار '+arNum(APPVER)+' · بنك الأسئلة '+(n?arNum(n):'…')+' سؤالًا'}
 route(/^settings$/,function(v){
+  setTimeout(function(){try{wBatteryInto(v)}catch(e){}},0);
   v.innerHTML='<div class="sec-t">الإعدادات</div>'+
    '<div class="card"><div style="font-weight:800;margin-bottom:10px">المظهر</div><div class="chips" id="themes">'+
      THEMES.map(function(t){return '<button class="chip'+(S.theme===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div></div>'+
