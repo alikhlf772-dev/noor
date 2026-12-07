@@ -7,7 +7,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
 function preMin(){return (S.preMin==null)?(S.pre5===false?0:5):(S.preMin|0)}
-var APPVER='194';
+var APPVER='195';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -1538,6 +1538,7 @@ function checkNativePerms(){
     if(d.full===false)bad.push('شاشة الأذان فوق القفل');
     if(d.exact===false)bad.push('المنبهات الدقيقة');
     if(d.battery===false)bad.push('تشغيل في الخلفية');
+    if(d.overlay===false)bad.push('الظهور فوق التطبيقات');
     if(!bad.length)return;
     var today=new Date().toDateString();
     if(store.get('permWarn','')===today)return;
@@ -1554,14 +1555,19 @@ function renderNativeDiag(el){
   if(d.full===false)bad.push('شاشة الأذان فوق القفل');
   if(d.exact===false)bad.push('المنبهات الدقيقة');
   if(d.battery===false)bad.push('تشغيل في الخلفية');
+  if(d.overlay===false)bad.push('الظهور فوق التطبيقات');
   var h='حالة المنبهات من النظام:<br>';
   h+='• الإشعارات: '+(d.notif===false?'مقفولة':'مسموحة')+'<br>';
   h+='• شاشة الأذان فوق القفل: '+(d.full===false?'مقفولة':'مسموحة')+'<br>';
   h+='• المنبهات الدقيقة: '+(d.exact===false?'مقفولة':'مسموحة')+'<br>';
   h+='• البطارية: '+(d.battery===false?'مقيّدة':'مستثناة من التقييد')+'<br>';
+  if(d.overlay!==undefined)h+='• الظهور فوق التطبيقات: '+(d.overlay?'مسموح':'مقفول')+'<br>';
   h+='• المنبه القادم في النظام: '+(d.nextClock?esc(fmtClock(d.nextClock)):'لا يوجد منبه مجدول')+'<br>';
   h+='• آخر جدولة من التطبيق: '+(d.scheduledAt?esc(fmtClock(d.scheduledAt)+(d.nextName?' — '+d.nextName:'')):'—')+'<br>';
   h+='• آخر مرة وصل تنبيه: '+(d.lastFiredAt?esc(fmtClock(d.lastFiredAt)+(d.lastFiredName?' — '+d.lastFiredName:'')):'ولا مرة');
+  if(d.lastScreenAt!==undefined)h+='<br>• آخر مرة فتحت شاشة الأذان: '+(d.lastScreenAt?esc(fmtClock(d.lastScreenAt)):'ولا مرة');
+  if(d.lastScreenAt&&d.lastScreenPath==='fallback')h+=' (اتفتحت بالمسار الاحتياطي «الظهور فوق التطبيقات» بعد ما النظام رفض الشاشة الكاملة)';
+  if(d.lastScreenErr)h+=' · خطأ: '+esc(d.lastScreenErr);
   h+='<br>• التشغيل التلقائي: مش بنقدر نتأكد منه من جوه التطبيق — افتح «شغّل نور صح» وخلّي نور مسموح، ده اللي بيمنع ضياع الأذان لو قفلت التطبيق';
   if(bad.length)h+='<div style="margin-top:8px;color:#e0574f;font-weight:700">ناقص: '+bad.join('، ')+' — افتح «شغّل نور صح»</div>';
   el.innerHTML=h;
@@ -1605,7 +1611,7 @@ route(/^settings$/,function(v){
          '<div class="small muted">'+x[2]+'</div></div><div class="switch'+(S[x[0]]?' on':'')+'" data-nk="'+x[0]+'"></div></div>'}).join('')+
      '<div class="small muted" style="margin-top:10px;line-height:1.8">أصوات التنبيه من أصوات الجهاز نفسه (تحويل النص إلى كلام)، فقد تختلف من هاتف لآخر.</div>'+
      '<button class="btn" id="adhanTest" style="width:100%;margin-top:12px">'+ic('play')+' تجربة صوت الأذان</button>'+
-     (window.NoorNative?'<button class="btn" id="alarmTest" style="width:100%;margin-top:10px">'+ic('bell')+' اختبر المنبه بعد دقيقتين — أغلق التطبيق وانتظر</button><div class="small muted" id="nativeStatus" style="margin-top:10px;line-height:1.9"></div>':'')+
+     (window.NoorNative?'<button class="btn" id="alarmTest" style="width:100%;margin-top:10px">'+ic('bell')+' اختبر المنبه بعد دقيقتين — أغلق التطبيق وانتظر</button><div class="small muted" style="margin-top:6px">جرّبها وأنت فاتح تطبيق تاني أو الشاشة مقفولة — ده أصعب اختبار، ولو الشاشة فتحت يبقى الإعداد سليم.</div><div class="small muted" id="nativeStatus" style="margin-top:10px;line-height:1.9"></div>':'')+
      (window.NoorNative
        ?'<button class="btn" id="setupBtn" style="width:100%;margin-top:14px">'+ic('bell')+' تشغيل نور صح — الإذونات والتشغيل التلقائي</button>'
        :'<div class="row" style="margin-top:14px"><div style="flex:1"><div style="font-weight:800">إشعارات النظام</div>'+
