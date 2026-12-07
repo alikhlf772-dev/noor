@@ -6,7 +6,7 @@ var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelect
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
-var APPVER='150';
+var APPVER='151';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -17,7 +17,7 @@ var store={get:function(k,d){try{var v=localStorage.getItem('noor:'+k);return v?
            set:function(k,v){try{localStorage.setItem('noor:'+k,JSON.stringify(v))}catch(e){}}};
 
 var S=Object.assign({theme:'blue',fs:1,city:'الجيزة',lat:30.0131,lon:31.2089,autoLoc:false,
-  method:'egypt',madhab:'shafi',notify:true,adhan:true,pre5:true,sysNotif:false,silent:false,notifAm:true,notifPm:true,notifFast:true,notifNight:true,notifSalawat:true,suhoor:true,cannon:true,takbir:true,splashSeen:false,reciter:'sobhi',
+  method:'egypt',madhab:'shafi',notify:true,adhan:true,pre5:true,sysNotif:false,silent:false,notifAm:true,notifPm:true,notifFast:true,notifNight:true,notifSalawat:true,suhoor:true,cannon:true,takbir:true,takbirEve:false,splashSeen:false,reciter:'sobhi',
   adhanReciter:'alafasy',iqama:{fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15}},store.get('settings',{}));
 if(!S.iqama||typeof S.iqama!=='object')S.iqama={fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15};
 if(S.ui!==2){S.ui=2;S.theme='light';try{saveS()}catch(e){}}
@@ -191,6 +191,28 @@ function playAdhan(name,timeStr){
     window.__ad.onended=function(){revealAdhanDua()};
     window.__ad.play().catch(function(){toast('تعذر تشغيل صوت الأذان');revealAdhanDua()});
   }catch(e){revealAdhanDua()}
+}
+function showTakbar(on){
+  var el=document.getElementById('takbar');
+  if(!on){if(el)el.remove();return}
+  if(el)return;
+  el=document.createElement('div');el.id='takbar';
+  el.innerHTML='<span>تكبيرات العيد تعمل الآن</span><button id="takbarStop">إيقاف</button>';
+  document.body.appendChild(el);
+  document.getElementById('takbarStop').onclick=function(){stopTakbir(true)};
+}
+function playTakbir(){
+  if(window.__tak)return;
+  try{
+    var a=new Audio('takbir-eid.mp3');a.loop=true;a.volume=.9;
+    a.play().catch(function(){toast('تعذر تشغيل التكبيرات')});
+    window.__tak=a;showTakbar(true);
+  }catch(e){}
+}
+function stopTakbir(user){
+  try{if(window.__tak){window.__tak.pause();window.__tak=null}}catch(e){}
+  showTakbar(false);
+  if(user){store.set('takbirStop',new Date().toDateString());toast('تم إيقاف تكبيرات العيد')}
 }
 function playSound(url,vol,onend){
   try{var a=new Audio(url);a.volume=vol||.95;a.onended=onend||null;
@@ -1074,8 +1096,10 @@ route(/^ramadan$/,function(v){
    '<div class="sec-t">تكبيرات العيد<span>عيد الفطر والأضحى</span></div>'+
    '<div class="card"><div class="row" style="justify-content:space-between"><div style="flex:1"><div style="font-weight:800">تكبيرات العيد بصوت</div>'+
      '<div class="small muted">من أذان العيد حتى تنتهي التكبيرات</div></div><div class="switch'+(S.takbir?' on':'')+'" id="takbirSw"></div></div>'+
+     '<div class="row" style="justify-content:space-between;margin-top:14px"><div style="flex:1"><div style="font-weight:800">التكبير من مغرب ليلة العيد</div>'+
+       '<div class="small muted">لو مقفول: يبدأ من وقت صلاة العيد (بعد الشروق بعشرين دقيقة)</div></div><div class="switch'+(S.takbirEve?' on':'')+'" id="takbirEveSw"></div></div>'+
      '<button class="btn" id="takbirTest" style="width:100%;margin-top:12px">'+ic('play')+' تشغيل التكبيرات</button>'+
-     '<div class="small muted" style="margin-top:10px;line-height:1.8" id="takbirNote">صيغة التكبير مروية عن الصحابة، وليست حديثًا مرفوعًا بلفظها.</div></div>'+
+     '<div class="small muted" style="margin-top:10px;line-height:1.8" id="takbirNote">التكبير بيلف لحد ما توقفه بزرار «إيقاف»، أو لآخر اليوم. صيغة التكبير مروية عن الصحابة وليست حديثًا مرفوعًا بلفظها.<br>الصوت: «تكبيرات العيد — الحرم المكي» من أرشيف الإنترنت، بترخيص Creative Commons Public Domain Mark 1.0.</div></div>'+
    '<div class="sec-t">فضل رمضان<span>من الصحيحين</span></div>'+
    '<div class="list">'+[
      ['الصيام','«من صام رمضان إيمانًا واحتسابًا غُفر له ما تقدم من ذنبه» · رواه البخاري ومسلم'],
@@ -1108,10 +1132,8 @@ route(/^ramadan$/,function(v){
   $('#cannonSw').onclick=function(){S.cannon=!S.cannon;saveS();render();toast(S.cannon?'مدفع الإفطار: مفعّل':'مدفع الإفطار: متوقف')};
   $('#cannonTest').onclick=function(){playSound('iftar-cannon.mp3',.95,function(){toast('انتهى صوت المدفع')})};
   $('#takbirSw').onclick=function(){S.takbir=!S.takbir;saveS();render();toast(S.takbir?'تكبيرات العيد: مفعّلة':'تكبيرات العيد: متوقفة')};
-  $('#takbirTest').onclick=function(){
-    var a=playSound('takbir-eid.mp3',.95,function(){toast('انتهت التكبيرات')});
-    if(!a){var n=$('#takbirNote');if(n)n.textContent='ملف التكبيرات غير متوفر بعد، وسيُضاف قريبًا.'}
-  };
+  $('#takbirEveSw').onclick=function(){S.takbirEve=!S.takbirEve;saveS();render();toast(S.takbirEve?'التكبير من مغرب ليلة العيد':'التكبير من وقت صلاة العيد')};
+  $('#takbirTest').onclick=function(){store.set('takbirStop','');playTakbir()};
   $('#khAdd').onclick=function(){
     kh.total=(kh.total||0)+1;kh.y[h.y]=(kh.y[h.y]||0)+1;store.set('khatmat',kh);
     var e=$('#khN');if(e)e.textContent=arNum(kh.total);
@@ -1488,6 +1510,16 @@ function boot(){
         if(!q)playSound('iftar-cannon.mp3',.95);
       }
     }
+    /* تكبيرات العيد */
+    var isFitrDay=(hh.m===10&&hh.d===1), isAdhaDay=(hh.m===12&&hh.d===10);
+    var isFitrEve=(hh.m===9&&(hh.d===29||hh.d===30)), isAdhaEve=(hh.m===12&&hh.d===9);
+    if(S.takbir&&(isFitrDay||isAdhaDay||isFitrEve||isAdhaEve)){
+      var tStart=-1;
+      if(isFitrDay||isAdhaDay)tStart=S.takbirEve?0:Math.round(t.sunrise*60)+20;
+      else tStart=Math.round(t.maghrib*60);
+      var tStop=store.get('takbirStop','');
+      if(mins>=tStart&&tStop!==day&&!window.__tak){playTakbir()}
+    }else if(window.__tak){stopTakbir(false)}
     /* الصلاة على النبي كل ٣٠ دقيقة */
     if(S.notifSalawat&&mins>=8*60&&mins<=22*60&&mins%30===0&&lastAlert!=='sw'+day+mins){
       lastAlert='sw'+day+mins;

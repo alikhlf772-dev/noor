@@ -492,3 +492,6 @@ body[data-theme="multi"]{--bg:#06050f;--bg2:#150d2b;--txt:#f2eeff;--muted:#a99cd
 
 .ad-dua{transition:opacity .5s ease,transform .5s ease}
 .ad-dua.off{opacity:0;transform:translateY(8px);pointer-events:none}
+
+#takbar{position:fixed;inset-inline:12px;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px);z-index:60;display:flex;align-items:center;gap:10px;justify-content:space-between;background:rgba(10,22,48,.94);color:#f4e9d2;border-radius:16px;padding:10px 14px;font-size:13.5px;box-shadow:0 12px 30px -14px rgba(0,0,0,.6)}
+#takbar button{background:#c9a45c;color:#10192c;border:0;border-radius:10px;padding:7px 14px;font-weight:800;font-family:inherit}
