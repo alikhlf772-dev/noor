@@ -6,7 +6,7 @@ var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelect
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
-var APPVER='148';
+var APPVER='149';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -17,7 +17,7 @@ var store={get:function(k,d){try{var v=localStorage.getItem('noor:'+k);return v?
            set:function(k,v){try{localStorage.setItem('noor:'+k,JSON.stringify(v))}catch(e){}}};
 
 var S=Object.assign({theme:'blue',fs:1,city:'الجيزة',lat:30.0131,lon:31.2089,autoLoc:false,
-  method:'egypt',madhab:'shafi',notify:true,adhan:true,pre5:true,sysNotif:false,silent:false,splashSeen:false,reciter:'sobhi',
+  method:'egypt',madhab:'shafi',notify:true,adhan:true,pre5:true,sysNotif:false,silent:false,notifAm:true,notifPm:true,notifFast:true,notifNight:true,notifSalawat:true,splashSeen:false,reciter:'sobhi',
   adhanReciter:'alafasy',iqama:{fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15}},store.get('settings',{}));
 if(!S.iqama||typeof S.iqama!=='object')S.iqama={fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15};
 if(S.ui!==2){S.ui=2;S.theme='light';try{saveS()}catch(e){}}
@@ -162,16 +162,18 @@ function clock12(d){
   var ap=h<12?'ص':'م';var hh=h%12;if(hh===0)hh=12;
   return (hh<10?'0':'')+hh+':'+(m<10?'0':'')+m+':'+(s2<10?'0':'')+s2+' '+ap;
 }
-function say(txt){
+function say(txt,vi){
   try{
     if(!window.speechSynthesis)return;
     var u=new SpeechSynthesisUtterance(txt);u.lang='ar-SA';u.rate=.92;
-    var vs=window.speechSynthesis.getVoices()||[];
-    var v=vs.filter(function(x){return /^ar/i.test(x.lang)})[0];
+    var vs=(window.speechSynthesis.getVoices()||[]).filter(function(x){return /^ar/i.test(x.lang)});
+    if(!vs.length)vs=(window.speechSynthesis.getVoices()||[]);
+    var v=(typeof vi==='number'&&vs.length)?vs[vi%vs.length]:vs[0];
     if(v)u.voice=v;
     window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
   }catch(e){}
 }
+var sayIdx=0;
 function adhanUrl(){
   var a=ADHANS.filter(function(x){return x[0]===S.adhanReciter})[0];
   return a&&a[2]?a[2]:'adhan.mp3';
@@ -1158,7 +1160,7 @@ route(/^friday$/,function(v){
 
 /* ---------- settings ---------- */
 var THEMES=[['blue','أسود وأزرق'],['rose','أسود وروز'],['gray','أسود ورمادي'],['white','أسود وأبيض'],['sand','أسود وبيج'],['light','فاتح'],['dark','غامق'],['multi','ألوان متعددة']];
-var ADHANS=[['alafasy','مشاري راشد العفاسي','adhan-alafasy.mp3'],['abdulbasit','عبد الباسط عبد الصمد','']];
+var ADHANS=[['alafasy','مشاري راشد العفاسي','adhan-alafasy.mp3'],['abdulbasit','عبد الباسط عبد الصمد','adhan-abdulbasit.mp3']];
 route(/^quiz$/,function(v){
   if(!DATA.quiz){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
   var Q=DATA.quiz.q||[],seen=store.get('quizSeen',[]);
@@ -1232,6 +1234,17 @@ route(/^settings$/,function(v){
        '<button class="btn" id="sysNotifBtn">'+((typeof Notification!=='undefined'&&Notification.permission==='granted')?'مفعّلة':'تشغيل')+'</button></div>'+
      '<div style="font-weight:800;margin:16px 0 8px">صوت المؤذن</div><div class="chips" id="adhans">'+
        ADHANS.map(function(a){return '<button class="chip'+(S.adhanReciter===a[0]?' on':'')+'" data-a="'+a[0]+'"'+(a[2]?'':' disabled style="opacity:.45"')+'>'+a[1]+(a[2]?'':' · قريبًا')+'</button>'}).join('')+'</div></div>'+
+   '<div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:6px">تنبيهات الذكر والصيام</div>'+
+     '<div class="small muted" style="margin-bottom:10px;line-height:1.8">تنبيهات داخل التطبيق وإشعارات نظام، تعمل والتطبيق مفتوح أو في الخلفية. تُحترم معها «صامت أثناء الصلاة».</div>'+
+     [['notifAm','أذكار الصباح','«أصبحنا وأصبح الملك لله» بعد الفجر بساعة'],
+      ['notifPm','أذكار المساء','«أمسينا وأمسى الملك لله» بعد المغرب بعشرين دقيقة'],
+      ['notifFast','صيام الاثنين والخميس','تذكير مساء اليوم الذي قبله: «تذكير غدًا صيام الاثنين»'],
+      ['notifNight','قيام الليل','الساعة ١١ مساءً: «ومن الليل فتهجد به»'],
+      ['notifSalawat','الصلاة على النبي','كل نصف ساعة من ٨ صباحًا إلى ١٠ مساءً']
+     ].map(function(x){
+       return '<div class="row" style="margin-top:10px"><div style="flex:1"><div style="font-weight:700">'+x[1]+'</div>'+
+         '<div class="small muted">'+x[2]+'</div></div><div class="switch'+(S[x[0]]?' on':'')+'" data-nk="'+x[0]+'"></div></div>'}).join('')+
+     '<div class="small muted" style="margin-top:10px;line-height:1.8">أصوات التنبيه من أصوات الجهاز نفسه (تحويل النص إلى كلام)، فقد تختلف من هاتف لآخر.</div></div>'+
    '<div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:6px">مواقيت الإقامة</div>'+
      '<div class="small muted" style="margin-bottom:10px">فاصل الإقامة بعد الأذان بالدقائق، إعداد شخصي لك وليس مواقيت إقامة مسجد بعينه</div>'+
      PRAYERS.map(function(p){
@@ -1294,6 +1307,7 @@ route(/^settings$/,function(v){
   $('#notif').onclick=function(){S.notify=!S.notify;saveS();render()};
   $('#pre5Sw').onclick=function(){S.pre5=(S.pre5===false);saveS();render();toast(S.pre5?'سيُنبّهك قبل الأذان بخمس دقائق':'تم إيقاف تنبيه ما قبل الأذان')};
   $('#silentSw').onclick=function(){S.silent=!S.silent;saveS();render();toast(S.silent?'صامت أثناء الصلاة: مفعّل':'صامت أثناء الصلاة: متوقف')};
+  $$('.switch[data-nk]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-nk');S[k]=!S[k];saveS();render();toast(S[k]?'تم التشغيل':'تم الإيقاف')}});
   $('#adhanSw').onclick=function(){S.adhan=!S.adhan;saveS();render();toast(S.adhan?'سيُشغّل الأذان عند دخول الوقت':'تم إيقاف صوت الأذان')};
   $('#adhanTest').onclick=function(){playAdhan('', '')};
   $('#sysNotifBtn').onclick=function(){
@@ -1382,6 +1396,42 @@ function boot(){
           if(S.adhan)playAdhan(p[1],fmt12(t[p[0]]))}
       }
     });
+    /* أذكار الصباح والمساء */
+    var mF=Math.round(t.fajr*60),mM=Math.round(t.maghrib*60);
+    if(S.notifAm&&mins===mF+60&&lastAlert!=='am'+day){
+      lastAlert='am'+day;vibrate(120);
+      toast('أذكار الصباح: أصبحنا وأصبح الملك لله');
+      if(!q){sysNotify('أذكار الصباح','أصبحنا وأصبح الملك لله — وقت أذكار الصباح');say('أصبحنا وأصبح الملك لله')}
+    }
+    if(S.notifPm&&mins===mM+20&&lastAlert!=='pm'+day){
+      lastAlert='pm'+day;vibrate(120);
+      toast('أذكار المساء: أمسينا وأمسى الملك لله');
+      if(!q){sysNotify('أذكار المساء','أمسينا وأمسى الملك لله — وقت أذكار المساء');say('أمسينا وأمسى الملك لله')}
+    }
+    /* قيام الليل ١١م */
+    if(S.notifNight&&mins===23*60&&lastAlert!=='ng'+day){
+      lastAlert='ng'+day;vibrate(150);
+      toast('قيام الليل: ومن الليل فتهجد به');
+      sysNotify('قيام الليل','ومن الليل فتهجد به نافلة لك');
+      if(!q)say('ومن الليل فتهجد به');
+    }
+    /* صيام الاثنين والخميس: تنبيه مساء اليوم الذي قبله */
+    if(S.notifFast&&mins===20*60&&lastAlert!=='fs'+day){
+      var wd=now.getDay();
+      if(wd===0||wd===3){
+        var nm=wd===0?'الاثنين':'الخميس';
+        lastAlert='fs'+day;vibrate(120);
+        toast('تذكير غدًا صيام '+nm);
+        sysNotify('نُور','تذكير غدًا صيام '+nm+' — لا تنسَ السحور');
+      }
+    }
+    /* الصلاة على النبي كل ٣٠ دقيقة */
+    if(S.notifSalawat&&mins>=8*60&&mins<=22*60&&mins%30===0&&lastAlert!=='sw'+day+mins){
+      lastAlert='sw'+day+mins;
+      toast('اللهم صلّ وسلم على نبينا محمد');
+      sysNotify('اللهم صلّ وسلم على نبينا محمد','صلاة على النبي — كل نصف ساعة ذكر وتذكير');
+      if(!q){say('اللهم صل وسلم على نبينا محمد',sayIdx++);}
+    }
   },20000);
   var sp=$('#splash');
   function playVoice(){
