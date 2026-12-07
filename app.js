@@ -177,13 +177,13 @@ function showAdhan(name,timeStr){
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,names:null,hadith:null,occ:null,prophet:null,ayah:null,quiz:null,quizShard:null,quizTries:0};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=101').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=136').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function loadShard(cb){
   var sh=(DATA.quiz&&DATA.quiz.shards)||[];
   if(!sh.length){cb&&cb();return}
   var pick=sh[Math.floor(Math.random()*sh.length)];
-  fetch(pick+'?v=101').then(function(r){return r.json()}).then(function(j){DATA.quizShard={name:pick,q:j.q||[]}})
+  fetch(pick+'?v=136').then(function(r){return r.json()}).then(function(j){DATA.quizShard={name:pick,q:j.q||[]}})
     .catch(function(){DATA.quizShard={name:pick,q:[]}}).then(function(){cb&&cb()});
 }
 function ensure(n){
@@ -1220,7 +1220,7 @@ route(/^settings$/,function(v){
    'صاحب التطبيق: علي خلف — مسلم يحب أن ينفع الناس بما تعلّم.<br>'+
    'إن انتفعت بنُور فادعُ لصاحبه ولوالديه، وللمسلمين أجمعين.<br><br>'+
    '© 2026 علي خلف — جميع الحقوق محفوظة ali<br>'+
-   '<span style="opacity:.7">الإصدار 135 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
+   '<span style="opacity:.7">الإصدار 136 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});

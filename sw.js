@@ -1,4 +1,4 @@
-const V='noor-v135';
+const V='noor-v136';
 const VQ='?v='+V.replace(/\D/g,'');
 const SHELL=['./','index.html','style.css'+VQ,'app.js'+VQ,'manifest.webmanifest','splash.jpg',
  'icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png',
@@ -24,14 +24,14 @@ self.addEventListener('fetch',e=>{
   if(url.origin===location.origin){
     const fresh=/[.](html|js|json|webmanifest)$/.test(url.pathname)||url.pathname.endsWith('/');
     if(fresh){
-      e.respondWith(fetch(req).then(res=>{
+      e.respondWith(fetch(req,{cache:'no-store'}).then(res=>{
         if(res.ok)caches.open(V).then(c=>c.put(req,res.clone()));
         return res;
       }).catch(()=>caches.match(req,{ignoreSearch:true})));
       return;
     }
     e.respondWith(caches.match(req,{ignoreSearch:true}).then(hit=>{
-      const net=fetch(req).then(res=>{
+      const net=fetch(req,{cache:'no-store'}).then(res=>{
         if(res.ok)caches.open(V).then(c=>c.put(req,res.clone()));
         return res;
       }).catch(()=>hit);
