@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="نُور">
 <script>
 (function(){try{
- var V='120',k='noorVer',old=localStorage.getItem(k);
+ var V='121',k='noorVer',old=localStorage.getItem(k);
  if(old!==V){localStorage.setItem(k,V);
   if(window.caches&&caches.keys)caches.keys().then(function(ks){ks.forEach(function(n){if(n.indexOf('noor-v')===0)caches.delete(n)})}).catch(function(){});
   if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})}).catch(function(){});
@@ -24,7 +24,7 @@
  }
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="style.css?v=120">
+<link rel="stylesheet" href="style.css?v=121">
 </head>
 <body data-theme="blue">
 <div id="splash">
@@ -51,6 +51,6 @@
 <div id="player" class="hidden"></div>
 <div id="sheet" class="hidden"></div>
 <div id="toast"></div>
-<script src="app.js?v=120"></script>
+<script src="app.js?v=121"></script>
 </body>
 </html>
