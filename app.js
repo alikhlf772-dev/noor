@@ -6,7 +6,7 @@ var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelect
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
-var APPVER='155';
+var APPVER='156';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -1621,12 +1621,12 @@ function boot(){
     var q=inSilentWindow(t,mins);
     PRAYERS.forEach(function(p){
       var m2=Math.round(t[p[0]]*60);
-      if(S.notify&&S.pre5!==false&&mins===m2-5&&lastAlert!=='pre'+p[0]+day){
+      if(S.notify&&S.pre5!==false&&mins>=m2-5&&mins<=m2-2&&lastAlert!=='pre'+p[0]+day){
         lastAlert='pre'+p[0]+day;vibrate(200);
         toast('اقتربت صلاة '+p[1]+' · بعد 5 دقائق');
         if(!q){say('اقتربت صلاة '+p[1]);sysNotify('نُور','اقتربت صلاة '+p[1]+' بعد 5 دقائق')}
       }
-      if(mins===m2&&lastAlert!=='ad'+p[0]+day){
+      if(mins>=m2&&mins<=m2+3&&lastAlert!=='ad'+p[0]+day){
         lastAlert='ad'+p[0]+day;vibrate(300);
         toast('حان الآن وقت صلاة '+p[1]);
         if(!q){sysNotify('نُور · حان وقت الصلاة','حان الآن وقت صلاة '+p[1]+' · '+fmt12(t[p[0]]));
@@ -1635,25 +1635,25 @@ function boot(){
     });
     /* أذكار الصباح والمساء */
     var mF=Math.round(t.fajr*60),mM=Math.round(t.maghrib*60);
-    if(S.notifAm&&mins===mF+60&&lastAlert!=='am'+day){
+    if(S.notifAm&&mins>=mF+60&&mins<=mF+63&&lastAlert!=='am'+day){
       lastAlert='am'+day;vibrate(120);
       toast('أذكار الصباح: أصبحنا وأصبح الملك لله');
       if(!q){sysNotify('أذكار الصباح','أصبحنا وأصبح الملك لله — وقت أذكار الصباح');say('أصبحنا وأصبح الملك لله')}
     }
-    if(S.notifPm&&mins===mM+20&&lastAlert!=='pm'+day){
+    if(S.notifPm&&mins>=mM+20&&mins<=mM+23&&lastAlert!=='pm'+day){
       lastAlert='pm'+day;vibrate(120);
       toast('أذكار المساء: أمسينا وأمسى الملك لله');
       if(!q){sysNotify('أذكار المساء','أمسينا وأمسى الملك لله — وقت أذكار المساء');say('أمسينا وأمسى الملك لله')}
     }
     /* قيام الليل ١١م */
-    if(S.notifNight&&mins===23*60&&lastAlert!=='ng'+day){
+    if(S.notifNight&&mins>=23*60&&mins<=23*60+3&&lastAlert!=='ng'+day){
       lastAlert='ng'+day;vibrate(150);
       toast('قيام الليل: ومن الليل فتهجد به');
       sysNotify('قيام الليل','ومن الليل فتهجد به نافلة لك');
       if(!q)say('ومن الليل فتهجد به');
     }
     /* صيام الاثنين والخميس: تنبيه مساء اليوم الذي قبله */
-    if(S.notifFast&&mins===20*60&&lastAlert!=='fs'+day){
+    if(S.notifFast&&mins>=20*60&&mins<=20*60+3&&lastAlert!=='fs'+day){
       var wd=now.getDay();
       if(wd===0||wd===3){
         var nm=wd===0?'الاثنين':'الخميس';
