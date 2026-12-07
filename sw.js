@@ -1,4 +1,4 @@
-const V='noor-v141';
+const V='noor-v142';
 const VQ='?v='+V.replace(/\D/g,'');
 const SHELL=['./','index.html','style.css'+VQ,'app.js'+VQ,'manifest.webmanifest','splash.jpg',
  'icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png',

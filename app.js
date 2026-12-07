@@ -760,6 +760,7 @@ route(/^quran$/,function(v){
    '<button class="chip" id="btnBulk">'+ic('download')+' تحميل القرآن كامل</button>'+
    '<button class="chip" id="btnLast">متابعة القراءة</button></div>'+
    '<div class="small muted" id="dlStat" style="margin-top:8px;text-align:center">جارٍ حساب المحفوظ…</div>'+
+   '<div class="small muted" style="margin-top:10px;line-height:1.8;text-align:center;opacity:.8">النص بالرسم العثماني (رواية حفص عن عاصم) من مشروع تنزيل، مع تبسيط علامات الوقف للقراءة المتصلة.</div>'+
    '<div class="list" id="qlist" style="margin-top:14px">'+list()+'</div>';
   $('#qsearch').oninput=function(e){q=e.target.value;window.__qsearch=q;$('#qlist').innerHTML=list()};
   $('#btnReciter').onclick=function(){
@@ -1237,6 +1238,18 @@ route(/^settings$/,function(v){
      '<div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="dlAll" style="flex:1">تحميل القرآن كامل</button>'+
      '<button class="btn" id="dlClear">حذف</button></div></div>'+
    '<div class="sec-t">عن التطبيق</div>'+
+   '<div class="sec-t">المصادر والمراجع<span>لكل قسم</span></div>'+
+   '<div class="card small muted" style="line-height:2.05">'+[
+     ['القرآن الكريم','رسم عثماني (حفص عن عاصم) من مشروع تنزيل، مع تبسيط علامات الوقف؛ والتلاوات من mp3quran.net'],
+     ['الأحاديث','البخاري ومسلم والترمذي وأبو داود، ودرجة كل حديث مذكورة تحته كما قالها أهل العلم'],
+     ['الأذكار والأدعية','حصن المسلم للشيخ سعيد بن وهف القحطاني، ومرجع كل ذكر مذكور تحته'],
+     ['السيرة','سيرة ابن هشام، والطبقات لابن سعد، وزاد المعاد لابن القيم'],
+     ['الفقه','أحكام مختصرة على ما عليه الجمهور، مع بيان الخلاف عند وجوده'],
+     ['التقويم الهجري','تقويم أم القرى (١ رمضان ١٤٤٨ = ٨ فبراير ٢٠٢٧)'],
+     ['مواقيت الصلاة','حساب فلكي على جهازك، والطريقة قابلة للتغيير: الهيئة المصرية العامة للمساحة، رابطة العالم الإسلامي، أم القرى، ISNA، كراتشي'],
+     ['الأذان','بصوت الشيخ مشاري راشد العفاسي (ملف داخل التطبيق)'],
+     ['الخطوط','Cairo و Amiri Quran — خطوط مفتوحة المصدر']
+   ].map(function(x){return '<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b style="color:var(--accent2)">'+x[0]+'</b><div style="margin-top:2px">'+x[1]+'</div></div>'}).join('')+'</div>'+
    '<div class="card small muted" style="line-height:1.95">نُور | NOOR — رفيقك في طريق الطاعة والهداية.<br>'+
    'القرآن: نص عثماني من مشروع تنزيل، والتلاوات من mp3quran.net.<br>'+
    'الأذكار: حصن المسلم للشيخ سعيد بن علي بن وهف القحطاني.<br>'+
@@ -1247,7 +1260,7 @@ route(/^settings$/,function(v){
    'صاحب التطبيق: علي خلف — مسلم يحب أن ينفع الناس بما تعلّم.<br>'+
    'إن انتفعت بنُور فادعُ لصاحبه ولوالديه، وللمسلمين أجمعين.<br><br>'+
    '© 2026 علي خلف — جميع الحقوق محفوظة ali<br>'+
-   '<span style="opacity:.7">الإصدار 141 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
+   '<span style="opacity:.7">الإصدار 142 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
