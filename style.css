@@ -46,6 +46,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
   background:linear-gradient(135deg,#2f92ff,#1277fc 45%,#0a4bb0);border:1px solid rgba(255,255,255,.35);
   box-shadow:0 16px 44px rgba(18,119,252,.6),0 0 0 6px rgba(18,119,252,.12),inset 0 1px 0 rgba(255,255,255,.35);
   animation:pulse 2.4s ease-in-out infinite}
+.sp-heart{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-inline-start:2px}
+.sp-heart svg{width:100%;height:100%;display:block}
+.sp-tag{margin-top:18px;font-size:15.5px;font-weight:800;color:var(--accent2);letter-spacing:.2px}
 .sp-hint{margin-top:10px;font-size:12.5px;color:var(--muted);opacity:.8;letter-spacing:.2px}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 @keyframes pop{from{opacity:0;transform:scale(.9) translateY(10px)}to{opacity:1;transform:none}}

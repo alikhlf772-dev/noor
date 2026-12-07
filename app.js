@@ -6,7 +6,7 @@ var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelect
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
-var APPVER='147';
+var APPVER='148';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -17,7 +17,7 @@ var store={get:function(k,d){try{var v=localStorage.getItem('noor:'+k);return v?
            set:function(k,v){try{localStorage.setItem('noor:'+k,JSON.stringify(v))}catch(e){}}};
 
 var S=Object.assign({theme:'blue',fs:1,city:'الجيزة',lat:30.0131,lon:31.2089,autoLoc:false,
-  method:'egypt',madhab:'shafi',notify:true,adhan:true,pre5:true,sysNotif:false,splashSeen:false,reciter:'sobhi',
+  method:'egypt',madhab:'shafi',notify:true,adhan:true,pre5:true,sysNotif:false,silent:false,splashSeen:false,reciter:'sobhi',
   adhanReciter:'alafasy',iqama:{fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15}},store.get('settings',{}));
 if(!S.iqama||typeof S.iqama!=='object')S.iqama={fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15};
 if(S.ui!==2){S.ui=2;S.theme='light';try{saveS()}catch(e){}}
@@ -444,18 +444,18 @@ route(/^$/,function(v){
      var on=(np.name===p[1]);
      var iq=(p[0]==='sunrise')?'':('<i>الإقامة بعد '+arNum(S.iqama[p[0]]||0)+' د</i>');
      return '<div class="pm'+(on?' on':'')+'"><b>'+p[1]+'</b><span>'+hm(t[p[0]])+'</span>'+iq+'</div>'}).join('')+'</div>'+
-  (ay?'<div class="sec-t">آية اليوم<span>'+arEsc(ay.r)+'</span></div><div class="card aycard"><div class="aytext">'+esc(ay.t)+'</div>'+
+  '<div class="sec-t">ايه اليوم<span>آية اليوم ومناسباته وبطاقة النبي ﷺ</span></div>'+
+  (ay?'<div class="card aycard"><div class="aytext">'+esc(ay.t)+'</div>'+
      '<div class="aysrc">'+arEsc(ay.r)+' · المصحف العثماني (التنزيل)</div></div>':'')+
+  (occ.length?occ.map(function(o){
+     return '<div class="card" style="margin-bottom:10px"><div style="font-weight:800">'+esc(o.t)+'</div><div class="small muted" style="margin-top:4px">'+esc(o.x)+'</div></div>'}).join('')+
+     '<div class="small muted" style="margin:-2px 2px 6px;line-height:1.8;opacity:.8">المصدر: صحيح البخاري وصحيح مسلم في فضل الأيام، ولطائف المعارف لابن رجب</div>':'')+
   '<a class="pfban" href="#/prophet"><div class="pfban-t">بطاقة النبي ﷺ</div><div class="pfban-s">النسب والمولد والزوجات والأبناء والغزوات — بمراجعها</div></a>'+
   '<div class="sec-t">الوقت والعبادة<span>مواقيت وأذان وقبلة وتقويم</span></div>'+tg(g1)+
   '<div class="sec-t">الذكر والدعاء<span>سبحة وأذكار وأدعية وصلاة على النبي</span></div>'+tg(g2)+
   '<div class="sec-t">السيرة والقصص<span>سيرة النبي ﷺ وأصحابه والأنبياء</span></div>'+tg(g3)+
   '<div class="sec-t">الأسماء والفقه<span>أسماء الله وأحاديث صحيحة وأحكام</span></div>'+tg(g4)+
   '<a class="pfban" href="#/quiz" style="margin-top:12px"><div class="pfban-t">فكر وجاوب</div><div class="pfban-s">بنك أسئلة دينية يزيد على '+arNum(114)+' ألف سؤال بمراجعها</div></a>'+
-  (occ.length?'<div class="sec-t">مناسبات اليوم</div>'+occ.map(function(o){
-     return '<div class="card" style="margin-bottom:10px"><div style="font-weight:800">'+esc(o.t)+'</div><div class="small muted" style="margin-top:4px">'+esc(o.x)+'</div></div>'}).join('')+
-     '<div class="small muted" style="margin:-2px 2px 6px;line-height:1.8;opacity:.8">المصدر: صحيح البخاري وصحيح مسلم في فضل الأيام، ولطائف المعارف لابن رجب</div>':'')+
-
   '<div style="height:14px"></div>';
   var iv=setInterval(function(){var e=$('#cd');if(!e){clearInterval(iv);return}e.textContent=cd();
     var lc=$('#liveclock');if(lc)lc.textContent=clock12(new Date())},1000);
@@ -809,6 +809,9 @@ route(/^quran\/(\d+)$/,function(v,m){
    '<div id="ayat">'+s.ayat.map(function(a,i){
      return '<div class="ayah" data-i="'+(i+1)+'">'+esc(a)+'<span class="no">'+arNum(i+1)+'</span>'+
        '<button class="ay-cp" data-i="'+(i+1)+'" aria-label="نسخ الآية">'+ic('share')+'</button></div>'}).join('')+'</div>'+
+   (n===114?'<div class="sec-t">دعاء ختم القرآن<span>عند إتمام المصحف</span></div>'+
+     '<div class="card"><div class="dhikr">اللَّهُمَّ ارْحَمْنِي بِالْقُرْآنِ، وَاجْعَلْهُ لِي إِمَامًا وَنُورًا وَهُدًى وَرَحْمَةً، اللَّهُمَّ ذَكِّرْنِي مِنْهُ مَا نَسِيتُ، وَعَلِّمْنِي مِنْهُ مَا جَهِلْتُ، وَارْزُقْنِي تِلَاوَتَهُ آنَاءَ اللَّيْلِ وَأَطْرَافَ النَّهَارِ، وَاجْعَلْهُ لِي حُجَّةً يَا رَبَّ الْعَالَمِينَ.</div>'+
+     '<div class="dhikr-src">دعاء متداول في ختم القرآن، وليس حديثًا مرفوعًا إلى النبي ﷺ بلفظه. واقرأ بعده: «سبحان ربك رب العزة عما يصفون، وسلام على المرسلين، والحمد لله رب العالمين» (الصافات: ١٨٠-١٨٢).</div></div>':'')+
    (surahSrc(n).fb?'<div class="card small muted" style="margin-top:0;margin-bottom:14px">تلاوة هذه السورة غير متوفرة بصوت '+esc(surahSrc(n).owner)+'، وتُشغّل تلقائياً بصوت '+esc(surahSrc(n).rec)+'.</div>':'')+
    '<div class="card small muted" style="margin-top:14px;line-height:1.9">اضغط على أي آية لحفظ موضعك، وزر المشاركة ينسخ الآية مع اسمها ورقمها. النص برواية حفص عن عاصم (الرسم العثماني) من مشروع تنزيل، والتلاوة من mp3quran وتُحفظ على جهازك عند التحميل لتعمل بدون إنترنت.</div>';
   renderPlayer();
@@ -1217,6 +1220,8 @@ route(/^settings$/,function(v){
      [['shafi','الجمهور'],['hanafi','الحنفي']].map(function(m){return '<button class="chip'+(S.madhab===m[0]?' on':'')+'" data-mad="'+m[0]+'">'+m[1]+'</button>'}).join('')+'</div></div>'+
    '<div class="card" style="margin-top:12px"><div class="row"><div style="flex:1"><div style="font-weight:800">تنبيه الأذان</div>'+
      '<div class="small muted">تنبيه داخل التطبيق عند دخول وقت الصلاة</div></div><div class="switch'+(S.notify?' on':'')+'" id="notif"></div></div>'+
+     '<div class="row" style="margin-top:12px"><div style="flex:1"><div style="font-weight:800">صامت أثناء الصلاة</div>'+
+     '<div class="small muted">يوقف صوت الأذان والإشعارات داخل التطبيق من وقت الأذان حتى انتهاء الإقامة بعشر دقائق. وضع رنين الهاتف نفسه لا تغيّره المواقع.</div></div><div class="switch'+(S.silent?' on':'')+'" id="silentSw"></div></div>'+
      '<div class="row" style="margin-top:12px"><div style="flex:1"><div style="font-weight:800">تنبيه قبل الأذان</div>'+
      '<div class="small muted">تنبيه صوتي قبل الوقت بخمس دقائق: «اقتربت صلاة الظهر»</div></div><div class="switch'+(S.pre5!==false?' on':'')+'" id="pre5Sw"></div></div>'+
      '<div class="row" style="margin-top:12px"><div style="flex:1"><div style="font-weight:800">صوت الأذان</div>'+
@@ -1288,6 +1293,7 @@ route(/^settings$/,function(v){
   };
   $('#notif').onclick=function(){S.notify=!S.notify;saveS();render()};
   $('#pre5Sw').onclick=function(){S.pre5=(S.pre5===false);saveS();render();toast(S.pre5?'سيُنبّهك قبل الأذان بخمس دقائق':'تم إيقاف تنبيه ما قبل الأذان')};
+  $('#silentSw').onclick=function(){S.silent=!S.silent;saveS();render();toast(S.silent?'صامت أثناء الصلاة: مفعّل':'صامت أثناء الصلاة: متوقف')};
   $('#adhanSw').onclick=function(){S.adhan=!S.adhan;saveS();render();toast(S.adhan?'سيُشغّل الأذان عند دخول الوقت':'تم إيقاف صوت الأذان')};
   $('#adhanTest').onclick=function(){playAdhan('', '')};
   $('#sysNotifBtn').onclick=function(){
@@ -1338,6 +1344,17 @@ function geocodeCity(name){
       return null}).catch(function(){return null});
 }
 
+/* ---------- صامت أثناء الصلاة ---------- */
+function inSilentWindow(t,mins){
+  if(!S.silent)return false;
+  var ps=['fajr','dhuhr','asr','maghrib','isha'];
+  for(var i=0;i<ps.length;i++){
+    var st=Math.round(t[ps[i]]*60), en=st+Math.round((S.iqama[ps[i]]||0)+10);
+    if(mins>=st&&mins<en)return true;
+  }
+  return false;
+}
+
 /* ---------- boot ---------- */
 function boot(){
   applyTheme();applyFont();buildNav();
@@ -1350,19 +1367,19 @@ function boot(){
   setInterval(function(){
     var t=todayTimes(0),now=new Date(),mins=now.getHours()*60+now.getMinutes();
     var day=now.toDateString();
+    var q=inSilentWindow(t,mins);
     PRAYERS.forEach(function(p){
       var m2=Math.round(t[p[0]]*60);
       if(S.notify&&S.pre5!==false&&mins===m2-5&&lastAlert!=='pre'+p[0]+day){
         lastAlert='pre'+p[0]+day;vibrate(200);
         toast('اقتربت صلاة '+p[1]+' · بعد 5 دقائق');
-        say('اقتربت صلاة '+p[1]);
-        sysNotify('نُور','اقتربت صلاة '+p[1]+' بعد 5 دقائق');
+        if(!q){say('اقتربت صلاة '+p[1]);sysNotify('نُور','اقتربت صلاة '+p[1]+' بعد 5 دقائق')}
       }
       if(mins===m2&&lastAlert!=='ad'+p[0]+day){
         lastAlert='ad'+p[0]+day;vibrate(300);
         toast('حان الآن وقت صلاة '+p[1]);
-        sysNotify('نُور · حان وقت الصلاة','حان الآن وقت صلاة '+p[1]+' · '+fmt12(t[p[0]]));
-        if(S.adhan)playAdhan(p[1],fmt12(t[p[0]]));
+        if(!q){sysNotify('نُور · حان وقت الصلاة','حان الآن وقت صلاة '+p[1]+' · '+fmt12(t[p[0]]));
+          if(S.adhan)playAdhan(p[1],fmt12(t[p[0]]))}
       }
     });
   },20000);
