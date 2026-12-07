@@ -7,7 +7,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
 function preMin(){return (S.preMin==null)?(S.pre5===false?0:5):(S.preMin|0)}
-var APPVER='191';
+var APPVER='192';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -251,8 +251,18 @@ function showAdhan(name,timeStr){
 
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,names:null,hadith:null,occ:null,prophet:null,ayah:null,quiz:null,quizShard:null,quizTries:0};
+/* قسم الفقه: fiqh.json لو موجود، وإلا المصفوفة المكتوبة جوه التطبيق */
+var FIQH=null,fiqhTried=false;
+function loadFiqh(cb){
+  if(FIQH||fiqhTried){cb&&cb();return}
+  fiqhTried=true;
+  fetch('fiqh.json?v=192').then(function(r){if(!r||r.status===404)throw 0;return r.json()}).then(function(j){
+    var secs=(j&&(j.sections||j.SECT))||(Array.isArray(j)?j:null);
+    if(secs&&secs.length){FIQH=secs;try{render()}catch(e){}}
+  }).catch(function(){}).then(function(){cb&&cb()});
+}
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=147').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=147').then(function(r){return r.json()}).then(function(j){DATA[n]=j;if(n==='quiz'&&j&&j.n){try{store.set('quizTotal',j.n)}catch(e){}}}).catch(function(){});
 }
 function loadShard(cb){
   var sh=(DATA.quiz&&DATA.quiz.shards)||[];
@@ -1330,6 +1340,7 @@ route(/^ramadan$/,function(v){
 });
 
 route(/^fiqh$/,function(v){
+  loadFiqh();
   var SECT=[
     ['الطهارة',[
       ['الوضوء','فرائضه أربع: غسل الوجه، وغسل اليدين إلى المرفقين، ومسح الرأس، وغسل الرجلين إلى الكعبين؛ لقوله تعالى: «يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ إِذَا قُمْتُمْ إِلَى ٱلصَّلَوٰةِ فَٱغْسِلُوا۟ وُجُوهَكُمْ وَأَيْدِيَكُمْ إِلَى ٱلْمَرَافِقِ وَٱمْسَحُوا۟ بِرُءُوسِكُمْ وَأَرْجُلَكُمْ إِلَى ٱلْكَعْبَيْنِ وَإِن كُنتُمْ جُنُبًا فَٱطَّهَّرُوا۟ وَإِن كُنتُم مَّرْضَىٰٓ أَوْ عَلَىٰ سَفَرٍ أَوْ جَآءَ أَحَدٌ مِّنكُم مِّنَ ٱلْغَآئِطِ أَوْ لَٰمَسْتُمُ ٱلنِّسَآءَ فَلَمْ تَجِدُوا۟ مَآءً فَتَيَمَّمُوا۟ صَعِيدًا طَيِّبًا فَٱمْسَحُوا۟ بِوُجُوهِكُمْ وَأَيْدِيكُم مِّنْهُ مَا يُرِيدُ ٱللَّهُ لِيَجْعَلَ عَلَيْكُم مِّنْ حَرَجٍ وَلَٰكِن يُرِيدُ لِيُطَهِّرَكُمْ وَلِيُتِمَّ نِعْمَتَهُۥ عَلَيْكُمْ لَعَلَّكُمْ تَشْكُرُونَ (المائدة: 6)». والترتيب والموالاة عند الجمهور.'],
@@ -1389,7 +1400,7 @@ route(/^fiqh$/,function(v){
     ]]
   ];
   v.innerHTML='<div class="sec-t">الفقه<span>أحكام مختصرة بمراجعها</span></div>'+
-    SECT.map(function(sec){
+    ((FIQH&&FIQH.length)?FIQH:SECT).map(function(sec){
       return '<div class="sec-t">'+esc(sec[0])+'</div>'+sec[1].map(function(x){
         return '<div class="card"><div style="font-weight:800;margin-bottom:6px">'+esc(x[0])+'</div>'+
           '<div class="small muted" style="line-height:1.95">'+esc(x[1])+'</div></div>'}).join('');
@@ -1446,9 +1457,9 @@ route(/^friday$/,function(v){
 var THEMES=[['blue','أسود وأزرق'],['rose','أسود وروز'],['gray','أسود ورمادي'],['white','أسود وأبيض'],['sand','أسود وبيج'],['light','فاتح'],['dark','غامق'],['multi','ألوان متعددة']];
 var ADHANS=[['alafasy','مشاري راشد العفاسي','adhan-alafasy.mp3'],
  ['abdulbasit','عبد الباسط عبد الصمد','adhan-abdulbasit.mp3'],
- ['beautiful','أذان (١) · تسجيل حر CC0',''],
- ['aaqib','أذان (٢) · تسجيل حر CC0',''],
- ['ejaz','أذان (٣) · CC BY 3.0',''],
+ ['beautiful','أذان (١) · تسجيل حر CC0','2-1-adhan-beautiful.mp3'],
+ ['aaqib','أذان (٢) · تسجيل حر CC0','1-adhan-aaqib.mp3'],
+ ['ejaz','أذان (٣) · CC BY 3.0','3-1-adhan-ejaz.mp3'],
  ['custom','من هاتفي','']];
 function adhanOk(a){return !!(a&&(a[2]||window.NoorNative))}
 function adhanName(id){var a=ADHANS.filter(function(x){return x[0]===id})[0];return a?a[1]:'العفاسي'}
@@ -1596,7 +1607,7 @@ route(/^settings$/,function(v){
    'صاحب التطبيق: علي خلف — مسلم يحب أن ينفع الناس بما تعلّم.<br>'+
    'إن انتفعت بنُور فادعُ لصاحبه ولوالديه، وللمسلمين أجمعين.<br><br>'+
    '© ٢٠٢٦ علي خلف — جميع الحقوق محفوظة ali<br>'+
-   '<span style="opacity:.7">الإصدار '+arNum(APPVER)+' · بنك الأسئلة '+arNum('114,352')+' سؤالًا</span></div>'+
+   '<span style="opacity:.7">الإصدار '+arNum(APPVER)+' · بنك الأسئلة '+arNum((DATA.quiz&&DATA.quiz.n)||store.get('quizTotal',0)||'…')+' سؤالًا</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
