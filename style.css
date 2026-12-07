@@ -475,3 +475,4 @@ body[data-theme="multi"]{--bg:#06050f;--bg2:#150d2b;--txt:#f2eeff;--muted:#a99cd
 /* tasbih dhikr */
 .tap .dh{position:absolute;top:44px;left:0;right:0;text-align:center;font-family:AmiriQuran,serif;font-size:17px;color:var(--muted);padding:0 16px;line-height:1.6}
 .r .iq{white-space:nowrap}
+.tiles.three{grid-template-columns:repeat(3,1fr)}

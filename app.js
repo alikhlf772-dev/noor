@@ -168,7 +168,7 @@ function showAdhan(name,timeStr){
 }
 
 /* ---------- data ---------- */
-var DATA={quran:null,adhkar:null,stories:null,duas:null,names:null,occ:null,prophet:null,ayah:null,quiz:null,quizShard:null,quizTries:0};
+var DATA={quran:null,adhkar:null,stories:null,duas:null,names:null,hadith:null,occ:null,prophet:null,ayah:null,quiz:null,quizShard:null,quizTries:0};
 function loadOne(n){
   return fetch((n==='occ'?'occasions':n)+'.json?v=101').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
@@ -206,7 +206,7 @@ function render(){
   var h=location.hash||'#/';
   var path=h.replace(/^#\/?/,'').split('/').filter(Boolean);
   var view=$('#view');
-  var _need=(path[0]==='quran')?'quran':(path[0]==='adhkar')?'adhkar':(path[0]==='duas')?'duas':(path[0]==='names')?'names':(path[0]==='prophet')?'prophet':(path[0]==='stories')?'stories':(path[0]==='quiz')?'quiz':null;
+  var _need=(path[0]==='quran')?'quran':(path[0]==='adhkar')?'adhkar':(path[0]==='duas')?'duas':(path[0]==='names')?'names':(path[0]==='hadith')?'hadith':(path[0]==='prophet')?'prophet':(path[0]==='stories')?'stories':(path[0]==='quiz')?'quiz':null;
   if(_need&&!DATA[_need]){ensure(_need)}
   var found=false;
   for(var i=0;i<ROUTES.length;i++){
@@ -392,8 +392,8 @@ route(/^$/,function(v){
   var g1=[['prayer','clock','المواقيت'],['adhan','mosque','الأذان'],['qibla','compass','القبلة'],['calendar','cal','التقويم']];
   var g2=[['tasbih','beads','السبحة'],['adhkar','star','الأذكار'],['duas','dua','الأدعية'],['salawat','heart','الصلاة على النبي']];
   var g3=[['stories/seerah','book','السيرة'],['stories','stories','القصص'],['prophet','card','النبي ﷺ'],['friday','sun','الجمعة']];
-  var g4=[['names','moon','أسماء الله'],['quiz','quiz','فكر وجاوب']];
-  var tg=function(a,two){return '<div class="tiles'+(two?' two':'')+'">'+a.map(function(x){return '<a class="tile" href="#/'+x[0]+'">'+ic(x[1])+'<span>'+x[2]+'</span></a>'}).join('')+'</div>'};
+  var g4=[['names','moon','أسماء الله'],['hadith','star','الأحاديث'],['quiz','quiz','فكر وجاوب']];
+  var tg=function(a,cls){return '<div class="tiles'+(cls?' '+cls:'')+'">'+a.map(function(x){return '<a class="tile" href="#/'+x[0]+'">'+ic(x[1])+'<span>'+x[2]+'</span></a>'}).join('')+'</div>'};
   v.innerHTML=
   '<div class="nowbar"><div class="nb-clock" id="liveclock">'+clock12(today)+'</div>'+
    '<div class="nb-dates"><div>'+esc(gregText(today))+'</div>'+
@@ -414,7 +414,7 @@ route(/^$/,function(v){
   '<div class="sec-t">الوقت والعبادة<span>مواقيت وأذان وقبلة وتقويم</span></div>'+tg(g1)+
   '<div class="sec-t">الذكر والدعاء<span>سبحة وأذكار وأدعية وصلاة على النبي</span></div>'+tg(g2)+
   '<div class="sec-t">السيرة والقصص<span>سيرة النبي ﷺ وأصحابه والأنبياء</span></div>'+tg(g3)+
-  '<div class="sec-t">الأسماء والعلم<span>تسعة وتسعون اسمًا وبنك أسئلة</span></div>'+tg(g4,true)+
+  '<div class="sec-t">الأسماء والحديث<span>أسماء الله وأحاديث صحيحة وبنك أسئلة</span></div>'+tg(g4,'three')+
   (occ.length?'<div class="sec-t">مناسبات اليوم</div>'+occ.map(function(o){
      return '<div class="card" style="margin-bottom:10px"><div style="font-weight:800">'+esc(o.t)+'</div><div class="small muted" style="margin-top:4px">'+esc(o.x)+'</div></div>'}).join('')+
      '<div class="small muted" style="margin:-2px 2px 6px;line-height:1.8;opacity:.8">المصدر: صحيح البخاري وصحيح مسلم في فضل الأيام، ولطائف المعارف لابن رجب</div>':'')+
@@ -881,6 +881,29 @@ route(/^names$/,function(v){
   $('#nmSearch').oninput=function(e){q=e.target.value;window.__nmq=q;$('#nmList').innerHTML=list()};
 });
 
+route(/^hadith$/,function(v){
+  if(!DATA.hadith){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
+  var q=window.__hdq||'';
+  function body(){
+    var out='';
+    DATA.hadith.groups.forEach(function(g){
+      var items=g.items.filter(function(x){return !q||x.t.indexOf(q)>=0||x.s.indexOf(q)>=0});
+      if(!items.length)return;
+      out+='<div class="sec-t">'+esc(g.n)+'<span>'+items.length+'</span></div>';
+      out+=items.map(function(x){
+        return '<div class="card"><div style="font-size:15.5px;line-height:2.05;font-weight:600">'+esc(x.t)+'</div>'+
+          '<div class="small muted" style="margin-top:8px;font-weight:700">'+esc(x.s)+'</div></div>'}).join('');
+    });
+    return out||'<div class="empty">لا نتائج</div>';
+  }
+  v.innerHTML='<div class="sec-t">أحاديث صحيحة<span>'+DATA.hadith.count+' حديثًا</span></div>'+
+   '<input class="search" id="hdSearch" placeholder="ابحث في الحديث أو المصدر" value="'+esc(q)+'">'+
+   '<div id="hdBody" style="margin-top:12px">'+body()+'</div>'+
+   '<div class="sec-t">المصدر<span>بدرجته</span></div>'+
+   '<div class="card small muted" style="line-height:1.95">'+esc(DATA.hadith.src)+'</div>';
+  $('#hdSearch').oninput=function(e){q=e.target.value;window.__hdq=q;$('#hdBody').innerHTML=body()};
+});
+
 /* ---------- friday ---------- */
 route(/^friday$/,function(v){
   var t=todayTimes(0);
@@ -1019,7 +1042,7 @@ route(/^settings$/,function(v){
    'صاحب التطبيق: علي خلف — مسلم يحب أن ينفع الناس بما تعلّم.<br>'+
    'إن انتفعت بنُور فادعُ لصاحبه ولوالديه، وللمسلمين أجمعين.<br><br>'+
    '© 2026 علي خلف — جميع الحقوق محفوظة ali<br>'+
-   '<span style="opacity:.7">الإصدار 125 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
+   '<span style="opacity:.7">الإصدار 126 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
