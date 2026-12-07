@@ -408,7 +408,7 @@ function wMarkSeen(g){
   d.seen[g]=1;wSave(w);
   var p=wProg(d),bar=$('#wBar'),lab=$('#wBarT');
   if(bar)bar.style.width=Math.round(p.p*100)+'%';
-  if(lab)lab.textContent='قرأت '+arNum(p.c)+' من '+arNum(p.t)+' آية';
+  if(lab)lab.textContent=p.c?('قرأت '+arNum(p.c)+' من '+arNum(p.t)+' آية'):('لسه ما قريتش — ورد النهارده '+arNum(p.t)+' آية');
   if(p.c>=p.t)wFinish(false);
 }
 function wFinish(manual){
@@ -534,6 +534,15 @@ function wSettings(){
     };
   });
 }
+function wStreakText(n){
+  n=n||0;
+  if(n<=0)return 'لسه ما بدأتش';
+  if(n===1)return 'يوم واحد';
+  if(n===2)return 'يومين';
+  if(n<=10)return arNum(n)+' أيام';
+  return arNum(n)+' يومًا';
+}
+function wKhatText(n){return (n|0)?arNum(n):'ولا واحدة'}
 function wCard(box){
   if(!box)return;
   wardMeta(function(){
@@ -543,9 +552,9 @@ function wCard(box){
       '<div class="row" style="align-items:center"><div style="font-weight:800;font-size:16px">ورد اليوم</div>'+
       '<span class="badge" style="margin-inline-start:auto">'+esc(wUnitLabel(S.wardUnit||'p4'))+'</span></div>'+
       '<div class="small muted" style="margin-top:6px;line-height:1.7">'+esc(wDesc(d.a,d.b))+'</div>'+
-      '<div style="height:8px;background:rgba(0,0,0,.08);border-radius:6px;margin:10px 0 6px;overflow:hidden"><div id="wBar" style="height:100%;width:'+pct+'%;background:var(--acc,#2e7d32);border-radius:6px;transition:width .3s"></div></div>'+
-      '<div class="small muted" id="wBarT">'+(d.done?'خلصت ورد النهارده ✓':'قرأت '+arNum(p.c)+' من '+arNum(p.t)+' آية')+'</div>'+
-      '<div class="small muted" style="margin-top:6px">سلسلة: '+arNum(w.streak||0)+' يوم · إجمالي الختمات: '+arNum(kh.total||0)+'</div>'+
+      '<div style="height:8px;background:rgba(0,0,0,.08);border-radius:6px;margin:10px 0 6px;overflow:hidden"><div id="wBar" style="height:100%;width:'+pct+'%;background:var(--accent);border-radius:6px;transition:width .3s"></div></div>'+
+      '<div class="small muted" id="wBarT">'+(d.done?'خلصت ورد النهارده ✓':p.c?('قرأت '+arNum(p.c)+' من '+arNum(p.t)+' آية'):('لسه ما قريتش — ورد النهارده '+arNum(p.t)+' آية'))+'</div>'+
+      '<div class="small muted" style="margin-top:6px">السلسلة: '+wStreakText(w.streak)+' · الختمات: '+wKhatText(kh.total)+'</div>'+
       (miss.length?'<div class="small muted" style="margin-top:8px;line-height:1.8">فايتك '+arNum(miss.length)+' يوم — تقدر تعوّضهم براحتك.</div><button class="btn" id="wMake" style="width:100%;margin-top:8px">اعوّض الأيام الفايتة</button>':'')+
       '<div class="row" style="gap:8px;margin-top:10px">'+
       '<a class="btn primary" href="#/quran/'+A.n+'" style="flex:1;text-align:center">افتح الورد</a>'+
