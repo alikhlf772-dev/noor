@@ -118,7 +118,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .cal .dow{text-align:center;font-size:10.5px;color:var(--muted);font-weight:700;padding-bottom:4px}
 .cal .d{aspect-ratio:1/1.15;border-radius:13px;background:var(--card);border:1px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative}
 .cal .d b{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
-.cal .d i{font-style:normal;font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cal .d i{font-style:normal;font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.1}
 .cal .d.mut{opacity:.32}
 .cal .d.today{background:linear-gradient(150deg,var(--accent),var(--accent2));color:#04122e;box-shadow:0 8px 22px rgba(var(--accent-rgb),.4)}
 .cal .d.today i{color:rgba(4,18,46,.75)}

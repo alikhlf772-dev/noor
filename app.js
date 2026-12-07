@@ -130,10 +130,10 @@ function hijri(date){
   out.name=HMONTHS[(out.m-1+12)%12];
   HIJRI_CACHE[key]=out;return out;
 }
-function hijriText(date){var h=hijri(date);return h.d+' '+h.name+' '+h.y+' هـ'}
+function hijriText(date){var h=hijri(date);return arNum(h.d)+' '+h.name+' '+arNum(h.y)+' هـ'}
 var GDAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 var GMONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-function gregText(date){return GDAYS[date.getDay()]+'، '+date.getDate()+' '+GMONTHS[date.getMonth()]+' '+date.getFullYear()}
+function gregText(date){return GDAYS[date.getDay()]+'، '+arNum(date.getDate())+' '+GMONTHS[date.getMonth()]+' '+arNum(date.getFullYear())}
 var DAYNAMES=GDAYS;
 function clock12(d){
   var h=d.getHours(),m=d.getMinutes(),s2=d.getSeconds();
@@ -246,7 +246,7 @@ function occFor(date){
   if(DATA.occ){
     (DATA.occ.events||[]).forEach(function(e){if(e.m===h.m&&e.d===h.d)out.push({t:e.t,x:e.x})});
     (DATA.occ.weekly||[]).forEach(function(e){if(e.dow===date.getDay())out.push({t:e.t,x:e.x})});
-    if((DATA.occ.white||[]).indexOf(h.d)>=0)out.push({t:'يوم أبيض ('+h.d+' '+h.name+')',x:'من الأيام البيض التي يُستحب صيامها: الثالث عشر والرابع عشر والخامس عشر من الشهر الهجري.'});
+    if((DATA.occ.white||[]).indexOf(h.d)>=0)out.push({t:'يوم أبيض ('+arNum(h.d)+' '+h.name+')',x:'من الأيام البيض التي يُستحب صيامها: الثالث عشر والرابع عشر والخامس عشر من الشهر الهجري.'});
   }
   return out;
 }
@@ -411,7 +411,7 @@ route(/^$/,function(v){
   v.innerHTML=
   '<div class="nowbar"><div class="nb-clock" id="liveclock">'+clock12(today)+'</div>'+
    '<div class="nb-dates"><div>'+esc(gregText(today))+'</div>'+
-   '<div class="nb-h">'+hijri(today).d+' '+esc(hijri(today).name)+' '+hijri(today).y+' هـ</div></div></div>'+
+   '<div class="nb-h">'+arNum(hijri(today).d)+' '+esc(hijri(today).name)+' '+arNum(hijri(today).y)+' هـ</div></div></div>'+
   '<div class="row" style="margin:8px 2px 12px"><div style="font-size:19px;font-weight:800">'+esc(greeting())+'</div></div>'+
   '<div class="card hero grad"><div class="top"><div><div class="lbl">الصلاة القادمة</div>'+
    '<div class="next">'+np.name+'</div><div class="at">'+fmt12(np.time)+(np.tomorrow?' · غداً':'')+'</div></div>'+
@@ -507,17 +507,17 @@ route(/^calendar$/,function(v){
   var hMonth=hijri(new Date(state.y,state.m,15));
   var monthOcc=(DATA.occ&&DATA.occ.events||[]).filter(function(e){return e.m===hMonth.m});
   var todayOcc=occFor(today);
-  v.innerHTML='<div class="sec-t">التقويم<span>'+hMonth.name+' '+hMonth.y+' هـ</span></div>'+
+  v.innerHTML='<div class="sec-t">التقويم<span>'+hMonth.name+' '+arNum(hMonth.y)+' هـ</span></div>'+
    '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px">'+
      '<button class="ic" id="cPrev">'+ic('chevL')+'</button>'+
-     '<div style="text-align:center"><div style="font-weight:800">'+GMONTHS[state.m]+' '+state.y+'</div>'+
-     '<div class="small muted">'+hMonth.name+' '+hMonth.y+' هـ</div></div>'+
+     '<div style="text-align:center"><div style="font-weight:800">'+GMONTHS[state.m]+' '+arNum(state.y)+'</div>'+
+     '<div class="small muted">'+hMonth.name+' '+arNum(hMonth.y)+' هـ</div></div>'+
      '<button class="ic" id="cNext">'+ic('chev')+'</button></div>'+
    '<div class="cal">'+['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'].map(function(d){return '<div class="dow">'+d+'</div>'}).join('')+
      cells.map(function(c){
        if(!c)return '<div></div>';
        var h=hijri(c.date),cl='d'+(c.mut?' mut':'')+(isToday(c.date)?' today':'')+(occDot(c.date)?' occ':'');
-       return '<div class="'+cl+'"><b>'+c.g+'</b><i>'+h.d+'</i></div>'}).join('')+
+       return '<div class="'+cl+'"><b>'+arNum(c.g)+'</b><i>'+arNum(h.d)+'</i></div>'}).join('')+
    '</div></div>'+
    '<div class="sec-t">النهارده</div>'+
    '<div class="card"><div style="font-weight:800">'+esc(gregText(today))+'</div>'+
@@ -996,10 +996,10 @@ route(/^ramadan$/,function(v){
     return -1;
   }
   var left=daysToRamadan();
-  var countLine = h.m===9 ? ('اليوم ' + h.d + ' من رمضان ' + h.y + ' هـ') : (left>0? ('باقي ' + left + ' يومًا على رمضان ' + (h.m>9? (h.y+1) : h.y) + ' هـ') : '');
+  var countLine = h.m===9 ? ('اليوم ' + arNum(h.d) + ' من رمضان ' + arNum(h.y) + ' هـ') : (left>0? ('باقي ' + arNum(left) + ' يومًا على رمضان ' + arNum(h.m>9? (h.y+1) : h.y) + ' هـ') : '');
   v.innerHTML='<div class="sec-t">رمضان والعيد<span>'+esc(countLine)+'</span></div>'+
    '<div class="card hero grad"><div class="lbl">'+(h.m===9?'الشهر الكريم':'العد التنازلي')+'</div>'+
-     '<div class="next" style="font-size:'+(h.m===9?'30px':'27px')+'">'+(h.m===9?('رمضان '+h.y+' هـ'):(left>0?left+' يومًا':'—'))+'</div>'+
+     '<div class="next" style="font-size:'+(h.m===9?'30px':'27px')+'">'+(h.m===9?('رمضان '+arNum(h.y)+' هـ'):(left>0?arNum(left)+' يومًا':'—'))+'</div>'+
      '<div class="at">'+(h.m===9?'تقبّل الله صيامك':'حتى أول يوم من رمضان')+'</div></div>'+
    '<div class="sec-t">صيام اليوم<span>'+esc(S.city)+'</span></div>'+
    '<div class="card"><div class="row" style="justify-content:space-between"><div><div class="small muted">الإمساك (الفجر)</div>'+
@@ -1220,7 +1220,7 @@ route(/^settings$/,function(v){
    'صاحب التطبيق: علي خلف — مسلم يحب أن ينفع الناس بما تعلّم.<br>'+
    'إن انتفعت بنُور فادعُ لصاحبه ولوالديه، وللمسلمين أجمعين.<br><br>'+
    '© 2026 علي خلف — جميع الحقوق محفوظة ali<br>'+
-   '<span style="opacity:.7">الإصدار 136 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
+   '<span style="opacity:.7">الإصدار 137 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
