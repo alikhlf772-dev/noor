@@ -6,7 +6,7 @@ var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelect
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
-var APPVER='161';
+var APPVER='162';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -681,7 +681,7 @@ route(/^tasbih$/,function(v){
      '</div>';
     $('#tapBtn').onclick=function(){
       st.n++;st.total++;
-      if(st.preset&&st.n>=st.preset){vibrate(60);toast('تم '+st.preset+' '+DH[st.d][0]+' ✓');st.n=0}else{vibrate(12)}
+      if(st.preset&&st.n>=st.preset){vibrate(60);toast('تم '+arNum(st.preset)+' '+DH[st.d][0]+' ✓');st.n=0}else{vibrate(12)}
       store.set('tasbih',st);draw();
     };
     $$('#dhCh .chip',v).forEach(function(c){c.onclick=function(){st.d=parseInt(c.getAttribute('data-d'),10);store.set('tasbih',st);draw()}});
@@ -704,7 +704,7 @@ route(/^salawat$/,function(v){
        '<div class="small muted" style="margin-top:8px">صيغة مختصرة تُقال في أي وقت</div></div>'+
      '<div class="prog" style="margin-top:16px"><i style="width:'+pct+'%"></i></div>'+
      '<div class="small muted" style="text-align:center;margin-top:6px">'+arNum(st.n)+' من '+arNum(st.target)+' · باقي '+arNum(left)+'</div>'+
-     '<div class="counter-wrap"><button class="tap" id="tapBtn"><span class="num">'+st.n+'</span><span class="hint">اضغط للصلاة على النبي</span></button>'+
+     '<div class="counter-wrap"><button class="tap" id="tapBtn"><span class="num">'+arNum(st.n)+'</span><span class="hint">اضغط للصلاة على النبي</span></button>'+
      '<div class="chips">'+[10,100,1000].map(function(t){
         return '<button class="chip'+(st.target===t?' on':'')+'" data-t="'+t+'">'+arNum(t)+' مرة</button>'}).join('')+'</div>'+
      '<div class="row" style="gap:10px"><button class="btn" id="reset">'+ic('refresh')+' تصفير</button>'+
@@ -777,7 +777,7 @@ route(/^adhkar\/(.+)$/,function(v,m){
      '<div class="prog"><i style="width:'+Math.round(p.i/cat.items.length*100)+'%"></i></div>'+
      '<div class="small muted" style="text-align:center">'+arNum(p.i+1)+' من '+arNum(cat.items.length)+' · التكرار: '+arNum(target)+'</div>'+
      '<div class="card" style="margin-top:12px"><div class="dhikr">'+esc(it.t)+'</div>'+(it.r?'<div class="dhikr-src">'+arEsc(it.r)+'</div>':'')+'</div>'+
-     '<div class="dhikr-count"><button class="big-count'+(left===0?' done':'')+'" id="cnt">'+left+'</button>'+
+     '<div class="dhikr-count"><button class="big-count'+(left===0?' done':'')+'" id="cnt">'+arNum(left)+'</button>'+
      '<div class="small muted">اضغط للعدّ</div></div>'+
      '<div class="row" style="gap:10px;margin-top:16px;justify-content:center">'+
        '<button class="btn" id="skip">تخطّي</button><button class="btn" id="prev">'+ic('prev')+' السابق</button></div>';
@@ -989,10 +989,10 @@ route(/^stories\/([a-z]+)\/(.+)$/,function(v,m){
      '<div class="sec-t">أجزاء القصة<span>'+arNum(it.ch.length)+' أجزاء</span></div>'+
      '<div class="list">'+it.ch.map(function(ch,i){
        var cur=(i===p.c);
-       return '<a class="item" href="#/stories/'+c.id+'/'+it.id+'/'+i+'"><div class="badge" style="width:32px;height:32px;display:grid;place-items:center;border-radius:10px'+(cur?';background:var(--accent);color:#fff':'')+'">'+(i+1)+'</div>'+
-         '<div style="flex:1"><div class="ttl">'+esc(ch.t)+'</div><div class="sub">'+wc(ch.p)+' كلمة'+(cur?' · أنت هنا':'')+'</div></div>'+
+       return '<a class="item" href="#/stories/'+c.id+'/'+it.id+'/'+i+'"><div class="badge" style="width:32px;height:32px;display:grid;place-items:center;border-radius:10px'+(cur?';background:var(--accent);color:#fff':'')+'">'+arNum(i+1)+'</div>'+
+         '<div style="flex:1"><div class="ttl">'+esc(ch.t)+'</div><div class="sub">'+arNum(wc(ch.p))+' كلمة'+(cur?' · أنت هنا':'')+'</div></div>'+
          '<div class="end">'+ic('chevL')+'</div></a>'}).join('')+'</div>'+
-     '<a class="btn primary" href="#/stories/'+c.id+'/'+it.id+'/'+p.c+'" style="display:block;text-align:center;margin:14px 0 16px">'+(done?'متابعة القراءة من الجزء '+(p.c+1):'ابدأ القراءة من الجزء الأول')+'</a>'+
+     '<a class="btn primary" href="#/stories/'+c.id+'/'+it.id+'/'+p.c+'" style="display:block;text-align:center;margin:14px 0 16px">'+(done?'متابعة القراءة من الجزء '+arNum(p.c+1):'ابدأ القراءة من الجزء الأول')+'</a>'+
      ((it.v||[]).length?'<div class="sec-t">آيات القصة</div>':'')+
      (it.v||[]).map(function(x){return '<div class="vblock"><div class="vt">'+esc(x.t)+'</div><div class="vr">'+arEsc(x.r)+'</div></div>'}).join('')+
      '<div class="small muted" style="margin-top:14px">المصدر: '+arEsc(it.src||'')+'</div>'+
@@ -1389,7 +1389,7 @@ route(/^friday$/,function(v){
    '<div class="card"><div style="font-family:AmiriQuran,serif;font-size:20px;line-height:2.1">اللَّهُمَّ إِنِّي أَسْأَلُكَ فِي هَذَا الْيَوْمِ الطَّيِّبِ الْمُبَارَكِ أَنْ تَغْفِرَ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ، وَأَنْ تُصَلِّيَ وَتُسَلِّمَ عَلَى نَبِيِّنَا مُحَمَّدٍ.</div></div>'+
    '<div class="card" style="margin-top:10px"><div style="font-family:AmiriQuran,serif;font-size:20px;line-height:2.1">اللَّهُمَّ اغْفِرْ لَنَا وَلِوَالِدَيْنَا، وَارْحَمْنَا وَارْحَمْهُمْ، وَعَافِنَا وَعَافِهِمْ فِي الدُّنْيَا وَالْآخِرَةِ.</div></div>';
   var slw=store.get('salawat',{});var td=new Date().toDateString();if(slw.d!==td)slw={d:td,n:0};
-  function drawSlw(){var e=$('#slwN');if(e)e.textContent=slw.n}
+  function drawSlw(){var e=$('#slwN');if(e)e.textContent=arNum(slw.n)}
   drawSlw();
   $('#slwBtn').onclick=function(){slw.n++;store.set('salawat',slw);drawSlw();vibrate(18);toast('اللهم صلّ وسلم على نبينا محمد')};
   $('#khfPlay').onclick=function(){PLAY.surah=18;PLAY.audio=null;PLAY.fb=false;renderPlayer();togglePlay()};
