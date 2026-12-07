@@ -7,7 +7,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
 function preMin(){return (S.preMin==null)?(S.pre5===false?0:5):(S.preMin|0)}
-var APPVER='195';
+var APPVER='196';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -1567,9 +1567,13 @@ function renderNativeDiag(el){
   h+='• آخر مرة وصل تنبيه: '+(d.lastFiredAt?esc(fmtClock(d.lastFiredAt)+(d.lastFiredName?' — '+d.lastFiredName:'')):'ولا مرة');
   if(d.lastScreenAt!==undefined)h+='<br>• آخر مرة فتحت شاشة الأذان: '+(d.lastScreenAt?esc(fmtClock(d.lastScreenAt)):'ولا مرة');
   if(d.lastScreenAt&&d.lastScreenPath==='fallback')h+=' (اتفتحت بالمسار الاحتياطي «الظهور فوق التطبيقات» بعد ما النظام رفض الشاشة الكاملة)';
+  if(d.fbOverlay!==undefined)h+='<br>• الظهور فوق التطبيقات وقت الأذان: '+(d.fbOverlay?'كان مسموح':'كان مقفول');
+  if(d.fbAttempted)h+='<br>• حاولنا نفتح الشاشة بالمسار الاحتياطي ('+(d.fbVia==='alarmclock'?'منبه من النظام':'أمر مباشر')+')';
   if(d.lastScreenErr)h+=' · خطأ: '+esc(d.lastScreenErr);
-  h+='<br>• التشغيل التلقائي: مش بنقدر نتأكد منه من جوه التطبيق — افتح «شغّل نور صح» وخلّي نور مسموح، ده اللي بيمنع ضياع الأذان لو قفلت التطبيق';
+  h+='<br>• التشغيل التلقائي: مش بنقدر نتأكد منه من جوه التطبيق — أهم واحدة، من «شغّل نور صح»';
   if(bad.length)h+='<div style="margin-top:8px;color:#e0574f;font-weight:700">ناقص: '+bad.join('، ')+' — افتح «شغّل نور صح»</div>';
+  var _now=new Date();
+  h+='<br><span style="opacity:.6">آخر تحديث: '+arNum(('0'+_now.getHours()).slice(-2))+':'+arNum(('0'+_now.getMinutes()).slice(-2))+'</span>';
   el.innerHTML=h;
 }
 function verLine(){var n=(DATA.quiz&&DATA.quiz.n)||store.get('quizTotal',0);return 'الإصدار '+arNum(APPVER)+' · بنك الأسئلة '+(n?arNum(n):'…')+' سؤالًا'}
@@ -1709,7 +1713,7 @@ route(/^settings$/,function(v){
     var r=null;try{r=NoorNative.testAlarm(2)}catch(e){toast('تعذر ضبط المنبه');return}
     toast(alarmTestMsg(r));
   };
-  var _ns=$('#nativeStatus'); if(_ns&&window.NoorNative)renderNativeDiag(_ns);
+  var _ns=$('#nativeStatus'); if(_ns&&window.NoorNative){renderNativeDiag(_ns);_ns.onclick=function(){renderNativeDiag(_ns)};}
   var _stb=$('#setupBtn'); if(_stb)_stb.onclick=function(){try{NoorNative.setup()}catch(e){}};
   var _snb=$('#sysNotifBtn'); if(_snb)_snb.onclick=function(){
     if(typeof Notification==='undefined'){toast('جهازك لا يدعم إشعارات النظام');return}
@@ -1903,7 +1907,7 @@ function boot(){
     render();
     setTimeout(checkNativePerms,2500);
     setTimeout(selfHealAlarms,1800);
-    document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(selfHealAlarms,600)});
+    document.addEventListener("visibilitychange",function(){if(!document.hidden){var _ns=$("#nativeStatus");if(_ns&&window.NoorNative)renderNativeDiag(_ns);setTimeout(selfHealAlarms,600)}});
     if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(r){r.update()}).catch(function(){})}
     if(navigator.storage&&navigator.storage.persist){try{navigator.storage.persist().catch(function(){})}catch(e){}}
   });
