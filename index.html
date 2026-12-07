@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="نُور">
 <script>
 (function(){try{
- var V='122',k='noorVer',old=localStorage.getItem(k);
+ var V='124',k='noorVer',old=localStorage.getItem(k);
  if(old!==V){localStorage.setItem(k,V);
   if(window.caches&&caches.keys)caches.keys().then(function(ks){ks.forEach(function(n){if(n.indexOf('noor-v')===0)caches.delete(n)})}).catch(function(){});
   if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})}).catch(function(){});
@@ -24,20 +24,22 @@
  }
 }catch(e){}})();
 </script>
-<link rel="stylesheet" href="style.css?v=122">
+<link rel="stylesheet" href="style.css?v=124">
 </head>
-<body data-theme="blue">
+<body data-theme="light">
+<script>(function(){try{var v=localStorage.getItem('noor:settings');var t=v?JSON.parse(v).theme:'light';document.body.setAttribute('data-theme',t||'light')}catch(e){}})();</script>
 <div id="splash">
   <div class="sp-art"><img src="splash.jpg" alt="نُور"></div>
   <div class="sp-txt">
     <h1>نُور <span>|</span> NOOR</h1>
-    <p>رفيقك في طريق الطاعة والهداية 💙</p>
+    <p>رفيقك في طريق الطاعة والهداية</p>
   </div>
-  <button id="spEnter" class="sp-btn">اضغط للدخول ←</button>
   <div class="sp-hint">القرآن · الأذكار · السيرة · القبلة</div>
+  <div class="sp-load"><i></i></div>
   <div class="sp-own">© علي خلف — جميع الحقوق محفوظة</div>
 </div>
 
+<div class="brandline">نُور هو رفيقك إلى الجنة</div>
 <header id="hdr">
   <div class="brand"><b>نُور</b><i>NOOR</i></div>
   <div class="hdr-actions">
@@ -48,9 +50,30 @@
 
 <main id="view"></main>
 <nav id="nav"></nav>
+<div id="adhanScr" class="hidden" aria-live="polite">
+  <div class="ad-sky">
+    <div class="ad-stars"></div>
+    <div class="ad-moon"></div>
+  </div>
+  <div class="ad-city"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ad-mosque">
+    <div class="ad-min l"><span></span></div>
+    <div class="ad-dome"></div>
+    <div class="ad-min r"><span></span></div>
+    <div class="ad-base"><i class="ad-win"></i><i class="ad-win"></i><i class="ad-win"></i></div>
+  </div>
+  <div class="ad-body">
+    <div class="ad-k">حان الآن وقت صلاة</div>
+    <div class="ad-n" id="adName">الظهر</div>
+    <div class="ad-t" id="adTime">12:05</div>
+    <div class="ad-waves"><i></i><i></i><i></i></div>
+    <div class="ad-dua">«اللهم ربَّ هذه الدعوةِ التامَّة، والصلاةِ القائمة، آتِ محمدًا الوسيلةَ والفضيلة، وابعثه مقامًا محمودًا الذي وعدته»<span>رواه البخاري</span></div>
+    <button class="ad-stop" id="adStop">إيقاف الأذان</button>
+  </div>
+</div>
 <div id="player" class="hidden"></div>
 <div id="sheet" class="hidden"></div>
 <div id="toast"></div>
-<script src="app.js?v=122"></script>
+<script src="app.js?v=124"></script>
 </body>
 </html>
