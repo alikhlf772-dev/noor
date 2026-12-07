@@ -34,6 +34,7 @@ from c_quiz30 import Q30
 from c_quiz31 import Q31
 from c_quiz32 import Q32
 from c_quiz33 import Q33
+from c_quiz34 import Q34
 EXTRA=json.load(open('/tmp/noor/src/extra_quran.json'))
 PEOPLE=json.load(open('/tmp/noor/src/people_q.json'))
 BANKS=json.load(open('/tmp/noor/quizsrc/banks_q.json'))
@@ -45,7 +46,7 @@ sh=json.load(open('/tmp/noor/src/shards.json'))
 rnd=random.Random(20261206)
 out=[]; BADLQ=0
 seen=set()
-for i,it in enumerate(QUIZ1+QUIZ2+QUIZ3+QUIZ4+QUIZ5+QUIZ6+QUIZ7+Q8+Q9+Q10+Q11+Q12+Q13+Q14+Q15+Q16+Q17+Q18+Q19+Q20+Q21+Q22+Q23+Q24+Q25+Q26+Q27+Q28+Q29+Q30+Q31+Q32+Q33+EXTRA+PEOPLE+BANKS+ADHKAR_Q):
+for i,it in enumerate(QUIZ1+QUIZ2+QUIZ3+QUIZ4+QUIZ5+QUIZ6+QUIZ7+Q8+Q9+Q10+Q11+Q12+Q13+Q14+Q15+Q16+Q17+Q18+Q19+Q20+Q21+Q22+Q23+Q24+Q25+Q26+Q27+Q28+Q29+Q30+Q31+Q32+Q33+Q34+EXTRA+PEOPLE+BANKS+ADHKAR_Q):
     q=it['q'].strip()
     if 'لُقّب' in q and it['o'][it['a']].startswith('من '): BADLQ+=1; continue
     if q in seen: continue
