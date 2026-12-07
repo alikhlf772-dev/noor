@@ -7,7 +7,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
 function preMin(){return (S.preMin==null)?(S.pre5===false?0:5):(S.preMin|0)}
-var APPVER='193';
+var APPVER='194';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -1507,6 +1507,65 @@ route(/^quiz$/,function(v){
   $$('#qopts .qopt').forEach(function(b){b.onclick=function(){answer(parseInt(b.getAttribute('data-i'),10))}});
 });
 
+function fmtClock(ms){try{return new Date(ms).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function alarmTestMsg(r){
+  if(!r)return 'تم إرسال طلب المنبه، والنسخة دي مش بترجّع تفاصيل — بص على شاشة الحالة تحت';
+  if(r.indexOf('err:')===0)return 'تعذر ضبط المنبه ('+r.slice(4)+') — افتح «شغّل نور صح»';
+  var q=r.split(':'),exact=q[1]==='exact',notif=q[2]==='notif';
+  var m=exact?'اتظبط منبه دقيق بعد دقيقتين':'اتظبط منبه غير دقيق (النظام مش مدّي صلاحية المنبهات الدقيقة) وممكن يتأخر';
+  if(!notif)m+=' · الإشعارات مقفولة فمش هتظهر شاشة أذان — افتح «شغّل نور صح»';
+  return m;
+}
+function selfHealAlarms(){
+  if(!window.NoorNative||!NoorNative.diag||!NoorNative.reschedule)return;
+  try{
+    var d=JSON.parse(NoorNative.diag());
+    if(d.expect===false)return;
+    if(d.nextClock)return;
+    var r=NoorNative.reschedule();
+    if(String(r).indexOf('ok')!==0)return;
+    var today=new Date().toDateString();
+    if(store.get('healWarn','')===today)return;
+    store.set('healWarn',today);
+    toast('المنبهات كانت اتلغت من النظام، وأعدت جدولتها');
+  }catch(e){}
+}
+function checkNativePerms(){
+  if(!window.NoorNative||!NoorNative.diag)return;
+  try{
+    var d=JSON.parse(NoorNative.diag()),bad=[];
+    if(d.notif===false)bad.push('الإشعارات');
+    if(d.full===false)bad.push('شاشة الأذان فوق القفل');
+    if(d.exact===false)bad.push('المنبهات الدقيقة');
+    if(d.battery===false)bad.push('تشغيل في الخلفية');
+    if(!bad.length)return;
+    var today=new Date().toDateString();
+    if(store.get('permWarn','')===today)return;
+    store.set('permWarn',today);
+    toast('عشان الأذان يشتغل صح ناقص: '+bad.join('، ')+' — افتح «شغّل نور صح»');
+  }catch(e){}
+}
+function renderNativeDiag(el){
+  var d=null;
+  try{d=NoorNative.diag?JSON.parse(NoorNative.diag()):null}catch(e){d=null}
+  if(!d){try{var i=JSON.parse(NoorNative.info());d={exact:i.exact,battery:i.batteryOk,nextName:i.nextName,nextClock:0,scheduledAt:i.scheduledAt,notif:true,full:true,lastFiredAt:0,lastFiredName:''}}catch(e2){el.innerHTML='';return}}
+  var bad=[];
+  if(d.notif===false)bad.push('الإشعارات');
+  if(d.full===false)bad.push('شاشة الأذان فوق القفل');
+  if(d.exact===false)bad.push('المنبهات الدقيقة');
+  if(d.battery===false)bad.push('تشغيل في الخلفية');
+  var h='حالة المنبهات من النظام:<br>';
+  h+='• الإشعارات: '+(d.notif===false?'مقفولة':'مسموحة')+'<br>';
+  h+='• شاشة الأذان فوق القفل: '+(d.full===false?'مقفولة':'مسموحة')+'<br>';
+  h+='• المنبهات الدقيقة: '+(d.exact===false?'مقفولة':'مسموحة')+'<br>';
+  h+='• البطارية: '+(d.battery===false?'مقيّدة':'مستثناة من التقييد')+'<br>';
+  h+='• المنبه القادم في النظام: '+(d.nextClock?esc(fmtClock(d.nextClock)):'لا يوجد منبه مجدول')+'<br>';
+  h+='• آخر جدولة من التطبيق: '+(d.scheduledAt?esc(fmtClock(d.scheduledAt)+(d.nextName?' — '+d.nextName:'')):'—')+'<br>';
+  h+='• آخر مرة وصل تنبيه: '+(d.lastFiredAt?esc(fmtClock(d.lastFiredAt)+(d.lastFiredName?' — '+d.lastFiredName:'')):'ولا مرة');
+  h+='<br>• التشغيل التلقائي: مش بنقدر نتأكد منه من جوه التطبيق — افتح «شغّل نور صح» وخلّي نور مسموح، ده اللي بيمنع ضياع الأذان لو قفلت التطبيق';
+  if(bad.length)h+='<div style="margin-top:8px;color:#e0574f;font-weight:700">ناقص: '+bad.join('، ')+' — افتح «شغّل نور صح»</div>';
+  el.innerHTML=h;
+}
 function verLine(){var n=(DATA.quiz&&DATA.quiz.n)||store.get('quizTotal',0);return 'الإصدار '+arNum(APPVER)+' · بنك الأسئلة '+(n?arNum(n):'…')+' سؤالًا'}
 route(/^settings$/,function(v){
   v.innerHTML='<div class="sec-t">الإعدادات</div>'+
@@ -1640,14 +1699,11 @@ route(/^settings$/,function(v){
   $$('.switch[data-nk]').forEach(function(b){b.onclick=function(){var k=b.getAttribute('data-nk');S[k]=!S[k];saveS();render();toast(S[k]?'تم التشغيل':'تم الإيقاف')}});
   $('#adhanSw').onclick=function(){S.adhan=!S.adhan;saveS();render();toast(S.adhan?'سيُشغّل الأذان عند دخول الوقت':'تم إيقاف صوت الأذان')};
   $('#adhanTest').onclick=function(){if(window.NoorNative&&window.NoorNative.testAdhan){NoorNative.testAdhan();return}playAdhan('', '')};
-  var _atb=$('#alarmTest'); if(_atb)_atb.onclick=function(){try{NoorNative.testAlarm(2);toast('تم ضبط منبه حقيقي بعد دقيقتين — أغلق التطبيق وانتظر')}catch(e){toast('تعذر ضبط المنبه')}};
-  var _ns=$('#nativeStatus'); if(_ns&&window.NoorNative&&NoorNative.info){try{
-    var _i=JSON.parse(NoorNative.info());
-    var _tm=_i.nextAt?new Date(_i.nextAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'';
-    _ns.innerHTML='حالة المنبهات من النظام:<br>• القادم: '+(_i.nextAt?esc(_tm+' — '+(_i.nextName||'')):'لا يوجد منبه مجدول')+
-      '<br>• المنبهات الدقيقة: '+(_i.exact?'مسموحة':'مقفولة — افتح «شغّل نور صح»')+
-      '<br>• البطارية: '+(_i.batteryOk?'مستثناة من التقييد':'مقيّدة — افتح «شغّل نور صح»');
-  }catch(e){}};
+  var _atb=$('#alarmTest'); if(_atb)_atb.onclick=function(){
+    var r=null;try{r=NoorNative.testAlarm(2)}catch(e){toast('تعذر ضبط المنبه');return}
+    toast(alarmTestMsg(r));
+  };
+  var _ns=$('#nativeStatus'); if(_ns&&window.NoorNative)renderNativeDiag(_ns);
   var _stb=$('#setupBtn'); if(_stb)_stb.onclick=function(){try{NoorNative.setup()}catch(e){}};
   var _snb=$('#sysNotifBtn'); if(_snb)_snb.onclick=function(){
     if(typeof Notification==='undefined'){toast('جهازك لا يدعم إشعارات النظام');return}
@@ -1839,6 +1895,9 @@ function boot(){
   loadData().then(function(){
     window.addEventListener('hashchange',render);
     render();
+    setTimeout(checkNativePerms,2500);
+    setTimeout(selfHealAlarms,1800);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(selfHealAlarms,600)});
     if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(r){r.update()}).catch(function(){})}
     if(navigator.storage&&navigator.storage.persist){try{navigator.storage.persist().catch(function(){})}catch(e){}}
   });
