@@ -440,7 +440,7 @@ route(/^$/,function(v){
   '<div class="sec-t">مواقيت اليوم والإقامة<span>'+esc(S.city)+'</span></div>'+
   '<div class="card ptmini">'+PNAMES.map(function(p){
      var on=(np.name===p[1]);
-     var iq=(p[0]==='sunrise')?'':('<i>الإقامة بعد '+(S.iqama[p[0]]||0)+' د</i>');
+     var iq=(p[0]==='sunrise')?'':('<i>الإقامة بعد '+arNum(S.iqama[p[0]]||0)+' د</i>');
      return '<div class="pm'+(on?' on':'')+'"><b>'+p[1]+'</b><span>'+hm(t[p[0]])+'</span>'+iq+'</div>'}).join('')+'</div>'+
   (ay?'<div class="sec-t">آية اليوم<span>'+esc(ay.r)+'</span></div><div class="card aycard"><div class="aytext">'+esc(ay.t)+'</div>'+
      '<div class="aysrc">'+esc(ay.r)+' · المصحف العثماني (التنزيل)</div></div>':'')+
@@ -467,7 +467,7 @@ route(/^prayer$/,function(v){
      return '<div class="r'+(on?' on':'')+'"><span class="nm">'+p[1]+'</span>'+
        (on?'<span class="badge" style="margin-inline-start:8px">القادمة</span>':'')+
        '<span class="tm">'+hm(t[p[0]])+'</span>'+
-       (p[0]==='sunrise'?'':'<span class="iq">الإقامة بعد <b>'+(S.iqama[p[0]]||0)+' د</b></span>')+'</div>'}).join('')+'</div>'+
+       (p[0]==='sunrise'?'':'<span class="iq">الإقامة بعد <b>'+arNum(S.iqama[p[0]]||0)+' د</b></span>')+'</div>'}).join('')+'</div>'+
    '<div class="small muted" style="margin:10px 4px 0;line-height:1.8">فاصل الإقامة هنا مدة تحدّدها أنت بعد الأذان، وليس مواقيت إقامة مسجد بعينه. تُضبط من الإعدادات.</div>'+'<div class="card" style="margin-top:12px"><div class="row"><div style="flex:1"><div style="font-weight:700">'+esc((METHODS[S.method]||{}).n||'')+'</div>'+
    '<div class="small muted">طريقة الحساب · '+esc(S.madhab==='hanafi'?'مذهب الحنفي':'الجمهور')+'</div></div>'+
    '<a class="btn" href="#/settings">تعديل</a></div></div>'+
@@ -482,7 +482,7 @@ route(/^adhan$/,function(v){
     var on=(np.name===p[1]);
     return '<div class="r'+(on?' on':'')+'"><span class="nm">'+p[1]+'</span>'+
       '<span class="tm">'+hm(t[p[0]])+'</span>'+
-      (p[0]==='sunrise'?'':'<span class="iq">الإقامة بعد <b>'+(S.iqama[p[0]]||0)+' د</b></span>')+
+      (p[0]==='sunrise'?'':'<span class="iq">الإقامة بعد <b>'+arNum(S.iqama[p[0]]||0)+' د</b></span>')+
       '<button class="ic" data-play="'+p[0]+'" data-nm="'+esc(p[1])+'" aria-label="تجربة الأذان" style="margin-inline-start:auto">'+ic('play')+'</button></div>'}).join('');
   v.innerHTML='<div class="sec-t">الأذان والإقامة<span>'+esc(S.city)+'</span></div>'+
    '<div class="card pt">'+rows+'</div>'+
@@ -561,8 +561,8 @@ route(/^qibla$/,function(v){
      '<div class="needle" id="needle">'+
      '<svg viewBox="0 0 100 100"><polygon points="50,12 58,50 50,88 42,50" fill="url(#g1)"/>'+
      '<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc2ff"/><stop offset="1" stop-color="#1f6bff"/></linearGradient></defs></svg>'+
-     '</div><div class="deg" id="degTxt">'+Math.round(bearing)+'°</div></div>'+
-   '<div style="font-size:22px;font-weight:800;margin-top:6px">'+Math.round(bearing)+'° من الشمال</div>'+
+     '</div><div class="deg" id="degTxt">'+arNum(Math.round(bearing))+'°</div></div>'+
+   '<div style="font-size:22px;font-weight:800;margin-top:6px">'+arNum(Math.round(bearing))+'° من الشمال</div>'+
    '<div class="small muted">المسافة إلى الكعبة: '+dist.toLocaleString('ar-EG')+' كم</div>'+
    '<button class="btn primary" id="btnCompass" style="margin-top:16px">'+ic('compass')+' تشغيل البوصلة</button>'+
    '<div class="small muted" id="compassHint" style="margin-top:10px">وجّه أعلى الشاشة ناحية الشمال، ثم اتجه حيث يشير السهم.</div>'+
@@ -586,7 +586,7 @@ route(/^qibla$/,function(v){
     var heading=e.webkitCompassHeading;
     if(heading==null){if(e.alpha==null)return;heading=360-e.alpha}
     needle.style.transform='rotate('+(bearing-heading)+'deg)';
-    $('#degTxt').textContent=Math.round((bearing-heading+360)%360)+'°';
+    $('#degTxt').textContent=arNum(Math.round((bearing-heading+360)%360))+'°';
   }
 });
 function qiblaBearing(lat,lon){
@@ -609,13 +609,13 @@ route(/^tasbih$/,function(v){
           ['لا حول ولا قوة إلا بالله','لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ']];
   if(typeof st.d!=='number'||!DH[st.d])st.d=0;
   function draw(){
-    v.innerHTML='<div class="sec-t">السبحة الإلكترونية<span>الإجمالي: '+st.total+'</span></div>'+
+    v.innerHTML='<div class="sec-t">السبحة الإلكترونية<span>الإجمالي: '+arNum(st.total)+'</span></div>'+
      '<div class="card" style="padding:12px"><div class="chips" id="dhCh">'+DH.map(function(x,i){
         return '<button class="chip'+(st.d===i?' on':'')+'" data-d="'+i+'">'+x[0]+'</button>'}).join('')+'</div></div>'+
      '<div class="counter-wrap"><button class="tap" id="tapBtn"><span class="dh">'+DH[st.d][1]+'</span>'+
        '<span class="num">'+st.n+'</span><span class="hint">اضغط للتسبيح</span></button>'+
      '<div class="chips">'+[33,99,100,1000,0].map(function(p){
-        var lbl=p===0?'غير محدد':p+' مرة';
+        var lbl=p===0?'غير محدد':arNum(p)+' مرة';
         return '<button class="chip'+(st.preset===p?' on':'')+'" data-p="'+p+'">'+lbl+'</button>'}).join('')+'</div>'+
      '<div class="row" style="gap:10px"><button class="btn" id="reset">'+ic('refresh')+' تصفير</button>'+
      '<button class="btn primary" id="save">'+ic('check')+' تم</button></div>'+
@@ -684,7 +684,7 @@ route(/^adhkar$/,function(v){
          var p=adhkarProg(c.id);
          var done=p.i>=c.items.length;
          return '<a class="item" href="#/adhkar/'+c.id+'"><div style="flex:1"><div class="ttl">'+esc(c.title)+'</div>'+
-           '<div class="sub">'+c.items.length+' ذكراً'+(done?' · تم ✓':'')+'</div></div>'+
+           '<div class="sub">'+arNum(c.items.length)+' ذكراً'+(done?' · تم ✓':'')+'</div></div>'+
            '<div class="end">'+ic('chevL')+'</div></a>'}).join('')+'</div>';
    }).join('')+
    '<div class="card small muted" style="margin-top:18px;line-height:1.9">الأذكار من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني، ومخرجاته إلى الصحيحين وغيرهما.</div>';
@@ -846,7 +846,7 @@ route(/^prophet$/,function(v){
   if(!P){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
   var _se=DATA.stories?(DATA.stories.cats.filter(function(c){return c.id==='seerah'})[0]||{items:[]}):{items:[]};
   v.innerHTML='<a class="pfban" href="#/stories/seerah" style="margin-bottom:12px"><div class="pfban-t">السيرة النبوية كاملة</div>'+
-   '<div class="pfban-s">'+_se.items.length+' فصلًا مرتبة على سني البعثة والهجرة — من المولد إلى الوفاة، بأجزاء مرقّمة</div></a>'+
+   '<div class="pfban-s">'+arNum(_se.items.length)+' فصلًا مرتبة على سني البعثة والهجرة — من المولد إلى الوفاة، بأجزاء مرقّمة</div></a>'+
    '<div class="card hero grad" style="margin-bottom:12px"><div class="lbl">تعريف بالنبي ﷺ</div>'+
    '<div class="next" style="font-size:27px">محمد ﷺ</div>'+
    '<div class="at">رسول الله إلى الناس كافة</div>'+
@@ -867,11 +867,11 @@ route(/^stories$/,function(v){
   if(!DATA.stories){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
   v.innerHTML='<a class="pfban" href="#/prophet"><div class="pfban-t">بطاقة النبي ﷺ</div><div class="pfban-s">الاسم والنسب والمولد والعمر والزوجات والأبناء والغزوات والوفاة — مع المصادر وذكر الخلاف</div></a>'+
    '<a class="pfban" href="#/quiz" style="margin-bottom:12px"><div class="pfban-t">فكر وجاوب ⁉️</div><div class="pfban-s">أسئلة دينية باختيارات، مع شرح لكل إجابة — بلا نهاية ولا وقت</div></a>'+
-   '<div class="sec-t">الأقسام<span>'+DATA.stories.cats.reduce(function(a,c){return a+c.items.length},0)+' قصة</span></div>'+
+   '<div class="sec-t">الأقسام<span>'+arNum(DATA.stories.cats.reduce(function(a,c){return a+c.items.length},0))+' قصة</span></div>'+
    '<div class="list">'+DATA.stories.cats.map(function(c){
      return '<a class="item" href="#/stories/'+c.id+'"><img class="thumb" loading="lazy" decoding="async" src="'+(CATIMG[c.id]||'stories.jpg')+'" alt="">'+
        '<div style="flex:1"><div class="ttl">'+esc(c.t)+'</div><div class="sub">'+esc(c.d)+'</div></div>'+
-       '<div class="end"><span class="badge">'+c.items.length+'</span></div></a>'}).join('')+'</div>'+
+       '<div class="end"><span class="badge">'+arNum(c.items.length)+'</span></div></a>'}).join('')+'</div>'+
    '<div class="card small muted" style="margin-top:16px;line-height:1.9">القصص مجموعة من القرآن الكريم وكتب الحديث والسيرة المعتمدة، والصورة رمزية تعبيرية لا تُظهر الأنبياء ولا الصحابة.</div>';
 });
 function findStoryCat(id){return (DATA.stories?DATA.stories.cats:[]).filter(function(c){return c.id===id})[0]}
@@ -883,7 +883,7 @@ route(/^stories\/([a-z]+)$/,function(v,m){
    '<div style="padding:14px 16px"><div style="font-weight:800;font-size:17px">'+esc(c.t)+'</div><div class="small muted">'+esc(c.d)+'</div></div></div>'+
    '<div class="list">'+c.items.map(function(it){
      return '<a class="item" href="#/stories/'+c.id+'/'+it.id+'"><div style="flex:1"><div class="ttl">'+esc(it.t)+'</div>'+
-       '<div class="sub">'+esc(it.s||'')+'</div></div><div class="end">'+((it.ch&&it.ch.length)?'<span class="badge">'+it.ch.length+' أجزاء</span>':ic('chevL'))+'</div></a>'}).join('')+'</div>';
+       '<div class="sub">'+esc(it.s||'')+'</div></div><div class="end">'+((it.ch&&it.ch.length)?'<span class="badge">'+arNum(it.ch.length)+' أجزاء</span>':ic('chevL'))+'</div></a>'}).join('')+'</div>';
 });
 function nf(m){return '<div class="empty">'+(DATA.stories?m:'جارٍ التحميل…')+'</div>'}
 function wc(a){var t=Array.isArray(a)?a.join(' '):(a||'');return t.split(/\s+/).filter(function(x){return x}).length}
@@ -901,12 +901,12 @@ route(/^stories\/([a-z]+)\/([^\/]+)\/(\d+)$/,function(v,m){
   setStoryProg(c.id+'/'+it.id,i);
   var ch=it.ch[i];
   v.innerHTML='<a class="back" href="#/stories/'+c.id+'/'+it.id+'">'+ic('chevL')+' '+esc(it.t)+'</a>'+
-   '<div class="small muted" style="display:flex;justify-content:space-between;margin-bottom:6px"><span>الجزء '+(i+1)+' من '+it.ch.length+'</span><span>'+esc(ch.t)+'</span></div>'+
+   '<div class="small muted" style="display:flex;justify-content:space-between;margin-bottom:6px"><span>الجزء '+arNum(i+1)+' من '+arNum(it.ch.length)+'</span><span>'+esc(ch.t)+'</span></div>'+
    '<div class="prog"><i style="width:'+Math.round((i+1)/it.ch.length*100)+'%"></i></div>'+(i===0?wnote(it):'')+
    '<h2 style="font-size:22px;margin:16px 0 4px;line-height:1.5">'+esc(ch.t)+'</h2>'+
    (ch.p||[]).map(function(p){return '<p class="para">'+esc(p)+'</p>'}).join('')+
    (ch.v||[]).map(function(x){return '<div class="vblock"><div class="vt">'+esc(x.t)+'</div><div class="vr">'+esc(x.r)+'</div></div>'}).join('')+
-   '<div class="sec-t">أجزاء القصة</div><div class="chips">'+it.ch.map(function(x,k){return '<a class="chip'+(k===i?' on':'')+'" href="#/stories/'+c.id+'/'+it.id+'/'+k+'">'+(k+1)+'</a>'}).join('')+'</div>'+
+   '<div class="sec-t">أجزاء القصة</div><div class="chips">'+it.ch.map(function(x,k){return '<a class="chip'+(k===i?' on':'')+'" href="#/stories/'+c.id+'/'+it.id+'/'+k+'">'+arNum(k+1)+'</a>'}).join('')+'</div>'+
    '<div class="row" style="gap:10px;margin-top:18px">'+
      (i>0?'<button class="btn" id="chPrev" style="flex:1">'+ic('prev')+' السابق</button>':'')+
      (i<it.ch.length-1?'<button class="btn primary" id="chNext" style="flex:1">الجزء التالي '+ic('chevL')+'</button>':'<button class="btn primary" id="chEnd" style="flex:1">تمّت القصة</button>')+
@@ -929,7 +929,7 @@ route(/^stories\/([a-z]+)\/(.+)$/,function(v,m){
      '<h2 style="font-size:22px;margin:2px 0 2px">'+esc(it.t)+'</h2>'+
      (it.s?'<div class="small muted" style="margin-bottom:10px">'+esc(it.s)+'</div>':'')+wnote(it)+
      (it.m?'<div class="card" style="margin-bottom:12px"><div class="small muted" style="font-weight:700">المعجزة</div><div style="margin-top:4px">'+esc(it.m)+'</div></div>':'')+
-     '<div class="sec-t">أجزاء القصة<span>'+it.ch.length+' أجزاء</span></div>'+
+     '<div class="sec-t">أجزاء القصة<span>'+arNum(it.ch.length)+' أجزاء</span></div>'+
      '<div class="list">'+it.ch.map(function(ch,i){
        var cur=(i===p.c);
        return '<a class="item" href="#/stories/'+c.id+'/'+it.id+'/'+i+'"><div class="badge" style="width:32px;height:32px;display:grid;place-items:center;border-radius:10px'+(cur?';background:var(--accent);color:#fff':'')+'">'+(i+1)+'</div>'+
@@ -1045,8 +1045,8 @@ route(/^ramadan$/,function(v){
      '<div class="sub" style="margin-top:3px;line-height:1.85">'+esc(x[1])+'</div></div></div>'}).join('')+'</div>'+
    '<div class="sec-t">أحكام الصيام<span>بمراجعها</span></div>'+
    '<div class="card small muted" style="line-height:1.95">'+
-     'الصيام من طلوع الفجر الثاني إلى غروب الشمس: «وَكُلُوا وَاشْرَبُوا حَتَّىٰ يَتَبَيَّنَ لَكُمُ الْخَيْطُ الْأَبْيَضُ مِنَ الْخَيْطِ الْأَسْوَدِ مِنَ الْفَجْرِ» (البقرة: 187).<br><br>'+
-     'من رخص الإفطار: المرض والسفر مع القضاء؛ قال تعالى: «فَمَن كَانَ مِنكُم مَّرِيضًا أَوْ عَلَىٰ سَفَرٍ فَعِدَّةٌ مِّنْ أَيَّامٍ أُخَرَ» (البقرة: 184). والحائض تقضي الصيام لا الصلاة، وهو متفق عليه بين أهل العلم.<br><br>'+
+     'الصيام من طلوع الفجر الثاني إلى غروب الشمس: «وَكُلُوا وَاشْرَبُوا حَتَّىٰ يَتَبَيَّنَ لَكُمُ الْخَيْطُ الْأَبْيَضُ مِنَ الْخَيْطِ الْأَسْوَدِ مِنَ الْفَجْرِ» (البقرة: ١٨٧).<br><br>'+
+     'من رخص الإفطار: المرض والسفر مع القضاء؛ قال تعالى: «فَمَن كَانَ مِنكُم مَّرِيضًا أَوْ عَلَىٰ سَفَرٍ فَعِدَّةٌ مِّنْ أَيَّامٍ أُخَرَ» (البقرة: ١٨٤). والحائض تقضي الصيام لا الصلاة، وهو متفق عليه بين أهل العلم.<br><br>'+
      'المفطرات: الأكل والشرب والجماع عمدًا في نهار رمضان. ومن أكل أو شرب ناسيًا أتمّ صومه، لحديث: «من نسي وهو صائم فأكل أو شرب فليتم صومه، فإنما أطعمه الله وسقاه» · رواه البخاري ومسلم.'+
    '</div>'+
    '<div class="sec-t">دعاء الإفطار<span>روايات وأسانيد</span></div>'+
@@ -1127,8 +1127,8 @@ route(/^friday$/,function(v){
    '<div class="small muted">اجعلها عادة كل جمعة</div>'+
    '<button class="btn primary" id="slwBtn" style="width:100%;margin-top:12px">صلّ على النبي</button></div>'+
    '<div class="sec-t">سورة الكهف<span>اقرأها أو استمع إليها</span></div>'+
-   '<div class="list"><a class="item" href="#/quran/18"><div class="badge" style="width:34px;height:34px;display:grid;place-items:center;border-radius:12px">18</div>'+
-   '<div style="flex:1"><div class="ttl">سورة الكهف</div><div class="sub">110 آيات · مكية</div></div><div class="end">'+ic('chevL')+'</div></a>'+
+   '<div class="list"><a class="item" href="#/quran/18"><div class="badge" style="width:34px;height:34px;display:grid;place-items:center;border-radius:12px">'+arNum(18)+'</div>'+
+   '<div style="flex:1"><div class="ttl">سورة الكهف</div><div class="sub">'+arNum(110)+' آيات · مكية</div></div><div class="end">'+ic('chevL')+'</div></a>'+
    '<button class="item" id="khfPlay" style="width:100%;text-align:right"><div class="badge" style="width:34px;height:34px;display:grid;place-items:center;border-radius:12px">'+ic('play')+'</div>'+
    '<div style="flex:1"><div class="ttl">استمع لسورة الكهف</div><div class="sub">بصوت '+esc((RECITERS[S.reciter]||{}).n||'')+'</div></div></button></div>'+
    '<div class="sec-t">أحكام وآداب</div>'+
@@ -1247,7 +1247,7 @@ route(/^settings$/,function(v){
    'صاحب التطبيق: علي خلف — مسلم يحب أن ينفع الناس بما تعلّم.<br>'+
    'إن انتفعت بنُور فادعُ لصاحبه ولوالديه، وللمسلمين أجمعين.<br><br>'+
    '© 2026 علي خلف — جميع الحقوق محفوظة ali<br>'+
-   '<span style="opacity:.7">الإصدار 140 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
+   '<span style="opacity:.7">الإصدار 141 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
