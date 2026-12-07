@@ -1,4 +1,4 @@
-const V='noor-v152';
+const V='noor-v153';
 const VQ='?v='+V.replace(/\D/g,'');
 const SHELL=['./','index.html','style.css'+VQ,'app.js'+VQ,'manifest.webmanifest','splash.jpg',
  'icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png',
@@ -15,6 +15,10 @@ self.addEventListener('fetch',e=>{
   const req=e.request;
   if(req.method!=='GET')return;
   const url=new URL(req.url);
+  if(/\/hadith-[a-z]+\.json$/.test(url.pathname)){
+    e.respondWith(caches.match(req,{ignoreSearch:true}).then(h=>h||fetch(req)));
+    return;
+  }
   if(url.hostname.indexOf('mp3quran')>=0){
     e.respondWith(caches.open('noor-audio-v1').then(c=>c.match(req).then(hit=>hit||fetch(req).then(res=>{
       if(res.ok||res.type==='opaque')c.put(req,res.clone());return res;

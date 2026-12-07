@@ -6,7 +6,7 @@ var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelect
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
-var APPVER='152';
+var APPVER='153';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -1031,28 +1031,180 @@ route(/^names$/,function(v){
   $('#nmSearch').oninput=function(e){q=e.target.value;window.__nmq=q;$('#nmList').innerHTML=list()};
 });
 
+/* ---------- hadith library ---------- */
+var HC='noor-hadith-v1';
+var HD={idx:null,books:{},q:'',g:'all',shown:24,cur:null};
+var HSCH={'Al-Albani':'الألباني','Zubair Ali Zai':'زبير علي زئي','Shuaib Al Arnaut':'شعيب الأرنؤوط','Abu Ghuddah':'أبو غدة','Muhammad Muhyi Al-Din Abdul Hamid':'محمد محيي الدين عبد الحميد','Muhammad Fouad Abd al-Baqi':'محمد فؤاد عبد الباقي','Ahmad Muhammad Shakir':'أحمد محمد شاكر','Bashar Awad Maarouf':'بشار عواد معروف','Salim al-Hilali':'سليم الهلالي'};
+var HGR={'Sahih':'صحيح','Daif':'ضعيف','Hasan':'حسن','Hasan Sahih':'حسن صحيح','Sahih - Agreed Upon':'صحيح متفق عليه','Isnaad Hasan':'إسناد حسن','Isnaad Sahih':'إسناد صحيح','Sahih Muslim':'صحيح مسلم','Sahih Lighairihi':'صحيح لغيره','Sahih Isnaad':'إسناد صحيح','Daif Isnaad':'إسناد ضعيف','Sahih Bukhari':'صحيح البخاري','Very Daif':'ضعيف جدًا','Sahih - Bukhari And Muslim':'صحيح، أخرجه البخاري ومسلم','Shadh':'شاذ','Munkar':'منكر','Hasan Lighairihi':'حسن لغيره','Mawdu':'موضوع','Sahih Hadith':'حديث صحيح','Sahih Mutawatir':'صحيح متواتر','Batil':'باطل','Mursal':'مرسل','Mauquf':'موقوف','Maqtu':'مقطوع','-':'غير مذكورة'};
+var HWEAK=/da'?if|daif|weak|munkar|shadh|batil|mawdu|matruk|malool|mudtarib|munqati/i;
+var HNOT=/mauquf|mawquf|maqtu|mursal/i;
+var HSMALL=['nawawi','qudsi','dehlawi'];
+var HNAME={qudsi:'أربعون حديثًا قدسيًا'};
+function hgAr(g){
+  if(HGR[g])return HGR[g];
+  var t=String(g||'');
+  [['Very Daif','ضعيف جدًا'],["Da'if",'ضعيف'],['Daif','ضعيف'],['Sahih','صحيح'],['Hasan','حسن'],['Isnaad','إسناد'],['Sanad','سند'],['Lighairihi','لغيره'],['Agreed Upon','متفق عليه'],['Mauquf','موقوف'],['Maqtu','مقطوع'],['Mursal','مرسل'],['Shadh','شاذ'],['Munkar','منكر'],['Mawdu','موضوع'],['Batil','باطل'],['Malool','معلول'],['Mutawatir','متواتر'],['Bukhari','البخاري'],['Muslim','مسلم']].forEach(function(p){t=t.split(p[0]).join(p[1])});
+  return t;
+}
+function hgCls(g){
+  g=String(g||'');
+  if(HNOT.test(g))return 'x';
+  if(HWEAK.test(g))return 'daif';
+  if(/sahih/i.test(g))return 'sahih';
+  if(/hasan/i.test(g))return 'hasan';
+  return 'x';
+}
+function hNorm(s){return String(s||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647').replace(/\s+/g,' ').trim()}
+function hPrep(id,d){
+  var out={id:id,name:d.name||id,items:[]};
+  (d.hadiths||[]).forEach(function(h){
+    var gs=h.g||[],lines=[],best=null,bad=false,i,c;
+    for(i=0;i<gs.length;i++){
+      c=hgCls(gs[i][1]);
+      if(c==='x'){bad=true;continue}
+      lines.push({s:HSCH[gs[i][0]]||gs[i][0],g:hgAr(gs[i][1])});
+      if(!best)best=c;else if(best==='hasan'&&c==='sahih')best='sahih';
+    }
+    if(!gs.length){
+      if(id==='bukhari'){best='sahih';lines=[{s:'',g:'صحيح — أخرجه البخاري'}]}
+      else if(id==='muslim'){best='sahih';lines=[{s:'',g:'صحيح — أخرجه مسلم'}]}
+      else if(HSMALL.indexOf(id)>=0){best='cur';lines=[]}
+    }
+    if(bad||!best)return;
+    out.items.push({n:h.n,t:h.t,c:best,l:lines,z:hNorm(h.t)});
+  });
+  return out;
+}
+function hFetch(url){
+  var pre=(window.caches&&caches.match)?caches.match(url,{ignoreSearch:true}).catch(function(){return null}):Promise.resolve(null);
+  return pre.then(function(hit){
+    if(hit)return hit.json();
+    return fetch(url).then(function(r){if(!r.ok)throw new Error('http');return r.json()});
+  });
+}
+function hLoad(id){
+  if(HD.books[id])return Promise.resolve(HD.books[id]);
+  return hFetch('hadith-'+id+'.json').then(function(d){HD.books[id]=hPrep(id,d);return HD.books[id]});
+}
+function hIdx(){
+  if(HD.idx)return Promise.resolve(HD.idx);
+  return hFetch('hadith-index.json').then(function(d){HD.idx=d;return d}).catch(function(){HD.idx={books:[],total:0};return HD.idx});
+}
+function hSaved(id){
+  if(!(window.caches&&caches.open))return Promise.resolve(false);
+  return caches.open(HC).then(function(c){return c.match('hadith-'+id+'.json')}).then(function(m){return !!m}).catch(function(){return false});
+}
+function hSave(id,btn){
+  if(!(window.caches&&caches.open)){toast('المتصفح لا يدعم الحفظ');return}
+  btn.disabled=true;btn.textContent='جارٍ الحفظ…';
+  caches.open(HC).then(function(c){return c.add('hadith-'+id+'.json')}).then(function(){
+    btn.textContent='محفوظ للاستخدام دون إنترنت ✓';toast('تم حفظ الكتاب');
+  }).catch(function(){btn.disabled=false;btn.textContent='حفظ للاستخدام دون إنترنت';toast('تعذّر الحفظ')});
+}
+function hCard(it,bk){
+  var g=it.l.map(function(x){return (x.s?esc(x.s)+': ':'')+esc(arNum(x.g))}).join(' · ');
+  var badge=(it.c==='cur')?'':('<span class="hd-g '+it.c+'">'+(it.c==='sahih'?'صحيح':it.c==='hasan'?'حسن':'ضعيف')+'</span>');
+  return '<div class="card hd-c"><div class="hd-t">'+esc(it.t)+'</div>'+
+    '<div class="hd-m"><span class="hd-b">'+esc(bk.name)+' · '+arNum(it.n)+'</span>'+badge+'</div>'+
+    (g?'<div class="hd-s">'+g+'</div>':'')+'</div>';
+}
+function hCurBody(){
+  if(!DATA.hadith)return '';
+  var out='';
+  DATA.hadith.groups.forEach(function(g){
+    out+='<div class="hd-grp">'+esc(g.n)+'</div>';
+    out+=g.items.map(function(x){
+      return '<div class="hd-cur"><div class="hd-t2">'+esc(x.t)+'</div><div class="hd-s">'+arEsc(x.s)+'</div></div>'}).join('');
+  });
+  return out;
+}
 route(/^hadith$/,function(v){
-  if(!DATA.hadith){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
-  var q=window.__hdq||'';
-  function body(){
-    var out='';
-    DATA.hadith.groups.forEach(function(g){
-      var items=g.items.filter(function(x){return !q||x.t.indexOf(q)>=0||x.s.indexOf(q)>=0});
-      if(!items.length)return;
-      out+='<div class="sec-t">'+esc(g.n)+'<span>'+arNum(items.length)+'</span></div>';
-      out+=items.map(function(x){
-        return '<div class="card"><div style="font-size:15.5px;line-height:2.05;font-weight:600">'+esc(x.t)+'</div>'+
-          '<div class="small muted" style="margin-top:8px;font-weight:700">'+arEsc(x.s)+'</div></div>'}).join('');
-    });
-    return out||'<div class="empty">لا نتائج</div>';
-  }
-  v.innerHTML='<div class="sec-t">أحاديث صحيحة<span>'+arNum(DATA.hadith.count)+' حديثًا</span></div>'+
-   '<input class="search" id="hdSearch" placeholder="ابحث في الحديث أو المصدر" value="'+esc(q)+'">'+
-   '<div id="hdBody" style="margin-top:12px">'+body()+'</div>'+
-   '<div class="sec-t">المصدر<span>بدرجته</span></div>'+
-   '<div class="card small muted" style="line-height:1.95">'+arEsc(DATA.hadith.src)+'</div>';
-  $('#hdSearch').oninput=function(e){q=e.target.value;window.__hdq=q;$('#hdBody').innerHTML=body()};
+  v.innerHTML='<div class="empty">جارٍ التحميل…</div>';
+  hIdx().then(function(ix){
+    var books=(ix.books||[]);
+    function row(b){
+      var nm=HNAME[b.id]||b.name;
+      var tag=(b.id==='bukhari'||b.id==='muslim')?' · صحيح':'';
+      return '<a class="card hd-bk" href="#/hadith/'+b.id+'"><div><div class="hd-bn">'+esc(nm)+'</div>'+
+        '<div class="hd-bs">'+((b.shown!=null&&b.shown<b.count)?arNum(b.shown)+' من '+arNum(b.count):arNum(b.shown!=null?b.shown:b.count))+' حديثًا'+tag+'</div></div><span class="hd-ar">›</span></a>';
+    }
+    var big=books.filter(function(b){return HSMALL.indexOf(b.id)<0}).map(row).join('');
+    var small=books.filter(function(b){return HSMALL.indexOf(b.id)>=0}).map(row).join('');
+    v.innerHTML='<div class="sec-t">مكتبة الأحاديث<span>'+arNum(ix.shown_total||ix.total||0)+' حديثًا</span></div>'+
+      '<div class="card small muted" style="line-height:1.95;margin-bottom:14px">كل حديث يظهر باسم كتابه ورقمه ودرجته ومن حكم بها. الكتب تُحمَّل عند فتحها، ويمكنك حفظ أي كتاب لقراءته دون إنترنت.</div>'+
+      big+
+      '<div class="sec-t">مجموعات صغيرة</div>'+
+      '<div class="card small muted" style="line-height:1.95;margin-bottom:12px">مجموعة منتقاة، والدرجة مذكورة حيث وردت في أصل الكتاب.</div>'+
+      small+
+      '<div class="sec-t">مختارات</div>'+
+      '<div class="card"><div class="hd-bn">مختارات سريعة</div><div class="hd-bs">'+arNum((DATA.hadith&&DATA.hadith.count)||0)+' حديثًا</div>'+
+      '<button class="btn" id="hdCurBtn" style="margin-top:12px">عرض المختارات</button><div id="hdCur" class="hidden" style="margin-top:12px">'+hCurBody()+'</div></div>'+
+      '<div class="sec-t">المصدر</div>'+
+      '<div class="card small muted" style="line-height:1.95">'+arEsc((DATA.hadith&&DATA.hadith.src)||'')+'</div>';
+    var cb=$('#hdCurBtn');
+    if(cb)cb.onclick=function(){var el=$('#hdCur');el.classList.toggle('hidden');cb.textContent=el.classList.contains('hidden')?'عرض المختارات':'إخفاء'};
+  });
 });
+route(/^hadith\/([a-z]+)$/,function(v,m){
+  var id=m[1];
+  HD.cur=id;HD.q='';HD.g='all';HD.shown=24;
+  v.innerHTML='<div class="empty">جارٍ تحميل الكتاب…</div>';
+  hLoad(id).then(function(bk){
+    if(HD.cur!==id)return;
+    drawBook(v,bk);
+  }).catch(function(){
+    if(HD.cur!==id)return;
+    v.innerHTML='<div class="empty">تعذّر تحميل الكتاب. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.</div>';
+  });
+});
+function hList(bk){
+  var q=hNorm(HD.q),out=[],i,it;
+  for(i=0;i<bk.items.length;i++){
+    it=bk.items[i];
+    if(HD.g!=='all'&&it.c!==HD.g)continue;
+    if(q&&it.z.indexOf(q)<0)continue;
+    out.push(it);
+  }
+  return out;
+}
+function drawBook(v,bk){
+  var chips=[['all','الكل'],['sahih','صحيح'],['hasan','حسن'],['daif','ضعيف']];
+  v.innerHTML='<div class="row" style="gap:10px;margin-bottom:6px"><a class="btn" href="#/hadith" style="padding:8px 14px">‹ المكتبة</a></div>'+
+    '<div class="sec-t">'+esc(bk.name)+'<span>'+arNum(bk.items.length)+' حديثًا</span></div>'+
+    '<input class="search" id="hdQ" placeholder="ابحث في نص الحديث">'+
+    '<div class="chips" id="hdChips" style="margin-top:10px">'+chips.map(function(c){
+      return '<button class="chip'+(HD.g===c[0]?' on':'')+'" data-g="'+c[0]+'">'+c[1]+'</button>'}).join('')+'</div>'+
+    '<div class="small muted" id="hdCount" style="margin:12px 2px 8px;font-weight:700"></div>'+
+    '<div id="hdList"></div>'+
+    '<div id="hdMore"></div>'+
+    '<div style="margin-top:16px"><button class="btn" id="hdSave">حفظ للاستخدام دون إنترنت</button></div>';
+  var list=$('#hdList'),more=$('#hdMore'),cnt=$('#hdCount'),saveBtn=$('#hdSave');
+  var cur=[];
+  function paint(reset){
+    cur=hList(bk);
+    if(reset)list.innerHTML='';
+    var end=Math.min(HD.shown,cur.length);
+    var start=reset?0:list.children.length;
+    var html='';
+    for(var i=start;i<end;i++)html+=hCard(cur[i],bk);
+    if(html)list.insertAdjacentHTML('beforeend',html);
+    cnt.textContent='عرض '+arNum(end)+' من '+arNum(cur.length)+' حديثًا';
+    more.innerHTML=(end<cur.length)?'<button class="btn" id="hdMoreBtn" style="width:100%;margin-top:6px">المزيد</button>':'';
+    var mb=$('#hdMoreBtn');
+    if(mb)mb.onclick=function(){HD.shown+=24;paint(false)};
+  }
+  paint(true);
+  $('#hdQ').oninput=function(e){HD.q=e.target.value;HD.shown=24;paint(true)};
+  $$('#hdChips .chip').forEach(function(b){
+    b.onclick=function(){
+      HD.g=b.getAttribute('data-g');HD.shown=24;
+      $$('#hdChips .chip').forEach(function(x){x.classList.toggle('on',x===b)});
+      paint(true);
+    };
+  });
+  hSaved(bk.id).then(function(y){if(y&&saveBtn){saveBtn.textContent='محفوظ للاستخدام دون إنترنت ✓';saveBtn.disabled=true}});
+  if(saveBtn)saveBtn.onclick=function(){hSave(bk.id,saveBtn)};
+}
 
 route(/^ramadan$/,function(v){
   var today=new Date(),h=hijri(today),t=todayTimes(0);
