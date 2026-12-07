@@ -116,11 +116,31 @@ function nextPrayer(){
 /* ---------- hijri ---------- */
 var HIJRI_CACHE={};
 var HMONTHS=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+var UMQ={"1446":["2024-07-07","2024-08-05","2024-09-04","2024-10-04","2024-11-03","2024-12-02","2025-01-01","2025-01-31","2025-03-01","2025-03-30","2025-04-29","2025-05-28"],"1447":["2025-06-26","2025-07-26","2025-08-24","2025-09-23","2025-10-23","2025-11-22","2025-12-21","2026-01-20","2026-02-18","2026-03-20","2026-04-18","2026-05-18"],"1448":["2026-06-16","2026-07-15","2026-08-14","2026-09-12","2026-10-12","2026-11-11","2026-12-10","2027-01-09","2027-02-08","2027-03-09","2027-04-08","2027-05-07"],"1449":["2027-06-06","2027-07-05","2027-08-03","2027-09-02","2027-10-01","2027-10-31","2027-11-29","2027-12-29","2028-01-28","2028-02-26","2028-03-27","2028-04-26"],"1450":["2028-05-25","2028-06-24","2028-07-23","2028-08-22","2028-09-20","2028-10-19","2028-11-18","2028-12-17","2029-01-16","2029-02-14","2029-03-16","2029-04-15"]};
+/* Umm al-Qura month starts, source: api.aladhan.com */
+function umqStart(y,m){var r=(UMQ[y]||[])[m-1];if(!r)return null;var p=r.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function umqDate(y,m,d){var s=umqStart(y,m);if(!s)return null;if(d>1)s=new Date(s.getFullYear(),s.getMonth(),s.getDate()+d-1);return s}
+function todayMid(){var t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())}
+function daysUntil(dt){if(!dt)return -1;return Math.round((dt-todayMid())/86400000)}
+function nextHijriDate(m,d){var t=todayMid();for(var y=1446;y<=1450;y++){var dt=umqDate(y,m,d);if(dt&&dt.getTime()>=t.getTime())return dt}return null}
+function hijriFromTable(date){
+  var t=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+  for(var y=1450;y>=1446;y--){
+    var s=umqStart(y,1); if(!s||t<s)continue;
+    var mo=0;
+    for(var m=1;m<=12;m++){var ms=umqStart(y,m); if(ms&&ms<=t)mo=m}
+    if(!mo)continue;
+    var st=umqStart(y,mo);
+    return {d:Math.round((t-st)/86400000)+1,m:mo,y:y};
+  }
+  return null;
+}
 function hijri(date){
   var key=date.getFullYear()+'-'+date.getMonth()+'-'+date.getDate();
   if(HIJRI_CACHE[key])return HIJRI_CACHE[key];
   var d=new Date(date.getFullYear(),date.getMonth(),date.getDate(),12,0,0);
-  var out={d:0,m:1,y:0};
+  var out=hijriFromTable(date)||{d:0,m:1,y:0};
+  if(out.d){ out.name=HMONTHS[(out.m-1+12)%12]; HIJRI_CACHE[key]=out; return out; }
   try{
     var f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});
     var parts=f.formatToParts(d),o={};
@@ -987,13 +1007,8 @@ route(/^ramadan$/,function(v){
   var today=new Date(),h=hijri(today),t=todayTimes(0);
   function daysToRamadan(){
     if(h.m===9)return 0;
-    var d=new Date(today.getTime());
-    for(var i=1;i<=400;i++){
-      d.setDate(d.getDate()+1);
-      var hh=hijri(d);
-      if(hh.m===9&&hh.d===1)return i;
-    }
-    return -1;
+    var dt=nextHijriDate(9,1);
+    return dt?Math.max(1,daysUntil(dt)):-1;
   }
   var left=daysToRamadan();
   var countLine = h.m===9 ? ('اليوم ' + arNum(h.d) + ' من رمضان ' + arNum(h.y) + ' هـ') : (left>0? ('باقي ' + arNum(left) + ' يومًا على رمضان ' + arNum(h.m>9? (h.y+1) : h.y) + ' هـ') : '');
@@ -1001,6 +1016,18 @@ route(/^ramadan$/,function(v){
    '<div class="card hero grad"><div class="lbl">'+(h.m===9?'الشهر الكريم':'العد التنازلي')+'</div>'+
      '<div class="next" style="font-size:'+(h.m===9?'30px':'27px')+'">'+(h.m===9?('رمضان '+arNum(h.y)+' هـ'):(left>0?arNum(left)+' يومًا':'—'))+'</div>'+
      '<div class="at">'+(h.m===9?'تقبّل الله صيامك':'حتى أول يوم من رمضان')+'</div></div>'+
+   '<div class="sec-t">العد التنازلي<span>أم القرى</span></div>'+
+   '<div class="card">'+[
+     ['رمضان ١٤٤٨',nextHijriDate(9,1),'١ رمضان'],
+     ['عيد الفطر',nextHijriDate(10,1),'١ شوال'],
+     ['عيد الأضحى',nextHijriDate(12,10),'١٠ ذو الحجة'],
+     ['رأس السنة الهجرية',nextHijriDate(1,1),'١ محرم']
+   ].map(function(x){
+     var n=daysUntil(x[1]);
+     return '<div class="row" style="justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><div><div style="font-weight:700">'+x[0]+'</div>'+
+       '<div class="small muted">'+x[2]+(x[1]?(' · '+arNum(x[1].getDate())+' '+GMONTHS[x[1].getMonth()]+' '+arNum(x[1].getFullYear())):'')+'</div></div>'+
+       '<div style="font-weight:800;color:var(--accent2)">'+(n===0?'اليوم':(n>0?arNum(n)+' يومًا':'—'))+'</div></div>'}).join('')+
+     '<div class="small muted" style="margin-top:10px;line-height:1.8">التواريخ من تقويم أم القرى (١ رمضان ١٤٤٨ = ٨ فبراير ٢٠٢٧).</div></div>'+
    '<div class="sec-t">صيام اليوم<span>'+esc(S.city)+'</span></div>'+
    '<div class="card"><div class="row" style="justify-content:space-between"><div><div class="small muted">الإمساك (الفجر)</div>'+
      '<div style="font-size:22px;font-weight:800">'+hm(t.fajr)+'</div></div>'+
@@ -1220,7 +1247,7 @@ route(/^settings$/,function(v){
    'صاحب التطبيق: علي خلف — مسلم يحب أن ينفع الناس بما تعلّم.<br>'+
    'إن انتفعت بنُور فادعُ لصاحبه ولوالديه، وللمسلمين أجمعين.<br><br>'+
    '© 2026 علي خلف — جميع الحقوق محفوظة ali<br>'+
-   '<span style="opacity:.7">الإصدار 137 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
+   '<span style="opacity:.7">الإصدار 138 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
