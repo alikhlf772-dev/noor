@@ -197,13 +197,13 @@ function showAdhan(name,timeStr){
 /* ---------- data ---------- */
 var DATA={quran:null,adhkar:null,stories:null,duas:null,names:null,hadith:null,occ:null,prophet:null,ayah:null,quiz:null,quizShard:null,quizTries:0};
 function loadOne(n){
-  return fetch((n==='occ'?'occasions':n)+'.json?v=143').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
+  return fetch((n==='occ'?'occasions':n)+'.json?v=144').then(function(r){return r.json()}).then(function(j){DATA[n]=j}).catch(function(){});
 }
 function loadShard(cb){
   var sh=(DATA.quiz&&DATA.quiz.shards)||[];
   if(!sh.length){cb&&cb();return}
   var pick=sh[Math.floor(Math.random()*sh.length)];
-  fetch(pick+'?v=143').then(function(r){return r.json()}).then(function(j){DATA.quizShard={name:pick,q:j.q||[]}})
+  fetch(pick+'?v=144').then(function(r){return r.json()}).then(function(j){DATA.quizShard={name:pick,q:j.q||[]}})
     .catch(function(){DATA.quizShard={name:pick,q:[]}}).then(function(){cb&&cb()});
 }
 function ensure(n){
