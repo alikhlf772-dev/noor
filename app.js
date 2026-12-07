@@ -7,7 +7,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
 function preMin(){return (S.preMin==null)?(S.pre5===false?0:5):(S.preMin|0)}
-var APPVER='196';
+var APPVER='197';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -1567,6 +1567,7 @@ function renderNativeDiag(el){
   h+='• آخر مرة وصل تنبيه: '+(d.lastFiredAt?esc(fmtClock(d.lastFiredAt)+(d.lastFiredName?' — '+d.lastFiredName:'')):'ولا مرة');
   if(d.lastScreenAt!==undefined)h+='<br>• آخر مرة فتحت شاشة الأذان: '+(d.lastScreenAt?esc(fmtClock(d.lastScreenAt)):'ولا مرة');
   if(d.lastScreenAt&&d.lastScreenPath==='fallback')h+=' (اتفتحت بالمسار الاحتياطي «الظهور فوق التطبيقات» بعد ما النظام رفض الشاشة الكاملة)';
+  if(d.lastScreenAt&&d.lastScreenPath==='overlay')h+=' (بشاشة فوق التطبيقات من الخدمة نفسها)';
   if(d.fbOverlay!==undefined)h+='<br>• الظهور فوق التطبيقات وقت الأذان: '+(d.fbOverlay?'كان مسموح':'كان مقفول');
   if(d.fbAttempted)h+='<br>• حاولنا نفتح الشاشة بالمسار الاحتياطي ('+(d.fbVia==='alarmclock'?'منبه من النظام':'أمر مباشر')+')';
   if(d.lastScreenErr)h+=' · خطأ: '+esc(d.lastScreenErr);
@@ -1615,7 +1616,9 @@ route(/^settings$/,function(v){
          '<div class="small muted">'+x[2]+'</div></div><div class="switch'+(S[x[0]]?' on':'')+'" data-nk="'+x[0]+'"></div></div>'}).join('')+
      '<div class="small muted" style="margin-top:10px;line-height:1.8">أصوات التنبيه من أصوات الجهاز نفسه (تحويل النص إلى كلام)، فقد تختلف من هاتف لآخر.</div>'+
      '<button class="btn" id="adhanTest" style="width:100%;margin-top:12px">'+ic('play')+' تجربة صوت الأذان</button>'+
-     (window.NoorNative?'<button class="btn" id="alarmTest" style="width:100%;margin-top:10px">'+ic('bell')+' اختبر المنبه بعد دقيقتين — أغلق التطبيق وانتظر</button><div class="small muted" style="margin-top:6px">جرّبها وأنت فاتح تطبيق تاني أو الشاشة مقفولة — ده أصعب اختبار، ولو الشاشة فتحت يبقى الإعداد سليم.</div><div class="small muted" id="nativeStatus" style="margin-top:10px;line-height:1.9"></div>':'')+
+     (window.NoorNative?'<button class="btn" id="alarmTest" style="width:100%;margin-top:10px">'+ic('bell')+' اختبر المنبه بعد دقيقتين — أغلق التطبيق وانتظر</button>'+
+     '<button class="btn" id="preTest" style="width:100%;margin-top:8px">'+ic('bell')+' اختبر تنبيه «اقترب وقت الصلاة» بعد دقيقتين</button>'+
+     '<div class="small muted" style="margin-top:6px">جرّبها وأنت فاتح تطبيق تاني أو الشاشة مقفولة — ده أصعب اختبار، ولو الشاشة فتحت يبقى الإعداد سليم.</div><div class="small muted" id="nativeStatus" style="margin-top:10px;line-height:1.9"></div>':'')+
      (window.NoorNative
        ?'<button class="btn" id="setupBtn" style="width:100%;margin-top:14px">'+ic('bell')+' تشغيل نور صح — الإذونات والتشغيل التلقائي</button>'
        :'<div class="row" style="margin-top:14px"><div style="flex:1"><div style="font-weight:800">إشعارات النظام</div>'+
@@ -1712,6 +1715,11 @@ route(/^settings$/,function(v){
   var _atb=$('#alarmTest'); if(_atb)_atb.onclick=function(){
     var r=null;try{r=NoorNative.testAlarm(2)}catch(e){toast('تعذر ضبط المنبه');return}
     toast(alarmTestMsg(r));
+  };
+  var _ptb=$('#preTest'); if(_ptb)_ptb.onclick=function(){
+    var r=null;try{r=NoorNative.testPre(2)}catch(e){toast('تعذر ضبط التنبيه');return}
+    if(r&&r.indexOf('ok:')===0)toast('اتظبط تنبيه اقتراب الصلاة بعد دقيقتين — سيب التطبيق وانتظر');
+    else toast('تعذر ضبط التنبيه ('+String(r||'').replace('err:','')+')');
   };
   var _ns=$('#nativeStatus'); if(_ns&&window.NoorNative){renderNativeDiag(_ns);_ns.onclick=function(){renderNativeDiag(_ns)};}
   var _stb=$('#setupBtn'); if(_stb)_stb.onclick=function(){try{NoorNative.setup()}catch(e){}};
