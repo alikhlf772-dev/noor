@@ -392,7 +392,7 @@ route(/^$/,function(v){
   var g1=[['prayer','clock','المواقيت'],['adhan','mosque','الأذان'],['qibla','compass','القبلة'],['calendar','cal','التقويم']];
   var g2=[['tasbih','beads','السبحة'],['adhkar','star','الأذكار'],['duas','dua','الأدعية'],['salawat','heart','الصلاة على النبي']];
   var g3=[['stories/seerah','book','السيرة'],['stories','stories','القصص'],['prophet','card','النبي ﷺ'],['friday','sun','الجمعة']];
-  var g4=[['names','moon','أسماء الله'],['hadith','star','الأحاديث'],['quiz','quiz','فكر وجاوب']];
+  var g4=[['names','moon','أسماء الله'],['hadith','star','الأحاديث'],['ramadan','sun','رمضان والعيد'],['quiz','quiz','فكر وجاوب']];
   var tg=function(a,cls){return '<div class="tiles'+(cls?' '+cls:'')+'">'+a.map(function(x){return '<a class="tile" href="#/'+x[0]+'">'+ic(x[1])+'<span>'+x[2]+'</span></a>'}).join('')+'</div>'};
   v.innerHTML=
   '<div class="nowbar"><div class="nb-clock" id="liveclock">'+clock12(today)+'</div>'+
@@ -414,7 +414,7 @@ route(/^$/,function(v){
   '<div class="sec-t">الوقت والعبادة<span>مواقيت وأذان وقبلة وتقويم</span></div>'+tg(g1)+
   '<div class="sec-t">الذكر والدعاء<span>سبحة وأذكار وأدعية وصلاة على النبي</span></div>'+tg(g2)+
   '<div class="sec-t">السيرة والقصص<span>سيرة النبي ﷺ وأصحابه والأنبياء</span></div>'+tg(g3)+
-  '<div class="sec-t">الأسماء والحديث<span>أسماء الله وأحاديث صحيحة وبنك أسئلة</span></div>'+tg(g4,'three')+
+  '<div class="sec-t">الأسماء والحديث<span>أسماء الله وأحاديث صحيحة وبنك أسئلة</span></div>'+tg(g4)+
   (occ.length?'<div class="sec-t">مناسبات اليوم</div>'+occ.map(function(o){
      return '<div class="card" style="margin-bottom:10px"><div style="font-weight:800">'+esc(o.t)+'</div><div class="small muted" style="margin-top:4px">'+esc(o.x)+'</div></div>'}).join('')+
      '<div class="small muted" style="margin:-2px 2px 6px;line-height:1.8;opacity:.8">المصدر: صحيح البخاري وصحيح مسلم في فضل الأيام، ولطائف المعارف لابن رجب</div>':'')+
@@ -904,6 +904,60 @@ route(/^hadith$/,function(v){
   $('#hdSearch').oninput=function(e){q=e.target.value;window.__hdq=q;$('#hdBody').innerHTML=body()};
 });
 
+route(/^ramadan$/,function(v){
+  var today=new Date(),h=hijri(today),t=todayTimes(0);
+  function daysToRamadan(){
+    if(h.m===9)return 0;
+    var d=new Date(today.getTime());
+    for(var i=1;i<=400;i++){
+      d.setDate(d.getDate()+1);
+      var hh=hijri(d);
+      if(hh.m===9&&hh.d===1)return i;
+    }
+    return -1;
+  }
+  var left=daysToRamadan();
+  var countLine = h.m===9 ? ('اليوم ' + h.d + ' من رمضان ' + h.y + ' هـ') : (left>0? ('باقي ' + left + ' يومًا على رمضان ' + (h.m>9? (h.y+1) : h.y) + ' هـ') : '');
+  v.innerHTML='<div class="sec-t">رمضان والعيد<span>'+esc(countLine)+'</span></div>'+
+   '<div class="card hero grad"><div class="lbl">'+(h.m===9?'الشهر الكريم':'العد التنازلي')+'</div>'+
+     '<div class="next" style="font-size:'+(h.m===9?'30px':'27px')+'">'+(h.m===9?('رمضان '+h.y+' هـ'):(left>0?left+' يومًا':'—'))+'</div>'+
+     '<div class="at">'+(h.m===9?'تقبّل الله صيامك':'حتى أول يوم من رمضان')+'</div></div>'+
+   '<div class="sec-t">صيام اليوم<span>'+esc(S.city)+'</span></div>'+
+   '<div class="card"><div class="row" style="justify-content:space-between"><div><div class="small muted">الإمساك (الفجر)</div>'+
+     '<div style="font-size:22px;font-weight:800">'+hm(t.fajr)+'</div></div>'+
+     '<div style="text-align:left"><div class="small muted">الإفطار (المغرب)</div>'+
+     '<div style="font-size:22px;font-weight:800;color:var(--accent2)">'+hm(t.maghrib)+'</div></div></div>'+
+     '<div class="small muted" style="margin-top:10px;line-height:1.8">مواقيت محسوبة على جهازك بنفس طريقة المواقيت، وتُحدَّث تلقائيًا كل يوم.</div></div>'+
+   '<div class="sec-t">فضل رمضان<span>من الصحيحين</span></div>'+
+   '<div class="list">'+[
+     ['الصيام','«من صام رمضان إيمانًا واحتسابًا غُفر له ما تقدم من ذنبه» · رواه البخاري ومسلم'],
+     ['قيامه','«من قام رمضان إيمانًا واحتسابًا غُفر له ما تقدم من ذنبه» · رواه البخاري ومسلم'],
+     ['الصيام جُنّة','«الصيام جُنّة، فإذا كان يوم صوم أحدكم فلا يرفث ولا يصخب» · رواه البخاري ومسلم'],
+     ['باب الريان','«إن في الجنة بابًا يُقال له الريان، يدخل منه الصائمون يوم القيامة» · رواه البخاري ومسلم'],
+     ['ليلة القدر','«من قام ليلة القدر إيمانًا واحتسابًا غُفر له ما تقدم من ذنبه» · رواه البخاري ومسلم']
+   ].map(function(x){return '<div class="item" style="align-items:flex-start"><div style="flex:1"><div class="ttl">'+esc(x[0])+'</div>'+
+     '<div class="sub" style="margin-top:3px;line-height:1.85">'+esc(x[1])+'</div></div></div>'}).join('')+'</div>'+
+   '<div class="sec-t">أحكام الصيام<span>بمراجعها</span></div>'+
+   '<div class="card small muted" style="line-height:1.95">'+
+     'الصيام من طلوع الفجر الثاني إلى غروب الشمس: «وَكُلُوا وَاشْرَبُوا حَتَّىٰ يَتَبَيَّنَ لَكُمُ الْخَيْطُ الْأَبْيَضُ مِنَ الْخَيْطِ الْأَسْوَدِ مِنَ الْفَجْرِ» (البقرة: 187).<br><br>'+
+     'من رخص الإفطار: المرض والسفر مع القضاء؛ قال تعالى: «فَمَن كَانَ مِنكُم مَّرِيضًا أَوْ عَلَىٰ سَفَرٍ فَعِدَّةٌ مِّنْ أَيَّامٍ أُخَرَ» (البقرة: 184). والحائض تقضي الصيام لا الصلاة، وهو متفق عليه بين أهل العلم.<br><br>'+
+     'المفطرات: الأكل والشرب والجماع عمدًا في نهار رمضان. ومن أكل أو شرب ناسيًا أتمّ صومه، لحديث: «من نسي وهو صائم فأكل أو شرب فليتم صومه، فإنما أطعمه الله وسقاه» · رواه البخاري ومسلم.'+
+   '</div>'+
+   '<div class="sec-t">دعاء الإفطار<span>روايات وأسانيد</span></div>'+
+   '<div class="card"><div style="font-size:16px;line-height:2;font-weight:600">ذهب الظمأ وابتلّت العروق وثبت الأجر إن شاء الله</div>'+
+     '<div class="small muted" style="margin-top:8px;line-height:1.85">رواه أبو داود، وحسّنه بعض أهل العلم وضعّفه آخرون. ومن الثابت عند الفطر: «اللهم إني لك صمت وعلى رزقك أفطرت» · رواه أبو داود، وحسّنه بعض أهل العلم.</div></div>'+
+   '<div class="sec-t">ليلة القدر<span>العشر الأواخر</span></div>'+
+   '<div class="card small muted" style="line-height:1.95">'+
+     'قال تعالى: «إِنَّا أَنزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ» (القدر: 1). وقال النبي ﷺ: «تحرّوا ليلة القدر في العشر الأواخر من رمضان» · رواه البخاري ومسلم.<br><br>'+
+     'وقال ﷺ: «من قام ليلة القدر إيمانًا واحتسابًا غُفر له ما تقدم من ذنبه» · رواه البخاري ومسلم. ودعاؤها: «اللهم إنك عفو تحب العفو فاعف عني» · رواه الترمذي وقال: حسن صحيح.'+
+   '</div>'+
+   '<div class="sec-t">تكبيرات العيد<span>عن الصحابة</span></div>'+
+   '<div class="card"><div style="font-family:AmiriQuran,serif;font-size:21px;line-height:2.2;text-align:center">'+
+     'الله أكبر، الله أكبر، لا إله إلا الله، والله أكبر، الله أكبر، ولله الحمد</div>'+
+     '<div class="small muted" style="margin-top:10px;line-height:1.85">صيغة التكبير مروية عن الصحابة، ومنها ما رُوي عن ابن مسعود وابن عباس رضي الله عنهم. ليست حديثًا مرفوعًا إلى النبي ﷺ بلفظها.</div></div>'+
+   '<div class="card small muted" style="margin-top:12px;line-height:1.9">صلاة العيد ركعتان تُصلّى بعد ارتفاع الشمس، ويُسنّ التكبير من غروب ليلة العيد إلى الصلاة. وهذا القدر متفق عليه بين أهل العلم.</div>';
+});
+
 /* ---------- friday ---------- */
 route(/^friday$/,function(v){
   var t=todayTimes(0);
@@ -1042,7 +1096,7 @@ route(/^settings$/,function(v){
    'صاحب التطبيق: علي خلف — مسلم يحب أن ينفع الناس بما تعلّم.<br>'+
    'إن انتفعت بنُور فادعُ لصاحبه ولوالديه، وللمسلمين أجمعين.<br><br>'+
    '© 2026 علي خلف — جميع الحقوق محفوظة ali<br>'+
-   '<span style="opacity:.7">الإصدار 127 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
+   '<span style="opacity:.7">الإصدار 128 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
