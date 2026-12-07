@@ -727,7 +727,22 @@ route(/^quran$/,function(v){
     $('#bulkGo').onclick=function(){closeSheet();bulkStart()};
   };
   countSaved().then(function(c){var e=document.getElementById('dlStat');if(e)e.textContent=c+' سورة محفوظة على جهازك'});
-  $('#btnLast').onclick=function(){var l=store.get('lastSurah',1);go('#/quran/'+l)};
+  $('#btnLast').onclick=function(){
+    var mk=store.get('quranMark',null);
+    if(mk&&mk.n)go('#/quran/'+mk.n);else go('#/quran/'+store.get('lastSurah',1));
+  };
+  (function(){
+    var mk=store.get('quranMark',null);
+    if(!mk||!mk.n||!DATA.quran)return;
+    var su=DATA.quran.surahs[mk.n-1];
+    if(!su)return;
+    var card=document.createElement('a');
+    card.className='card';card.href='#/quran/'+mk.n;card.style.cssText='display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px 16px';
+    card.innerHTML='<div style="flex:1"><div style="font-weight:800">متابعة القراءة</div>'+
+      '<div class="small muted">سورة '+esc(su.name)+' · الآية '+mk.i+'</div></div><div class="end">'+ic('chevL')+'</div>';
+    var anchor=document.getElementById('dlStat');
+    if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(card,anchor.nextSibling);
+  })();
 });
 route(/^quran\/(\d+)$/,function(v,m){
   var n=parseInt(m[1],10);
@@ -741,10 +756,38 @@ route(/^quran\/(\d+)$/,function(v,m){
    '<div class="small muted">'+s.type+' · '+s.count+' آية</div></div>'+
    (n!==1&&n!==9?'<div class="basmala">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>':'')+
    '<div id="ayat">'+s.ayat.map(function(a,i){
-     return '<div class="ayah">'+esc(a)+'<span class="no">'+(i+1)+'</span></div>'}).join('')+'</div>'+
+     return '<div class="ayah" data-i="'+(i+1)+'">'+esc(a)+'<span class="no">'+(i+1)+'</span>'+
+       '<button class="ay-cp" data-i="'+(i+1)+'" aria-label="نسخ الآية">'+ic('share')+'</button></div>'}).join('')+'</div>'+
    (surahSrc(n).fb?'<div class="card small muted" style="margin-top:0;margin-bottom:14px">تلاوة هذه السورة غير متوفرة بصوت '+esc(surahSrc(n).owner)+'، وتُشغّل تلقائياً بصوت '+esc(surahSrc(n).rec)+'.</div>':'')+
-   '<div class="card small muted" style="margin-top:14px;line-height:1.9">نص المصحف برواية حفص عن عاصم (الرسم العثماني) من مشروع تنزيل. التلاوة تُبثّ من mp3quran وتُحفظ على جهازك عند التحميل لتعمل بدون إنترنت.</div>';
+   '<div class="card small muted" style="margin-top:14px;line-height:1.9">اضغط على أي آية لحفظ موضعك، وزر المشاركة ينسخ الآية مع اسمها ورقمها. النص برواية حفص عن عاصم (الرسم العثماني) من مشروع تنزيل، والتلاوة من mp3quran وتُحفظ على جهازك عند التحميل لتعمل بدون إنترنت.</div>';
   renderPlayer();
+  var mk=store.get('quranMark',null);
+  $$('#ayat .ayah').forEach(function(el){
+    var i=parseInt(el.getAttribute('data-i'),10);
+    if(mk&&mk.n===n&&mk.i===i)el.classList.add('mk');
+    el.onclick=function(e){
+      if(e.target.closest&&e.target.closest('.ay-cp'))return;
+      store.set('quranMark',{n:n,i:i,ts:Date.now()});
+      $$('#ayat .ayah.mk').forEach(function(x){x.classList.remove('mk')});
+      el.classList.add('mk');
+      toast('حُفظ موضعك: سورة '+s.name+' · آية '+i);
+    };
+  });
+  $$('#ayat .ay-cp').forEach(function(b){
+    b.onclick=function(e){
+      e.stopPropagation();
+      var i=parseInt(b.getAttribute('data-i'),10),txt=s.ayat[i-1]||'';
+      var full='"'+txt+'"\n(سورة '+s.name+' · آية '+i+')';
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(full).then(function(){toast('تم نسخ الآية')},function(){toast('تعذر النسخ')})}
+        else{var ta=document.createElement('textarea');ta.value=full;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('تم نسخ الآية')}
+      }catch(err){toast('تعذر النسخ')}
+    };
+  });
+  if(mk&&mk.n===n){
+    var tgt=document.querySelector('#ayat .ayah[data-i="'+mk.i+'"]');
+    if(tgt)setTimeout(function(){try{tgt.scrollIntoView({block:'center',behavior:'smooth'})}catch(e2){}},120);
+  }
 });
 
 /* ---------- stories ---------- */
@@ -1149,7 +1192,7 @@ route(/^settings$/,function(v){
    'صاحب التطبيق: علي خلف — مسلم يحب أن ينفع الناس بما تعلّم.<br>'+
    'إن انتفعت بنُور فادعُ لصاحبه ولوالديه، وللمسلمين أجمعين.<br><br>'+
    '© 2026 علي خلف — جميع الحقوق محفوظة ali<br>'+
-   '<span style="opacity:.7">الإصدار 130 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
+   '<span style="opacity:.7">الإصدار 131 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});

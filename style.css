@@ -476,3 +476,11 @@ body[data-theme="multi"]{--bg:#06050f;--bg2:#150d2b;--txt:#f2eeff;--muted:#a99cd
 .tap .dh{position:absolute;top:44px;left:0;right:0;text-align:center;font-family:AmiriQuran,serif;font-size:17px;color:var(--muted);padding:0 16px;line-height:1.6}
 .r .iq{white-space:nowrap}
 .tiles.three{grid-template-columns:repeat(3,1fr)}
+/* quran ayah bookmark + copy */
+.ayah{position:relative}
+.ayah.mk{background:rgba(var(--accent-rgb),.10);border-radius:14px;box-shadow:inset 3px 0 0 var(--accent)}
+.ay-cp{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:9px;
+  background:var(--card2);border:1px solid var(--line);color:var(--muted);opacity:.7;vertical-align:middle;margin:0 6px}
+.ayah{padding-bottom:4px}
+.ay-cp svg{width:15px;height:15px}
+.ay-cp:active{transform:scale(.94)}
