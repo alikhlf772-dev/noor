@@ -6,7 +6,7 @@ var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelect
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
-var APPVER='153';
+var APPVER='154';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -325,7 +325,13 @@ var RECITERS={
  maher:{n:'ماهر المعيقلي',s:'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/',miss:[]},
  basit:{n:'عبد الباسط عبد الصمد',s:'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/',miss:[]},
  yasser:{n:'ياسر الدوسري',s:'https://cdn.mp3quran.net/audio/yasser-dosari/r1/',miss:[]},
- afasy:{n:'مشاري راشد العفاسي',s:'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/',miss:[]}
+ afasy:{n:'مشاري راشد العفاسي',s:'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/',miss:[]},
+ ajmi:{n:'أحمد بن علي العجمي',s:'https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/',miss:[]},
+ ghamdi:{n:'سعد الغامدي',s:'https://cdn.mp3quran.net/audio/saad-ghamdi/r1/',miss:[]},
+ shuraim:{n:'سعود الشريم',s:'https://cdn.mp3quran.net/audio/saud-shuraim/r1/',miss:[]},
+ jalil:{n:'خالد الجليل',s:'https://cdn.mp3quran.net/audio/khalid-jalil/r1/',miss:[]},
+ ayyub:{n:'محمد أيوب',s:'https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/',miss:[]},
+ abkar:{n:'إدريس أبكر',s:'https://cdn.mp3quran.net/audio/idrees-abkar/r1/',miss:[]}
 };
 var FB_REC='maher';
 var PLAY={surah:0,playing:false,audio:null};
