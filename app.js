@@ -6,7 +6,7 @@ var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelect
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function arNum(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
 function arEsc(s){return esc(arNum(s==null?'':s))}
-var APPVER='173';
+var APPVER='174';
 function ayahLabel(n){
   if(n===1)return 'آية واحدة';
   if(n===2)return 'آيتان';
@@ -975,6 +975,17 @@ route(/^stories\/([a-z]+)\/([^\/]+)\/(\d+)$/,function(v,m){
   if($('#chEnd'))$('#chEnd').onclick=function(){toast('تمّت القصة كاملة');go('#/stories/'+c.id+'/'+it.id)};
 });
 
+function seeMore(it){
+  if(!it||!it.see||!it.see.length)return '';
+  var links=it.see.map(function(k){
+    var p=k.split('/'),c=findStoryCat(p[0]); if(!c)return '';
+    var x=c.items.filter(function(y){return y.id===p[1]})[0]; if(!x)return '';
+    return '<a class="item" href="#/stories/'+c.id+'/'+x.id+'"><div style="flex:1"><div class="ttl">'+esc(x.t)+'</div><div class="sub">'+esc(c.t)+'</div></div><div class="end">'+ic('chevL')+'</div></a>';
+  }).join('');
+  if(!links)return '';
+  return '<div class="sec-t">شوف كمان</div><div class="list">'+links+'</div>';
+}
+
 route(/^stories\/([a-z]+)\/(.+)$/,function(v,m){
   var c=findStoryCat(m[1]);if(!c){v.innerHTML=nf('غير موجود');return}
   var it=c.items.filter(function(x){return x.id===m[2]})[0];
@@ -995,7 +1006,7 @@ route(/^stories\/([a-z]+)\/(.+)$/,function(v,m){
      '<a class="btn primary" href="#/stories/'+c.id+'/'+it.id+'/'+p.c+'" style="display:block;text-align:center;margin:14px 0 16px">'+(done?'متابعة القراءة من الجزء '+arNum(p.c+1):'ابدأ القراءة من الجزء الأول')+'</a>'+
      ((it.v||[]).length?'<div class="sec-t">آيات القصة</div>':'')+
      (it.v||[]).map(function(x){return '<div class="vblock"><div class="vt">'+esc(x.t)+'</div><div class="vr">'+arEsc(x.r)+'</div></div>'}).join('')+
-     '<div class="small muted" style="margin-top:14px">المصدر: '+arEsc(it.src||'')+'</div>'+
+     seeMore(it)+'<div class="small muted" style="margin-top:14px">المصدر: '+arEsc(it.src||'')+'</div>'+
      '<div style="height:96px"></div>';
     return;
   }
@@ -1006,7 +1017,7 @@ route(/^stories\/([a-z]+)\/(.+)$/,function(v,m){
    (it.b||[]).map(function(p){return '<p class="para">'+esc(p)+'</p>'}).join('')+
    (it.m?'<div class="card" style="margin-top:6px"><div class="small muted" style="font-weight:700">المعجزة</div><div style="margin-top:4px">'+esc(it.m)+'</div></div>':'')+
    (it.v||[]).map(function(x){return '<div class="vblock"><div class="vt">'+esc(x.t)+'</div><div class="vr">'+arEsc(x.r)+'</div></div>'}).join('')+
-   (it.src?'<div class="small muted" style="margin-top:14px">المصدر: '+arEsc(it.src)+'</div>':'')+
+   seeMore(it)+(it.src?'<div class="small muted" style="margin-top:14px">المصدر: '+arEsc(it.src)+'</div>':'')+
    '<div style="height:96px"></div>';
 });
 
