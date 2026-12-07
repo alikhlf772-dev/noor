@@ -27,6 +27,8 @@ from c_quiz23 import Q23
 from c_quiz24 import Q24
 from c_quiz25 import Q25
 from c_quiz26 import Q26
+from c_quiz27 import Q27
+from c_quiz28 import Q28
 EXTRA=json.load(open('/tmp/noor/src/extra_quran.json'))
 PEOPLE=json.load(open('/tmp/noor/src/people_q.json'))
 BANKS=json.load(open('/tmp/noor/quizsrc/banks_q.json'))
@@ -38,7 +40,7 @@ sh=json.load(open('/tmp/noor/src/shards.json'))
 rnd=random.Random(20261206)
 out=[]; BADLQ=0
 seen=set()
-for i,it in enumerate(QUIZ1+QUIZ2+QUIZ3+QUIZ4+QUIZ5+QUIZ6+QUIZ7+Q8+Q9+Q10+Q11+Q12+Q13+Q14+Q15+Q16+Q17+Q18+Q19+Q20+Q21+Q22+Q23+Q24+Q25+Q26+EXTRA+PEOPLE+BANKS+ADHKAR_Q):
+for i,it in enumerate(QUIZ1+QUIZ2+QUIZ3+QUIZ4+QUIZ5+QUIZ6+QUIZ7+Q8+Q9+Q10+Q11+Q12+Q13+Q14+Q15+Q16+Q17+Q18+Q19+Q20+Q21+Q22+Q23+Q24+Q25+Q26+Q27+Q28+EXTRA+PEOPLE+BANKS+ADHKAR_Q):
     q=it['q'].strip()
     if 'لُقّب' in q and it['o'][it['a']].startswith('من '): BADLQ+=1; continue
     if q in seen: continue
