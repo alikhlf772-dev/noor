@@ -8,7 +8,7 @@ var store={get:function(k,d){try{var v=localStorage.getItem('noor:'+k);return v?
            set:function(k,v){try{localStorage.setItem('noor:'+k,JSON.stringify(v))}catch(e){}}};
 
 var S=Object.assign({theme:'blue',fs:1,city:'الجيزة',lat:30.0131,lon:31.2089,autoLoc:false,
-  method:'egypt',madhab:'shafi',notify:true,adhan:true,pre5:true,splashSeen:false,reciter:'sobhi',
+  method:'egypt',madhab:'shafi',notify:true,adhan:true,pre5:true,sysNotif:false,splashSeen:false,reciter:'sobhi',
   adhanReciter:'alafasy',iqama:{fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15}},store.get('settings',{}));
 if(!S.iqama||typeof S.iqama!=='object')S.iqama={fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15};
 if(S.ui!==2){S.ui=2;S.theme='light';try{saveS()}catch(e){}}
@@ -197,6 +197,13 @@ function sheet(html){var s=$('#sheet');s.innerHTML='<div class="inner">'+html+'<
   s.onclick=function(e){if(e.target===s)closeSheet()}}
 function closeSheet(){$('#sheet').classList.add('hidden')}
 function vibrate(ms){try{navigator.vibrate&&navigator.vibrate(ms||12)}catch(e){}}
+function sysNotify(title,body){
+  try{
+    if(!S.sysNotif)return;
+    if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
+    new Notification(title,{body:body,icon:'icon-192.png',badge:'icon-192.png',tag:'noor-prayer'});
+  }catch(e){}
+}
 
 /* ---------- router ---------- */
 var ROUTES=[];
@@ -1071,6 +1078,9 @@ route(/^settings$/,function(v){
      '<div class="row" style="margin-top:12px"><div style="flex:1"><div style="font-weight:800">صوت الأذان</div>'+
      '<div class="small muted">يُشغّل الأذان كاملاً عند دخول الوقت</div></div><div class="switch'+(S.adhan?' on':'')+'" id="adhanSw"></div></div>'+
      '<button class="btn" id="adhanTest" style="width:100%;margin-top:12px">'+ic('play')+' تجربة صوت الأذان</button>'+
+     '<div class="row" style="margin-top:14px"><div style="flex:1"><div style="font-weight:800">إشعارات النظام</div>'+
+       '<div class="small muted">إشعار يظهر خارج التطبيق عند دخول الوقت، والتطبيق مفتوح أو في الخلفية</div></div>'+
+       '<button class="btn" id="sysNotifBtn">'+((typeof Notification!=='undefined'&&Notification.permission==='granted')?'مفعّلة':'تشغيل')+'</button></div>'+
      '<div style="font-weight:800;margin:16px 0 8px">صوت المؤذن</div><div class="chips" id="adhans">'+
        ADHANS.map(function(a){return '<button class="chip'+(S.adhanReciter===a[0]?' on':'')+'" data-a="'+a[0]+'"'+(a[2]?'':' disabled style="opacity:.45"')+'>'+a[1]+(a[2]?'':' · قريبًا')+'</button>'}).join('')+'</div></div>'+
    '<div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:6px">مواقيت الإقامة</div>'+
@@ -1096,7 +1106,7 @@ route(/^settings$/,function(v){
    'صاحب التطبيق: علي خلف — مسلم يحب أن ينفع الناس بما تعلّم.<br>'+
    'إن انتفعت بنُور فادعُ لصاحبه ولوالديه، وللمسلمين أجمعين.<br><br>'+
    '© 2026 علي خلف — جميع الحقوق محفوظة ali<br>'+
-   '<span style="opacity:.7">الإصدار 128 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
+   '<span style="opacity:.7">الإصدار 129 · بنك الأسئلة 114,352 سؤالًا</span></div>'+
 
    '<div class="card" style="margin-top:12px"><button class="btn" id="resetAll" style="width:100%">'+ic('refresh')+' تصفير كل البيانات</button></div>';
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
@@ -1124,6 +1134,14 @@ route(/^settings$/,function(v){
   $('#pre5Sw').onclick=function(){S.pre5=(S.pre5===false);saveS();render();toast(S.pre5?'سيُنبّهك قبل الأذان بخمس دقائق':'تم إيقاف تنبيه ما قبل الأذان')};
   $('#adhanSw').onclick=function(){S.adhan=!S.adhan;saveS();render();toast(S.adhan?'سيُشغّل الأذان عند دخول الوقت':'تم إيقاف صوت الأذان')};
   $('#adhanTest').onclick=function(){playAdhan('', '')};
+  $('#sysNotifBtn').onclick=function(){
+    if(typeof Notification==='undefined'){toast('جهازك لا يدعم إشعارات النظام');return}
+    var done=function(){S.sysNotif=(Notification.permission==='granted');saveS();
+      if(S.sysNotif){toast('تم تشغيل إشعارات النظام');try{new Notification('نُور',{body:'الإشعارات تعمل ✓'})}catch(e){}}
+      else toast('لم يتم السماح بالإشعارات');render()};
+    if(Notification.permission==='granted'){S.sysNotif=true;saveS();toast('إشعارات النظام مفعّلة');render();return}
+    Notification.requestPermission().then(done).catch(done);
+  };
   $$('#adhans .chip').forEach(function(b){b.onclick=function(){
     var id=b.getAttribute('data-a');var a=ADHANS.filter(function(x){return x[0]===id})[0];
     if(!a||!a[2]){toast('صوت هذا المؤذن يُضاف قريبًا');return}
@@ -1182,10 +1200,12 @@ function boot(){
         lastAlert='pre'+p[0]+day;vibrate(200);
         toast('اقتربت صلاة '+p[1]+' · بعد 5 دقائق');
         say('اقتربت صلاة '+p[1]);
+        sysNotify('نُور','اقتربت صلاة '+p[1]+' بعد 5 دقائق');
       }
       if(mins===m2&&lastAlert!=='ad'+p[0]+day){
         lastAlert='ad'+p[0]+day;vibrate(300);
         toast('حان الآن وقت صلاة '+p[1]);
+        sysNotify('نُور · حان وقت الصلاة','حان الآن وقت صلاة '+p[1]+' · '+fmt12(t[p[0]]));
         if(S.adhan)playAdhan(p[1],fmt12(t[p[0]]));
       }
     });
