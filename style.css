@@ -513,3 +513,6 @@ body[data-theme="multi"]{--bg:#06050f;--bg2:#150d2b;--txt:#f2eeff;--muted:#a99cd
 .hd-grp{font-size:13px;font-weight:800;color:var(--accent2);margin:16px 2px 8px}
 .hd-cur{padding:10px 0;border-bottom:1px solid var(--line)}
 .hd-cur:last-child{border-bottom:0}
+
+/* التفسير الميسر */
+.ayah .tfbox{display:block;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-family:'Cairo',sans-serif;font-size:14px;line-height:1.95;color:var(--muted);text-align:start}
