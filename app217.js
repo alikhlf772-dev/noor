@@ -1237,7 +1237,7 @@ route(/^$/,function(v){
 
 route(/^noor$/,function(v){
   var today=new Date(),occ=occFor(today);
-  var g1=[['prayer','clock','المواقيت'],['adhan','mosque','الأذان'],['qibla','compass','القبلة'],['calendar','cal','التقويم']];
+  var g1=[['prayer','clock','المواقيت'],['adhan','mosque','الأذان'],['qibla','compass','القبلة'],['calendar','cal','التقويم'],['zakat','card','الزكاة'],['age','cal','احسب عمرك']];
   var g2=[['tasbih','beads','السبحة'],['adhkar','star','الأذكار'],['duas','dua','الأدعية'],['salawat','heart','الصلاة على النبي']];
   var g3=[['stories/seerah','book','السيرة'],['stories','stories','القصص'],['prophet','card','اعرف نبيك'],['friday','sun','الجمعة']];
   var g4=[['names','moon','أسماء الله'],['hadith','star','الأحاديث'],['fiqh','book','الفقه'],['ramadan','sun','رمضان والعيد']];
@@ -1254,7 +1254,7 @@ route(/^noor$/,function(v){
   '<div id="kidHome">'+kidHomeCard()+'</div>'+
   '<a class="pfban" href="#/prophet"><div class="pfban-t">اعرف نبيك</div><div class="pfban-s">الاسم والمولد والأسرة وأسماؤه وغزواته وزوجاته — مرتبة بمراجعها</div></a>'+
   '<div class="sec-t">القرآن الكريم<span>المصحف والتفسير والتلاوة</span></div>'+tg(g0)+
-  '<div class="sec-t">الوقت والعبادة<span>مواقيت وأذان وقبلة وتقويم</span></div>'+tg(g1)+
+  '<div class="sec-t">الوقت والعبادة<span>مواقيت وأذان وقبلة وزكاة وعمرك</span></div>'+tg(g1).replace('class="tiles"','class="tiles three"')+
   '<div class="sec-t">الذكر والدعاء<span>سبحة وأذكار وأدعية وصلاة على النبي</span></div>'+tg(g2)+
   '<div class="sec-t">السيرة والقصص<span>سيرة النبي ﷺ وأصحابه والأنبياء</span></div>'+tg(g3)+
   '<div class="sec-t">الأسماء والفقه<span>أسماء الله وأحاديث صحيحة وأحكام</span></div>'+tg(g4)+
@@ -2380,6 +2380,31 @@ function drawBook(v,bk){
   if(saveBtn)saveBtn.onclick=function(){hSave(bk.id,saveBtn)};
 }
 
+
+/* ---------- عداد رمضان الحي ---------- */
+function ramTarget(){
+  var now=new Date(),h=hijri(now);
+  function mag(d){var t=prayerTimes(d,S.lat,S.lon,tzOffset(d),S.method,S.madhab).maghrib;var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setMinutes(Math.round(t*60));return x}
+  if(h.m===9){var a=mag(now);if(a.getTime()<=now.getTime()){var tm=new Date(now);tm.setDate(tm.getDate()+1);a=mag(tm)}return {at:a,during:true}}
+  var d=nextHijriDate(9,1);if(!d)return null;return {at:mag(d),during:false}
+}
+function ramCdParts(at){var l=Math.max(0,Math.floor((at.getTime()-Date.now())/1000));
+  return [Math.floor(l/86400),Math.floor(l%86400/3600),Math.floor(l%3600/60),l%60]}
+function ramCdHTML(id,big){
+  var tg=ramTarget();if(!tg)return '';
+  var lb=['يوم','ساعة','دقيقة','ثانية'];
+  return '<div class="rcd'+(big?' big':'')+'" id="'+id+'" data-at="'+tg.at.getTime()+'">'+lb.map(function(l,i){return '<div class="rcd-b"><b class="lat" data-i="'+i+'">00</b><span>'+l+'</span></div>'}).join('')+'</div>'+
+   '<div class="rcd-s">'+(tg.during?'حتى أذان المغرب اليوم':'حتى إفطار أول يوم من رمضان')+'</div>';
+}
+function ramCdStart(id){
+  var e=document.getElementById(id);if(!e)return;
+  function tick(){var el=document.getElementById(id);if(!el){clearInterval(iv);return}
+    var at=new Date(+el.getAttribute('data-at'));var p=ramCdParts(at);
+    var bs=el.querySelectorAll('b');for(var i=0;i<4;i++){var t=String(p[i]);if(t.length<2)t='0'+t;if(bs[i].textContent!==t)bs[i].textContent=t}
+    if(at.getTime()<=Date.now()&&!el.__done){el.__done=1;setTimeout(function(){if(location.hash==='#/ramadan')render()},1500)}}
+  var iv=setInterval(tick,1000);tick();
+}
+
 route(/^ramadan$/,function(v){
   var today=new Date(),h=hijri(today),t=todayTimes(0);
   var kh=store.get('khatmat',{total:0,y:{}});
@@ -2393,15 +2418,14 @@ route(/^ramadan$/,function(v){
     var dt=nextHijriDate(9,1);
     return dt?Math.max(1,daysUntil(dt)):-1;
   }
-  var left=daysToRamadan();
+  setTimeout(function(){ramCdStart('ramLive')},0);
+  var left=daysToRamadan();var _rt=(h.m!==9)?ramTarget():null;
   var nextRamY=(h.m>=9?h.y+1:h.y);
   var ramD=nextHijriDate(9,1);
-  var countLine = h.m===9 ? ('اليوم ' + arNum(h.d) + ' من رمضان ' + arNum(h.y) + ' هـ') : (left>0? ('باقي ' + arNum(left) + ' يومًا على رمضان ' + arNum(h.m>9? (h.y+1) : h.y) + ' هـ') : '');
+  var countLine = h.m===9 ? ('اليوم ' + arNum(h.d) + ' من رمضان ' + arNum(h.y) + ' هـ') : (_rt? ('باقي ' + arNum(ramCdParts(_rt.at)[0]) + ' يومًا على رمضان ' + arNum(h.m>9? (h.y+1) : h.y) + ' هـ') : '');
   v.innerHTML='<div class="sec-t">رمضان والعيد<span>'+esc(countLine)+'</span></div>'+
    '<div class="subtabs">'+[['rFadl','فضل رمضان'],['rAhkam','أحكام الصيام'],['rIftar','دعاء الإفطار'],['rQadr','ليلة القدر']].map(function(x){return '<a href="javascript:void(0)" onclick="var e=document.getElementById(\''+x[0]+'\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'});return false">'+x[1]+'</a>'}).join('')+'</div>'+
-   '<div class="card hero grad"><div class="lbl">'+(h.m===9?'الشهر الكريم':'العد التنازلي')+'</div>'+
-     '<div class="next" style="font-size:'+(h.m===9?'30px':'27px')+'">'+(h.m===9?('رمضان '+arNum(h.y)+' هـ'):(left>0?arNum(left)+' يومًا':'—'))+'</div>'+
-     '<div class="at">'+(h.m===9?'تقبّل الله صيامك':'حتى أول يوم من رمضان')+'</div></div>'+
+   '<div class="card hero grad"><div class="lbl">'+(h.m===9?'الشهر الكريم · رمضان '+arNum(h.y)+' هـ':'العد التنازلي لرمضان')+'</div>'+ramCdHTML('ramLive',true)+'</div>'+
    '<div class="sec-t">العد التنازلي<span>أم القرى</span></div>'+
    '<div class="card">'+[
      ['رمضان '+arNum(nextRamY),ramD,'١ رمضان'],
@@ -2409,7 +2433,7 @@ route(/^ramadan$/,function(v){
      ['عيد الأضحى',nextHijriDate(12,10),'١٠ ذو الحجة'],
      ['رأس السنة الهجرية',nextHijriDate(1,1),'١ محرم']
    ].map(function(x){
-     var n=daysUntil(x[1]);
+     var n=daysUntil(x[1]);if(_rt&&x[2]==='١ رمضان')n=ramCdParts(_rt.at)[0];
      return '<div class="row" style="justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><div><div style="font-weight:700">'+x[0]+'</div>'+
        '<div class="small muted">'+x[2]+(x[1]?(' · '+arNum(x[1].getDate())+' '+GMONTHS[x[1].getMonth()]+' '+arNum(x[1].getFullYear())):'')+'</div></div>'+
        '<div style="font-weight:800;color:var(--accent2)">'+(n===0?'اليوم':(n>0?arNum(n)+' يومًا':'—'))+'</div></div>'}).join('')+
@@ -3704,6 +3728,76 @@ function zkBind(v){
     });
   });
 }
+
+/* ---------- احسب عمرك ---------- */
+route(/^age$/,function(v){
+  var DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var SEAS=function(m){return m===11||m<=1?'شتاء':m<=4?'ربيع':m<=7?'صيف':'خريف'};
+  var sv=store.get('ageBirth','').split('-'),cy=new Date().getFullYear();
+  var sel=function(id,n,opts,cur){return '<select class="zkf" id="'+id+'" aria-label="'+n+'"><option value="">'+n+'</option>'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(cur)?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>'};
+  var dO=[],mO=[],yO=[],i;
+  for(i=1;i<=31;i++)dO.push([i,i]);
+  for(i=0;i<12;i++)mO.push([i+1,GMONTHS[i]]);
+  for(i=cy;i>=cy-110;i--)yO.push([i,i]);
+  v.innerHTML='<a class="back" href="#/noor">'+ic('chevL')+' نور</a>'+
+   '<div class="sec-t">احسب عمرك<span>بالتاريخ الميلادي</span></div>'+
+   '<div class="card"><div class="small muted" style="margin-bottom:8px">تاريخ ميلادك</div>'+
+   '<div style="display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:8px">'+sel('ageD','اليوم',dO,sv[2]?+sv[2]:'')+sel('ageM','الشهر',mO,sv[1]?+sv[1]:'')+sel('ageY','السنة',yO,sv[0]?+sv[0]:'')+'</div>'+
+   '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="ageGo" style="flex:1">احسب العمر</button><button class="btn" id="ageReset" style="flex:0 0 auto;background:none;border:1px solid var(--line);color:var(--txt)">إعادة تعيين</button></div></div>'+
+   '<div id="ageOut"></div>';
+  var timer=null;
+  function hd(d){var h=hijri(d);return h}
+  function calc(){
+    var out=$('#ageOut'),dd=+$('#ageD').value,mm=+$('#ageM').value,yy=+$('#ageY').value;
+    if(timer){clearInterval(timer);timer=null}
+    if(!dd||!mm||!yy){out.innerHTML='<div class="empty">اختار اليوم والشهر والسنة</div>';return}
+    var b=new Date(yy,mm-1,dd);b.setFullYear(yy);
+    var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    if(b.getMonth()!==mm-1||b.getDate()!==dd){out.innerHTML='<div class="empty">التاريخ ده مش موجود في التقويم</div>';return}
+    if(b.getTime()>today.getTime()){out.innerHTML='<div class="empty">تاريخ الميلاد لازم يكون قبل النهاردة</div>';return}
+    store.set('ageBirth',yy+'-'+('0'+mm).slice(-2)+'-'+('0'+dd).slice(-2));
+    var y=today.getFullYear()-yy,mo=today.getMonth()-(mm-1),d=today.getDate()-dd;
+    if(d<0){mo--;d+=new Date(today.getFullYear(),today.getMonth(),0).getDate()}
+    if(mo<0){y--;mo+=12}
+    var totalDays=Math.round((today-b)/86400000);
+    var mDays=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
+    function bd(yr){var x=new Date(yr,mm-1,dd);if(x.getMonth()!==mm-1)x=new Date(yr,mm-1,28);return x}
+    var nb=bd(today.getFullYear());if(nb.getTime()<=today.getTime()&&!(nb.getTime()===today.getTime()))nb=bd(today.getFullYear()+1);
+    var isToday=(nb.getTime()===today.getTime());
+    var hb=hd(b),ht=hd(today),hy=ht.y-hb.y,hm2=ht.m-hb.m,hdd=ht.d-hb.d;
+    if(hdd<0){hm2--;hdd+=30}if(hm2<0){hy--;hm2+=12}
+    var F=function(n){return Math.round(n).toLocaleString('en-US')};
+    var days=totalDays+0.0;
+    function row(k,x,last){return '<div class="row" style="justify-content:space-between;padding:9px 0;'+(last?'':'border-bottom:1px solid var(--line)')+'"><div style="font-weight:700">'+k+'</div><div style="font-weight:800;color:var(--accent2)">'+x+'</div></div>'}
+    function box(k,x){return '<div class="agebox"><b class="lat">'+x+'</b><span>'+k+'</span></div>'}
+    out.innerHTML=
+     '<div class="card hero grad" style="margin-top:12px"><div class="lbl">عمرك</div><div class="next lat" style="font-size:46px">'+y+'</div><div class="at">سنة</div></div>'+
+     '<div class="ageg" style="margin-top:12px">'+box('سنوات',y)+box('شهور',mo)+box('أيام',d)+box('إجمالي الأيام',F(totalDays))+'</div>'+
+     '<div class="card" style="margin-top:12px">'+
+      row('اليوم اللي اتولدت فيه',DN[b.getDay()])+row('فصل الميلاد',SEAS(mm-1))+row('أيام الشهر الحالي','<span class="lat">'+mDays+'</span> يوم',1)+'</div>'+
+     '<div class="card hero grad" style="margin-top:12px"><div class="lbl">العد التنازلي لعيد ميلادك القادم</div>'+
+      '<div class="at" style="margin-top:4px;font-weight:800">'+DN[nb.getDay()]+'، '+nb.getDate()+' '+GMONTHS[nb.getMonth()]+' '+nb.getFullYear()+'</div>'+
+      (isToday?'<div class="next" style="font-size:24px;margin-top:8px">النهاردة عيد ميلادك، كل سنة وأنت طيب</div>':
+      '<div class="rcd" id="ageCd" data-at="'+nb.getTime()+'">'+['يوم','ساعة','دقيقة','ثانية'].map(function(l,i){return '<div class="rcd-b"><b class="lat">00</b><span>'+l+'</span></div>'}).join('')+'</div>')+'</div>'+
+     '<div class="sec-t">التاريخ الهجري<span>تقريبي</span></div>'+
+     '<div class="card">'+row('تاريخ ميلادك هجريًا','<span class="lat">'+hb.d+'/'+hb.m+'/'+hb.y+'</span> هـ')+row('الشهر',hb.name)+row('عمرك بالهجري','<span class="lat">'+hy+'</span> سنة و<span class="lat">'+hm2+'</span> شهر و<span class="lat">'+hdd+'</span> يوم',1)+'</div>'+
+     '<div class="sec-t">بوحدات مختلفة<span>حسابات</span></div>'+
+     '<div class="ageg">'+box('أسابيع',F(totalDays/7))+box('شهور',F(totalDays/30.4375))+box('ساعات',F(totalDays*24))+box('دقائق',F(totalDays*1440))+'</div>'+
+     '<div class="sec-t">أرقام لطيفة<span>تقديرية</span></div>'+
+     '<div class="ageg">'+box('دقات قلب (تقريبًا)',F(totalDays*1440*72))+box('أنفاس (تقريبًا)',F(totalDays*1440*16))+box('سنين نوم (تقريبًا)',(totalDays*8/24/365.25).toFixed(1))+'</div>'+
+     '<div class="small muted" style="margin:8px 4px;line-height:1.8">الأرقام اللطيفة تقديرية على متوسط ٧٢ نبضة و١٦ نفس في الدقيقة و٨ ساعات نوم، مش قياس دقيق. والتاريخ الهجري من تقويم أم القرى وممكن يختلف يوم.</div>';
+    var cd=$('#ageCd');
+    if(cd){var bs=cd.querySelectorAll('b'),at=nb.getTime();
+      var tick=function(){if(!document.getElementById('ageCd')){clearInterval(timer);return}
+        var l=Math.max(0,Math.floor((at-Date.now())/1000)),p=[Math.floor(l/86400),Math.floor(l%86400/3600),Math.floor(l%3600/60),l%60];
+        for(var k=0;k<4;k++){var t=String(p[k]);if(t.length<2)t='0'+t;if(bs[k].textContent!==t)bs[k].textContent=t}};
+      timer=setInterval(tick,1000);tick()}
+  }
+  $('#ageGo').onclick=calc;
+  $('#ageReset').onclick=function(){store.set('ageBirth','');$('#ageD').value='';$('#ageM').value='';$('#ageY').value='';$('#ageOut').innerHTML=''};
+  if(sv[0]&&sv[1]&&sv[2])calc();
+});
+
 route(/^zakat$/,function(v){
   var d=zkData();if(!d){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
   var c=zkCfg();
