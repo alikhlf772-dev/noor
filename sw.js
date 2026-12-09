@@ -1,4 +1,4 @@
-const V='noor-v224';
+const V='noor-v225';
 const VQ='?v='+V.replace(/\D/g,'');
 const SHELL=['./','index.html','style.css'+VQ,'app221.js'+VQ,'manifest.webmanifest','splash.jpg',
  'icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png',
@@ -34,12 +34,3 @@ self.addEventListener('fetch',e=>{
       }).catch(()=>caches.match(req,{ignoreSearch:true})));
       return;
     }
-    e.respondWith(caches.match(req,{ignoreSearch:true}).then(hit=>{
-      const net=fetch(req,{cache:'no-store'}).then(res=>{
-        if(res.ok)caches.open(V).then(c=>c.put(req,res.clone()));
-        return res;
-      }).catch(()=>hit);
-      return hit||net;
-    }));
-  }
-});
