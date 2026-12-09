@@ -36,7 +36,13 @@
 .m-bar{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px);z-index:35;display:flex;align-items:center;gap:8px;margin-top:14px;padding:8px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .m-bar .btn{margin:0;flex:0 0 auto;padding:11px 14px}
 .m-pos{flex:1;min-width:0;background:none;border:0;padding:8px 4px;font-size:13px;font-weight:800;color:var(--muted);text-align:center}
-.btn.dis{opacity:.45;pointer-events:none}</style>
+.btn.dis{opacity:.45;pointer-events:none}
+.rcd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;direction:rtl}
+.rcd-b{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 2px;text-align:center}
+.rcd-b b{display:block;font-size:24px;font-weight:800}.rcd.big .rcd-b b{font-size:30px}
+.rcd-b span{font-size:11.5px;opacity:.85}.rcd-s{margin-top:8px;font-size:13px;opacity:.9;text-align:center}
+.ageg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.agebox{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}.agebox b{display:block;font-size:20px;font-weight:800;color:var(--accent2)}.agebox span{font-size:12px;color:var(--muted)}
+</style>
 </head>
 <body data-theme="light">
 <script>(function(){try{var v=localStorage.getItem('noor:settings');var t=v?JSON.parse(v).theme:'light';document.body.setAttribute('data-theme',t||'light')}catch(e){}})();</script>
