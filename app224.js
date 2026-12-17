@@ -439,6 +439,12 @@ function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');cl
 function sheet(html){var s=$('#sheet');s.innerHTML='<div class="inner">'+html+'</div>';s.classList.remove('hidden');
   s.onclick=function(e){if(e.target===s)closeSheet()}}
 function closeSheet(){$('#sheet').classList.add('hidden')}
+/* [QURAN-HIDDEN] إشعار مؤقت لحد ما قسم القرآن يرجع بشكل جديد. */
+function qSoon(){
+  sheet('<h3>قسم القرآن</h3><div class="small muted" style="line-height:1.95">قسم القرآن بيتجهّز بشكل جديد وهيرجع قريب إن شاء الله.</div>'
+    +'<button class="btn primary" id="qSoonOk" style="width:100%;margin-top:12px">تمام</button>');
+  var b=$('#qSoonOk');if(b)b.onclick=closeSheet;
+}
 function vibrate(ms){try{navigator.vibrate&&navigator.vibrate(ms||12)}catch(e){}}
 function sysNotify(title,body){
   try{
@@ -1575,7 +1581,9 @@ route(/^adhkar\/(.+)$/,function(v,m){
 });
 
 /* ---------- quran ---------- */
-route(/^(quran|mushaf|qparts)(\/.*)?$/,function(){go('#/noor')});
+/* [QURAN-HIDDEN] القسم متشال من العرض بس — كل صفحاته وبياناته تحت زي ما هي.
+   للرجوع: امسح السطرين دول (route + الـ return) وارجّع تاب القرآن في buildNav. */
+route(/^(quran|mushaf|qparts)(\/.*)?$/,function(){go('#/noor');toast('قسم القرآن بيتجهّز بشكل جديد وهيرجع قريب إن شاء الله')});
 route(/^quran$/,function(v){
   if(!DATA.quran){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
   var q=window.__qsearch||'';
@@ -2719,8 +2727,8 @@ route(/^friday$/,function(v){
     '<div class="row" style="gap:8px;margin-top:12px;align-items:center"><button class="btn lat" id="frT" style="flex:1">'+esc(hm12(jt))+' · تعديل</button></div></div>'+
    sec('أقرب مسجد ليك','باسمه ومسافته','<div id="nmosq" class="small muted" style="line-height:1.9">اضغط «حدّد موقعي» ونجيب أقرب الجوامع حواليك.</div><button class="btn primary" id="nmBtn" style="margin-top:10px">حدّد موقعي</button>')+
    sec('سنن يوم الجمعة',arNum(S1.length)+' سنة',S1.map(function(x){return '<div style="margin-top:12px"><div style="font-weight:800">'+esc(x[0])+'</div><div class="small muted" style="margin-top:4px;line-height:1.85">'+esc(x[1])+'</div>'+(x[2]?'<div class="small muted" style="margin-top:4px;font-weight:700">'+esc(x[2])+'</div>':'')+'</div>'}).join(''))+
-   sec('سورة الكهف','قراءة وصوت','<div class="list"><a class="item" href="#/quran/18"><div class="badge" style="width:34px;height:34px;display:grid;place-items:center;border-radius:12px">'+arNum(18)+'</div>'+
-     '<div style="flex:1"><div class="ttl">سورة الكهف</div><div class="sub">'+arNum(110)+' آيات · مكية</div></div><div class="end">'+ic('chev')+'</div></a>'+
+   sec('سورة الكهف','قراءة وصوت','<div class="list"><button class="item" id="khfOpen" style="width:100%;text-align:right"><div class="badge" style="width:34px;height:34px;display:grid;place-items:center;border-radius:12px">'+arNum(18)+'</div>'+
+     '<div style="flex:1"><div class="ttl">سورة الكهف</div><div class="sub">'+arNum(110)+' آيات · مكية</div></div><div class="end">'+ic('chev')+'</div></button>'+
      '<button class="item" id="khfPlay" style="width:100%;text-align:right"><div class="badge" style="width:34px;height:34px;display:grid;place-items:center;border-radius:12px">'+ic('play')+'</div>'+
      '<div style="flex:1"><div class="ttl">استمع لسورة الكهف</div><div class="sub">بصوت '+esc((RECITERS[S.reciter]||{}).n||'')+'</div></div></button></div>')+
    sec('فضل يوم الجمعة',arNum(S5.length)+' فضلًا',S5.map(function(x){return '<div style="margin-top:12px"><div style="font-weight:800">'+esc(x[0])+'</div><div class="small muted" style="margin-top:4px;line-height:1.85">'+esc(x[1])+'</div>'+(x[2]?'<div class="small muted" style="margin-top:4px;font-weight:700">'+esc(x[2])+'</div>':'')+'</div>'}).join(''))+
@@ -2761,6 +2769,7 @@ route(/^friday$/,function(v){
   drawSlw();
   var sb=$('#slwBtn');if(sb)sb.onclick=function(){slw.n++;store.set('salawat',slw);drawSlw();vibrate(18);toast('اللهم صلّ وسلم على نبينا محمد')};
   var kp=$('#khfPlay');if(kp)kp.onclick=function(){PLAY.surah=18;PLAY.audio=null;PLAY.fb=false;renderPlayer();togglePlay()};
+  var ko=$('#khfOpen');if(ko)ko.onclick=qSoon;
   var nm=$('#nmBtn');if(nm)nm.onclick=function(){
     var box=$('#nmosq');
     if(!navigator.geolocation){box.textContent='جهازك مش بيدعم تحديد الموقع.';return}
@@ -3113,7 +3122,7 @@ route(/^settings$/,function(v){
   $$('.switch[data-mt]').forEach(function(b){b.onclick=function(){
     var k=b.getAttribute('data-mt');if(!S.mute)S.mute={};S.mute[k]=!S.mute[k];saveS();render();
     toast(S.mute[k]?('تم كتم أذان '+k):'تم تشغيل أذان الصلاة')}});
-  $('#dlAll').onclick=function(){bulkStart();go('#/quran')};
+  $('#dlAll').onclick=function(){bulkStart()};
   $('#dlClear').onclick=function(){if(confirm('حذف كل التلاوات المحفوظة؟'))clearAudio()};
   countSaved().then(function(c){var e=document.getElementById('dlStat2');if(e)e.textContent=arNum(c)+' سورة محفوظة (تعمل بدون إنترنت)'});
   if(navigator.storage&&navigator.storage.estimate){navigator.storage.estimate().then(function(est){
@@ -4520,7 +4529,7 @@ route(/^khatma$/,function(v){
    '</div>'+
    '<div class="card" style="margin-top:12px">'+
      '<button class="btn primary" id="khDone" style="width:100%">'+(doneToday?'تم ورد النهاردة ✓':'خلصت ورد النهاردة')+'</button>'+
-     '<div class="row" style="gap:8px;margin-top:8px"><a class="btn" href="#/mushaf/'+cur+'" style="flex:1;text-align:center">افتح المصحف</a>'+
+     '<div class="row" style="gap:8px;margin-top:8px"><button class="btn" id="khOpen" style="flex:1">افتح المصحف</button>'+
      '<button class="btn" id="khEdit" style="flex:1">تعديل الخطة</button></div>'+
      (st.todayDone>0?'<button class="btn" id="khUndo" style="width:100%;margin-top:8px">تراجع عن ورد النهاردة</button>':'')+
    '</div>'+
@@ -4546,6 +4555,8 @@ route(/^khatma$/,function(v){
     delete s2.d.log[wKey()];
     khSave(s2.d);toast('اتشال ورد النهاردة');render();
   };
+  var ksh=$('#khOpen');
+  if(ksh)ksh.onclick=qSoon;
   var ed=$('#khEdit');
   if(ed)ed.onclick=function(){
     sheet('<h3>تعديل الخطة</h3>'+khSetupHtml(d.days)+
