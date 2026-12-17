@@ -860,7 +860,7 @@ function occDot(date){return occFor(date).length>0}
 /* ---------- player ---------- */
 var RECITERS={
  yasser:{n:'ياسر الدوسري',s:'https://cdn.mp3quran.net/audio/yasser-dosari/r1/',miss:[],t:'تلاوة كاملة'},
- sobhi:{n:'إسلام صبحي',s:'https://cdn.mp3quran.net/audio/islam-sobhi/r1/',miss:[37,39,40,45,65],t:'تلاوة كاملة عدا خمس سور'},
+ sobhi:{n:'إسلام صبحي',s:'https://cdn.mp3quran.net/audio/islam-sobhi/r1/',miss:[],alt:{37:'https://quranhayat.com/quran/islam_sobhi/037.mp3',39:'https://quranhayat.com/quran/islam_sobhi/039.mp3',40:'https://quranhayat.com/quran/islam_sobhi/040.mp3',45:'https://quranhayat.com/quran/islam_sobhi/045.mp3',65:'https://quranhayat.com/quran/islam_sobhi/065.mp3'},t:'تلاوة كاملة'},
  afasy:{n:'مشاري راشد العفاسي',s:'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/',miss:[],t:'تلاوة كاملة'},
  maher:{n:'ماهر المعيقلي',s:'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/',miss:[],t:'تلاوة كاملة'},
  basit:{n:'عبد الباسط عبد الصمد',s:'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/',miss:[],t:'تلاوة كاملة'},
@@ -875,6 +875,7 @@ function pad3(n){return ('00'+n).slice(-3)}
 function surahSrc(n,k){
   k=k||S.reciter||'sobhi';var r=RECITERS[k]||RECITERS.sobhi;
   if(r.miss&&r.miss.indexOf(n)>=0){var f=RECITERS[FB_REC];return {url:f.s+pad3(n)+'.mp3',rec:f.n,fb:true,owner:r.n}}
+  if(r.alt&&r.alt[n])return {url:r.alt[n],rec:r.n,fb:false,owner:r.n};
   return {url:r.s+pad3(n)+'.mp3',rec:r.n,fb:false,owner:r.n};
 }
 function audioUrl(n){return surahSrc(n).url}

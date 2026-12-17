@@ -1,4 +1,4 @@
-const V='noor-v236';
+const V='noor-v237';
 const VQ='?v='+V.replace(/\D/g,'');
 const SHELL=['./','index.html','style.css'+VQ,'app224.js'+VQ,'manifest.webmanifest','splash.jpg','splash-full.jpg','qiyam.mp3','adhkar-morning.mp3','adhkar-evening.mp3','salawat.mp3',
  'icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png',
@@ -19,7 +19,7 @@ self.addEventListener('fetch',e=>{
     e.respondWith(caches.match(req,{ignoreSearch:true}).then(h=>h||fetch(req)));
     return;
   }
-  if(url.hostname.indexOf('mp3quran')>=0){
+  if(url.hostname.indexOf('mp3quran')>=0||url.hostname.indexOf('quranhayat')>=0){
     e.respondWith(caches.open('noor-audio-v1').then(c=>c.match(req).then(hit=>hit||fetch(req).then(res=>{
       if(res.ok||res.type==='opaque')c.put(req,res.clone());return res;
     }))));
