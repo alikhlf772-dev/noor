@@ -1836,9 +1836,7 @@ function thCard(t){
   var on=(S.theme===t.k);
   return '<div class="thcard'+(on?' on':'')+'">'+
     '<div class="thprev" style="background:linear-gradient(165deg,'+t.pv.bg+','+t.pv.bg2+');border-color:'+t.pv.line+'">'+
-      '<div class="thp-top"><b style="color:'+t.pv.txt+'">وقار</b><span style="background:'+t.pv.acc+';color:'+t.pv.bg+'">٧ أيام</span></div>'+
-      '<div class="thp-img"><i style="background:'+t.pv.acc+'">العصر ٠٢:٣٧ م</i></div>'+
-      '<div class="thp-dots"><em style="background:'+t.pv.txt+'"></em><em style="background:'+t.pv.acc+'"></em><em style="background:'+t.pv.line+'"></em><em style="background:'+t.pv.acc+';opacity:.45"></em></div>'+
+      '<div class="thp-img"></div>'+
     '</div>'+
     '<div class="thinfo">'+
       '<div class="thname">'+esc(t.n)+'</div>'+
