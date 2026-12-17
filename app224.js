@@ -833,7 +833,7 @@ function render(){
   renderPlayer();
 }
 function buildNav(){
-  var items=[['','home','الرئيسية','home'],['noor','noor','نور','moon'],['quran','quran','القرآن','book'],['sunnah','sunnah','السنن','sun'],['adhkar','adhkar','الأذكار','beads'],['stories','stories','القصص','stories'],['calendar','calendar','التقويم','cal']];
+  var items=[['','home','الرئيسية','home'],['noor','noor','نور','moon'],['sunnah','sunnah','السنن','sun'],['adhkar','adhkar','الأذكار','beads'],['stories','stories','القصص','stories'],['calendar','calendar','التقويم','cal']];
   $('#nav').innerHTML=items.map(function(it){
     return '<a href="#/'+it[0]+'" data-id="'+(it[1])+'">'+ic(it[3])+'<span>'+it[2]+'</span></a>';
   }).join('');
