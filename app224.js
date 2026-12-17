@@ -93,7 +93,7 @@ prev:'<path d="M18 5.5v13l-9-6.5z"/><path d="M6 5v14"/>',
 chev:'<path d="m14 6-6 6 6 6"/>',
 chevL:'<path d="m10 6 6 6-6 6"/>',
 search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
-close:'<path d="M6 6l12 12M18 6 6 18"/>',
+close:'<path d="M6 6l12 12M18 6 6 18"/>',mark:'<path d="M6.5 4h11a1 1 0 0 1 1 1v15.5L12 16.8 5.5 20.5V5a1 1 0 0 1 1-1z"/>',head:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/>',
 heart:'<path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.6 12 20 12 20Z"/>',
 share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>',
 check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
@@ -825,7 +825,7 @@ function render(){
   var h=location.hash||'#/';
   var path=h.replace(/^#\/?/,'').split('/').filter(Boolean);
   var view=$('#view');
-  var _need=(path[0]==='academy')?'academy':(path[0]==='zakat')?'zakat':(path[0]==='sunnah')?'sunnah':(path[0]==='quran'||path[0]==='mushaf')?'quran':(path[0]==='adhkar'||path[0]==='adhkar-g')?'adhkar':(path[0]==='duas')?'duas':(path[0]==='names')?'names':(path[0]==='hadith')?'hadith':(path[0]==='prophet')?'prophet':(path[0]==='stories')?'stories':(path[0]==='quiz')?'quiz':null;
+  var _need=(path[0]==='academy')?'academy':(path[0]==='zakat')?'zakat':(path[0]==='sunnah')?'sunnah':(path[0]==='quran'||path[0]==='mushaf'||path[0]==='read')?'quran':(path[0]==='adhkar'||path[0]==='adhkar-g')?'adhkar':(path[0]==='duas')?'duas':(path[0]==='names')?'names':(path[0]==='hadith')?'hadith':(path[0]==='prophet')?'prophet':(path[0]==='stories')?'stories':(path[0]==='quiz')?'quiz':null;
   if(_need&&!DATA[_need]){ensure(_need)}
   var found=false;
   for(var i=0;i<ROUTES.length;i++){
@@ -868,7 +868,7 @@ var RECITERS={
  qatami:{n:'ناصر القطامي',s:'https://cdn.mp3quran.net/audio/nasser-qatami/r1/',miss:[],t:'تلاوة كاملة'},
  rifaat:{n:'محمد رفعت',s:'https://cdn.mp3quran.net/audio/muhammad-refaat/r1/',miss:[2,3,4,5,6,7,8,9,13,14,15,16,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,49,50,51,52,53,57,58,59,60,61,62,63,64,65,66,67,68,70,71,74,80,84,90,91,92,93,94,95,97,99,101,102,103,104,105,106,107,108,109,110,111,112,113,114],t:'تسجيلات قديمة، ٣١ سورة متوفرة'}
 };
-var REC_ORDER=['yasser','sobhi','afasy','maher','basit','ajmi','qatami','rifaat'];
+var REC_ORDER=['sobhi','afasy','ajmi'];
 var FB_REC='maher';
 var PLAY={surah:0,playing:false,audio:null};
 function pad3(n){return ('00'+n).slice(-3)}
@@ -883,7 +883,7 @@ function renderPlayer(){
   if(!PLAY.surah){p.classList.add('hidden');p.innerHTML='';return}
   p.classList.remove('hidden');
   var su=DATA.quran?DATA.quran.surahs[PLAY.surah-1]:{name:''};
-  var src=surahSrc(PLAY.surah);
+  var src=surahSrc(PLAY.surah,PLAY.rec||undefined);
   p.innerHTML='<button class="ic" id="pPlay">'+ic(PLAY.playing?'pause':'play')+'</button>'+
     '<div class="pinfo"><b>سورة '+esc(su.name)+'</b><span>'+esc(src.rec)+(src.fb?' · صوت بديل':'')+'</span></div>'+
     '<button class="ic" id="pDl" aria-label="تحميل">'+ic('download')+'</button>'+
@@ -896,7 +896,7 @@ function stopAudio(){if(PLAY.audio){PLAY.audio.pause();PLAY.audio=null}PLAY.play
 function togglePlay(){
   if(!PLAY.surah)return;
   if(PLAY.audio&&PLAY.playing){PLAY.audio.pause();PLAY.playing=false;renderPlayer();return}
-  if(!PLAY.audio)makeAudio(audioUrl(PLAY.surah));
+  if(!PLAY.audio)makeAudio(PLAY.rec?surahSrc(PLAY.surah,PLAY.rec).url:audioUrl(PLAY.surah));
   PLAY.audio.play().then(function(){PLAY.playing=true;renderPlayer()}).catch(function(){
     toast('اضغط مرة أخرى للتشغيل');PLAY.playing=false;renderPlayer()});
 }
@@ -1161,6 +1161,8 @@ route(/^noor$/,function(v){
     '<a class="tile" href="#/kids">'+ic('drop')+'<span>عالم الأطفال</span></a>'+
     '<a class="tile" href="#/quiz">'+ic('quiz')+'<span>فكر وجاوب</span></a>'+
   '</div>'+
+  '<div class="sec-t">القرآن الكريم<span>قرآن كريم وصوت</span></div>'+
+  '<a class="pfban" href="#/quran"><div class="pfban-t">القرآن الكريم</div><div class="pfban-s">قرآن كريم (سور وأجزاء وأدعية وقراءة بالصفحات) · القرآن الكريم صوت (تلات قرّاء بدون نت)</div></a>'+
   '<div class="sec-t">صلواتك وختمتك<span>سجل وسلسلة وخطة ختمة</span></div>'+'<div class="tiles two"><a class="tile" href="#/salah">'+ic('pray')+'<span>صلواتي</span></a><a class="tile" href="#/khatma">'+ic('book')+'<span>ختمتي</span></a></div>'+'<div class="sec-t">الحج وأحكام خاصة<span>مناسك بمصادرها</span></div>'+'<div class="tiles two"><a class="tile" href="#/hajj">'+ic('mosque')+'<span>الحج والعمرة</span></a><a class="tile" href="#/girls">'+ic('heart')+'<span>فقه البنات</span></a></div>'+
   '<div class="sec-t">الوقت والعبادة<span>مواقيت وأذان وقبلة وزكاة وعمرك</span></div>'+tg(g1).replace('class="tiles"','class="tiles three"')+
   '<div class="sec-t">الذكر والدعاء<span>سبحة وأذكار وأدعية وصلاة على النبي</span></div>'+tg(g2)+
@@ -1581,80 +1583,309 @@ route(/^adhkar\/(.+)$/,function(v,m){
 });
 
 /* ---------- quran ---------- */
-/* [QURAN-HIDDEN] القسم متشال من العرض بس — كل صفحاته وبياناته تحت زي ما هي.
-   للرجوع: امسح السطرين دول (route + الـ return) وارجّع تاب القرآن في buildNav. */
-route(/^(quran|mushaf|qparts)(\/.*)?$/,function(){go('#/noor');toast('قسم القرآن بيتجهّز بشكل جديد وهيرجع قريب إن شاء الله')});
-route(/^quran$/,function(v){
-  if(!DATA.quran){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
-  var q=window.__qsearch||'';
-  function list(){
-    var arr=DATA.quran.surahs.filter(function(s){
-      if(!q)return true;
-      return s.name.indexOf(q)>=0||String(s.n)===q||String(s.n)===q.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)});
-    });
-    return arr.map(function(s){
-      return '<a class="item" href="#/quran/'+s.n+'"><div class="badge" style="width:34px;height:34px;display:grid;place-items:center;border-radius:12px">'+arNum(s.n)+'</div>'+
-        '<div style="flex:1"><div class="ttl">سورة '+esc(s.name)+'</div><div class="sub">'+s.type+' · '+ayahLabel(s.count)+'</div></div>'+
-        '<div class="end">'+ic('chev')+'</div></a>'}).join('')||('<div class="empty">لا توجد سورة بهذا الاسم'+(q?'<div style="margin-top:14px"><button class="btn primary" id="qs2">ابحث في نص القرآن عن «'+esc(q)+'»</button></div>':'')+'</div>');
-  }
-  v.innerHTML=mushafBan()+'<div class="sec-t">القرآن الكريم<span>'+arNum(114)+' سورة</span></div>'+
-   '<input class="search" id="qsearch" placeholder="ابحث باسم السورة أو رقمها" value="'+esc(q)+'">'+
-   '<div class="chips" style="margin-top:12px"><button class="chip" id="btnQText">'+ic('search')+' بحث في الآيات</button>'+
-   '<button class="chip" id="btnReciter">'+ic('play')+' '+esc((RECITERS[S.reciter]||{}).n||'')+'</button>'+
-   '<button class="chip" id="btnBulk">'+ic('download')+' تحميل القرآن كامل</button>'+
-   '<button class="chip" id="btnLast">متابعة القراءة</button></div>'+
-   '<div class="small muted" id="dlStat" style="margin-top:8px;text-align:center">جارٍ حساب المحفوظ…</div>'+
-   '<div class="card qdua"><div class="ttl">دعاء حفظ القرآن</div><div class="small muted" style="margin-top:6px;line-height:1.9">مكان محجوز، هيظهر هنا أول ما يوصل نص الدعاء.</div></div>'+
-   '<div class="small muted" style="margin-top:10px;line-height:1.8;text-align:center;opacity:.8">النص بالرسم العثماني (رواية حفص عن عاصم) من مشروع تنزيل، مع تبسيط علامات الوقف للقراءة المتصلة.</div>'+
-   '<div class="list" id="qlist" style="margin-top:14px">'+list()+'</div>';
+/* ================= قسم القرآن (v229): كارتين + قراءة بالصفحات + صوت ================= */
+var QREC=['sobhi','afasy','ajmi'];
+var QREC_LABEL={sobhi:'إسلام صبحي',afasy:'مشاري راشد العفاسي',ajmi:'أحمد العجمي'};
+function qrecName(k){return QREC_LABEL[k]||(RECITERS[k]||{}).n||''}
 
-  $('#qsearch').oninput=function(e){q=e.target.value;window.__qsearch=q;$('#qlist').innerHTML=list()};
-  $('#btnQText').onclick=function(){window.__qtextq='';go('#/quran/search')};
-  $('#qlist').onclick=function(e){var t=e.target.closest?e.target.closest('#qs2'):null;
-    if(t){window.__qtextq=$('#qsearch').value.replace(/^\s+|\s+$/g,'');go('#/quran/search')}};
-  $('#btnReciter').onclick=function(){
-    sheet('<h3>اختر القارئ</h3><div class="list">'+Object.keys(RECITERS).map(function(k){
-      return '<button class="item" data-r="'+k+'" style="width:100%;text-align:right"><div style="flex:1"><div class="ttl">'+esc(RECITERS[k].n)+'</div>'+
-        '<div class="sub">'+(k==='sobhi'?'بعض السور غير متوفرة لهذا القارئ':'تلاوة كاملة')+'</div></div>'+
-        (S.reciter===k?'<span class="badge">مختار</span>':'')+'</button>'}).join('')+'</div>');
-    $$('#sheet .item').forEach(function(b){b.onclick=function(){S.reciter=b.getAttribute('data-r');saveS();closeSheet();render();toast('تم اختيار '+RECITERS[S.reciter].n)}});
-  };
-  $('#btnBulk').onclick=function(){
-    var sel=S.qdl||{};
-    sheet('<h3>تحميل التلاوات</h3><div class="small muted" style="line-height:1.9">اختَر القرّاء اللي عايز تحمّل صوتهم. كل قارئ بياخد مساحة على التليفون، فاختَر على قد اللي محتاجه. التحميل يشتغل في الخلفية وتقدر توقفه في أي وقت.</div>'+
-     '<div class="list" style="margin-top:12px">'+REC_ORDER.map(function(k){
-       var r=RECITERS[k],on=!!sel[k];
-       return '<button class="item" data-k="'+k+'" style="width:100%;text-align:right"><div style="flex:1"><div class="ttl">'+esc(r.n)+'</div><div class="sub">'+esc(r.t)+'</div></div>'+
-         '<span class="chk'+(on?' on':'')+'">'+(on?'✓':'')+'</span></button>'}).join('')+'</div>'+
-     '<button class="btn primary" id="bulkGo" style="width:100%;margin-top:14px">ابدأ التحميل</button>');
-    $$('#sheet .item').forEach(function(b){b.onclick=function(){
-      var k=b.getAttribute('data-k');S.qdl=S.qdl||{};
-      if(S.qdl[k])delete S.qdl[k];else S.qdl[k]=1;
-      saveS();b.querySelector('.chk').className='chk'+(S.qdl[k]?' on':'');b.querySelector('.chk').textContent=S.qdl[k]?'✓':''}});
-    $('#bulkGo').onclick=function(){
-      var ks=Object.keys(S.qdl||{});
-      if(!ks.length){toast('اختَر قارئ واحد على الأقل');return}
-      closeSheet();bulkStart(ks);
-    };
-  };
-  countSaved().then(function(c){var e=document.getElementById('dlStat');if(e)e.textContent=arNum(c)+' سورة محفوظة على جهازك'});
-  $('#btnLast').onclick=function(){
-    var mk=store.get('quranMark',null);
-    if(mk&&mk.n)go('#/quran/'+mk.n);else go('#/quran/'+store.get('lastSurah',1));
-  };
-  (function(){
-    var mk=store.get('quranMark',null);
-    if(!mk||!mk.n||!DATA.quran)return;
-    var su=DATA.quran.surahs[mk.n-1];
-    if(!su)return;
-    var card=document.createElement('a');
-    card.className='card';card.href='#/quran/'+mk.n;card.style.cssText='display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px 16px';
-    card.innerHTML='<div style="flex:1"><div style="font-weight:800">متابعة القراءة</div>'+
-      '<div class="small muted">سورة '+esc(su.name)+' · الآية '+mk.i+'</div></div><div class="end">'+ic('chev')+'</div>';
-    var anchor=document.getElementById('dlStat');
-    if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(card,anchor.nextSibling);
-  })();
+/* ---- الهدف اليومي والنقاط وعلامة الحفظ ---- */
+function qGoalN(){var g=parseInt(store.get('qgoal',3),10);return (isFinite(g)&&g>=1&&g<=604)?g:3}
+function qDayGet(){var d=store.get('qday',{}),k=wKey();return (d&&d.k===k)?{k:k,p:parseInt(d.p,10)||0}:{k:k,p:0}}
+function qDaySet(d){store.set('qday',d)}
+function qPts(){var p=parseInt(store.get('qpts',0),10);return (isFinite(p)&&p>0)?p:0}
+function qPtsAdd(n){store.set('qpts',Math.max(0,qPts()+n))}
+function qMark(){var m=store.get('quranMark',null);return (m&&m.n&&m.p)?m:null}
+function qMarkSet(o){store.set('quranMark',o)}
+function qGoalCard(){
+  var d=qDayGet(),g=qGoalN(),done=d.p>=g,pct=Math.min(100,Math.round(d.p/g*100));
+  return '<div class="qgoal'+(done?' done':'')+'">'+
+    '<div class="qg-top"><div><div class="qg-t">هدف النهاردة</div>'+
+    '<div class="qg-s">'+((d.p>0)?(arNum(Math.min(d.p,g))+' من '+arNum(g)+' صفحات'+(done?' · تم ✓':'')):('الهدف '+arNum(g)+' صفحات'))+'</div></div>'+
+    '<button class="qg-edit" id="qgEdit">تعديل الهدف</button></div>'+
+    '<div class="qg-bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="qg-foot"><span>'+(done?'ربنا يبارك فيك، كمّل بكرة كمان':(d.p?'فاضل '+arNum(g-d.p)+' صفحة على هدف النهاردة':'اقرا أول صفحة النهاردة'))+'</span>'+
+    '<span class="qg-pts">'+arNum(qPts())+' نقطة</span></div></div>';
+}
+function qGoalEdit(){
+  var g=qGoalN(),opts=[1,2,3,4,5,10,20];
+  sheet('<h3>هدف القراءة اليومي</h3><div class="small muted" style="line-height:1.9">كام صفحة تحب تقراها كل يوم؟ الافتراضي ٣ صفحات.</div>'+
+    '<div class="chips" id="qgChips" style="margin-top:12px">'+opts.map(function(n){return '<button class="chip'+(n===g?' on':'')+'" data-g="'+n+'">'+arNum(n)+' صفحة</button>'}).join('')+'</div>'+
+    '<button class="btn primary" id="qgSave" style="width:100%;margin-top:14px">حفظ</button>');
+  var pick=g;
+  $$('#qgChips .chip').forEach(function(b){b.onclick=function(){pick=parseInt(b.getAttribute('data-g'),10);
+    $$('#qgChips .chip').forEach(function(x){x.className='chip'});b.className='chip on'}});
+  var sv=document.getElementById('qgSave');
+  if(sv)sv.onclick=function(){store.set('qgoal',pick);closeSheet();toast('هدفك اليومي: '+arNum(pick)+' صفحات');render()};
+}
+
+/* ---- الصفحات والأجزاء ---- */
+function qG(M,s,i){return (M.off[s-1]||0)+(i-1)}
+function qJuzAt(M,g){var k,n=1;for(k=0;k<M.juz.length;k++){if(qG(M,M.juz[k][0],M.juz[k][1])<=g)n=k+1}return n}
+var QSTART={};
+function qStartsOf(M,kind){
+  if(QSTART[kind])return QSTART[kind];
+  var arr=[],i;
+  if(kind==='juz'){for(i=0;i<M.juz.length;i++)arr.push(qG(M,M.juz[i][0],M.juz[i][1]))}
+  else if(kind==='hizb'){for(i=0;i<M.rub.length;i+=4)arr.push(qG(M,M.rub[i][0],M.rub[i][1]))}
+  else{for(i=0;i<M.rub.length;i++)arr.push(qG(M,M.rub[i][0],M.rub[i][1]))}
+  arr.push(M.total);QSTART[kind]=arr;return arr;
+}
+function qDoneSeen(){return store.get('qdone',{})||{}}
+function qDoneMark(k){var d=qDoneSeen();d[k]=1;store.set('qdone',d)}
+function qPageData(M,p){
+  var SR=DATA.quran.surahs,total=M.pages.length;
+  var st=M.pages[p-1],en=(p<total)?M.pages[p]:null;
+  var endS=en?en[0]:114,endA=en?en[1]:(SR[113].ayat.length+1);
+  var html='',s,su,ai,n0,n1,lastS=0;
+  for(s=st[0];s<=endS;s++){
+    su=SR[s-1];if(!su)continue;
+    n0=(s===st[0])?st[1]:1;
+    n1=(s===endS)?(endA-1):su.ayat.length;
+    if(n1<n0)continue;
+    if(n0===1){html+='<div class="m-s">سورة '+esc(su.name)+'</div>'+(s!==1&&s!==9?'<div class="m-bs">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>':'')}
+    for(ai=n0;ai<=n1;ai++){html+='<span class="m-ay" data-s="'+s+'" data-i="'+ai+'">'+esc(su.ayat[ai-1]||'')+'<span class="m-no">'+arNum(ai)+'</span></span> '}
+    lastS=s;
+  }
+  var a=qG(M,st[0],st[1]);
+  var b=(p<total)?(qG(M,M.pages[p][0],M.pages[p][1])-1):(M.total-1);
+  return {html:html,a:a,b:b,su:st[0],lastS:lastS||st[0]};
+}
+function qPageRead(M,p,pd){
+  var d=qDayGet(),g=qGoalN();
+  d.p=d.p+1;qDaySet(d);
+  if(d.p===g){qPtsAdd(10);setTimeout(function(){toast('خلصت هدف النهاردة \u2713 +'+arNum(10)+' نقاط')},500)}
+  var seen=qDoneSeen();
+  function fire(key,label){if(seen[key])return;qDoneMark(key);setTimeout(function(){toast(label)},1100)}
+  var J=qStartsOf(M,'juz'),k,end,pos,hz;
+  for(k=1;k<J.length;k++){end=J[k]-1;if(end>=pd.a&&end<=pd.b)fire('juz:'+k,'خلصت الجزء '+arNum(k)+' \u2713')}
+  var R=qStartsOf(M,'rub');
+  for(k=1;k<R.length;k++){
+    end=R[k]-1;
+    if(end>=pd.a&&end<=pd.b){
+      pos=((k-1)%4)+1;hz=Math.ceil(k/4);
+      if(pos===4)fire('hizb:'+hz,'خلصت الحزب '+arNum(hz)+' \u2713');
+      else if(pos===2)fire('rub:'+k,'خلصت نصف الحزب '+arNum(hz));
+      else if(pos===3)fire('rub:'+k,'خلصت تلات أرباع الحزب '+arNum(hz));
+      else fire('rub:'+k,'خلصت ربع الحزب '+arNum(hz));
+    }
+  }
+}
+
+/* ---- المسارات ---- */
+route(/^quran$/,function(v){
+  var mk=qMark(),S0=DATA.quran?DATA.quran.surahs:null;
+  v.innerHTML='<div class="sec-t">القرآن الكريم<span>قراءة وصوت</span></div>'+
+   '<div class="qhub">'+
+   '<a class="qcard" href="#/quran/read"><div class="qc-head"><div class="qc-ic">'+ic('book')+'</div><div class="qc-t">قرآن كريم</div></div>'+
+     '<div class="qc-s">سور القرآن وأجزاؤه، قراءة بالصفحات مع علامة حفظ وهدف يومي، ودعاء ختم القرآن وأدعية القرآن بمصادرها.</div></a>'+
+   '<a class="qcard" href="#/quran/audio"><div class="qc-head"><div class="qc-ic">'+ic('head')+'</div><div class="qc-t">القرآن الكريم صوت</div></div>'+
+     '<div class="qc-s">اختار القارئ واسمع أي سورة — التلاوة بتتحمّل أول مرة وبعدها تشتغل بدون نت.</div></a>'+
+   '</div>'+
+   ((mk&&S0)?('<a class="card" href="#/read/'+mk.p+'" style="display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px 16px;text-decoration:none;color:inherit"><div style="flex:1"><div style="font-weight:800">متابعة القراءة</div><div class="small muted">سورة '+esc(S0[mk.n-1].name)+' · صفحة '+arNum(mk.p)+'</div></div><div class="end">'+ic('chev')+'</div></a>'):'')+
+   '<div style="height:14px"></div>';
 });
+
+route(/^quran\/read$/,function(v){
+  if(!DATA.quran){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
+  wardMeta(function(M){
+    var SR=DATA.quran.surahs,mk=qMark();
+    function rows(q){
+      var arr=SR.filter(function(s){
+        if(!q)return true;
+        var num=String(s.n);
+        return s.name.indexOf(q)>=0||num===q||arNum(s.n)===q;
+      });
+      return arr.map(function(s){
+        var pg=mPageOf(parseInt(s.n,10),1);
+        return '<a class="item" href="#/read/'+pg+'"><div class="badge" style="width:34px;height:34px;display:grid;place-items:center;border-radius:12px">'+arNum(s.n)+'</div>'+
+          '<div style="flex:1"><div class="ttl">سورة '+esc(s.name)+'</div><div class="sub">'+esc(s.type)+' · '+ayahLabel(s.count)+' · صفحة '+arNum(pg)+'</div></div>'+
+          '<div class="end">'+ic('chev')+'</div></a>'}).join('')||'<div class="empty">مفيش سورة بالاسم ده</div>';
+    }
+    v.innerHTML='<a class="back" href="#/quran">'+ic('chevL')+' القرآن</a>'+
+      qGoalCard()+
+      ((mk)?('<a class="card" href="#/read/'+mk.p+'" style="display:flex;align-items:center;gap:12px;margin:12px 0;padding:14px 16px;text-decoration:none;color:inherit"><div style="flex:1"><div style="font-weight:800">متابعة القراءة</div><div class="small muted">سورة '+esc(SR[mk.n-1].name)+' · صفحة '+arNum(mk.p)+'</div></div><div class="end">'+ic('chev')+'</div></a>'):'')+
+      '<div class="sec-t">جوه القسم<span>أجزاء وأدعية وبحث</span></div>'+
+      '<div class="tiles two">'+
+        '<a class="tile" href="#/qparts">'+ic('book')+'<span>أجزاء القرآن</span></a>'+
+        '<a class="tile" href="#/quran/khatm">'+ic('dua')+'<span>دعاء ختم القرآن</span></a>'+
+      '</div>'+
+      '<div class="tiles two" style="margin-top:10px">'+
+        '<a class="tile" href="#/quran/duas">'+ic('star')+'<span>أدعية القرآن</span></a>'+
+        '<a class="tile" href="#/quran/search">'+ic('search')+'<span>بحث في الآيات</span></a>'+
+      '</div>'+
+      '<div class="sec-t">سور القرآن<span>'+arNum(114)+' سورة</span></div>'+
+      '<input class="search" id="qsearch" placeholder="ابحث باسم السورة أو رقمها">'+
+      '<div class="list" id="qlist" style="margin-top:12px">'+rows('')+'</div>'+
+      '<div class="small muted" style="margin:14px 4px 0;line-height:1.85;text-align:center;opacity:.85">النص بالرسم العثماني (رواية حفص عن عاصم) من مشروع تنزيل.</div>';
+    var ge=document.getElementById('qgEdit');if(ge)ge.onclick=qGoalEdit;
+    var inp=document.getElementById('qsearch');
+    if(inp)inp.oninput=function(e){var q=(e.target.value||'').replace(/^\s+|\s+$/g,'');document.getElementById('qlist').innerHTML=rows(q)};
+  });
+});
+
+route(/^read(?:\/(\d+))?$/,function(v,m){
+  if(!DATA.quran){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
+  wardMeta(function(M){
+    var total=M.pages.length,SR=DATA.quran.surahs,mk=qMark();
+    var p=(m&&m[1])?parseInt(m[1],10):((mk&&mk.p)?mk.p:lastMushaf());
+    if(!(p>=1))p=1;if(p>total)p=total;
+    store.set('mushafPage',p);
+    var st0=M.pages[p-1];
+    v.innerHTML='<div class="rd-head"><div class="rd-hi"><div class="rd-p" id="rdSu">سورة '+esc(SR[st0[0]-1].name)+'</div>'+
+      '<div class="rd-hs" id="rdMeta">صفحة '+arNum(p)+' من '+arNum(total)+' · الجزء '+arNum(qJuzAt(M,qG(M,st0[0],st0[1])))+'</div></div>'+
+      '<button class="rd-bm'+(mk&&mk.p===p?' on':'')+'" id="rdMark" aria-label="علامة حفظ">'+ic('mark')+'</button>'+
+      '<a class="rd-bm" href="#/quran/read" aria-label="فهرس السور">'+ic('book')+'</a></div>'+
+      '<div id="rdBody"></div><div class="rd-more" id="rdMore">جارٍ تحميل الصفحات…</div>';
+    var body=v.querySelector('#rdBody'),more=v.querySelector('#rdMore');
+    var seenP={},nextP=p;
+    function addPage(pg2){
+      if(pg2<1||pg2>total||seenP[pg2])return;
+      seenP[pg2]=1;
+      var pd=qPageData(M,pg2);
+      var d=document.createElement('div');d.className='rd-page';d.setAttribute('data-p',pg2);
+      d.innerHTML='<div class="m-wrap"><div class="m-page">'+pd.html+'</div><div class="m-pno">'+arNum(pg2)+'</div></div>';
+      body.appendChild(d);
+      d.querySelectorAll('.m-ay').forEach(function(el){el.onclick=function(){tafsirSheet(parseInt(el.getAttribute('data-s'),10),parseInt(el.getAttribute('data-i'),10))}});
+      if('IntersectionObserver' in window){
+        var io=new IntersectionObserver(function(es){for(var z=0;z<es.length;z++){if(es[z].isIntersecting){qPageRead(M,pg2,pd);io.disconnect();break}}},{rootMargin:'0px 0px -40% 0px'});
+        io.observe(d);
+      }else{qPageRead(M,pg2,pd)}
+    }
+    var i;for(i=0;i<3;i++)addPage(p+i);nextP=p+3;
+    function morePages(){for(var k=0;k<2;k++){addPage(nextP);nextP++}}
+    if(more)more.parentNode.removeChild(more);
+    window.addEventListener('scroll',function onSc(){
+      if(!document.body.contains(body)){window.removeEventListener('scroll',onSc);return}
+      if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-700)morePages();
+      var cur=null;
+      body.querySelectorAll('.rd-page').forEach(function(el){if(el.getBoundingClientRect().top<170)cur=el});
+      if(cur){
+        var pn=parseInt(cur.getAttribute('data-p'),10),s0=M.pages[pn-1];
+        var a=document.getElementById('rdSu'),b2=document.getElementById('rdMeta');
+        if(a)a.textContent='سورة '+SR[s0[0]-1].name;
+        if(b2)b2.textContent='صفحة '+arNum(pn)+' من '+arNum(total)+' · الجزء '+arNum(qJuzAt(M,qG(M,s0[0],s0[1])));
+      }
+    });
+    var bm=v.querySelector('#rdMark');
+    if(bm)bm.onclick=function(){
+      var cur=null;
+      body.querySelectorAll('.rd-page').forEach(function(el){if(el.getBoundingClientRect().top<170)cur=el});
+      var pn=cur?parseInt(cur.getAttribute('data-p'),10):p;
+      var s0=M.pages[pn-1];
+      qMarkSet({n:s0[0],i:s0[1],p:pn});
+      bm.className='rd-bm on';
+      toast('اتحفظ موضعك: صفحة '+arNum(pn)+' · سورة '+SR[s0[0]-1].name);
+    };
+  });
+});
+
+route(/^quran\/khatm$/,function(v){
+  v.innerHTML='<a class="back" href="#/quran/read">'+ic('chevL')+' قرآن كريم</a>'+
+   '<div class="sec-t">دعاء ختم القرآن<span>عند إتمام المصحف</span></div>'+
+   '<div class="card"><div class="dhikr">اللَّهُمَّ ارْحَمْنِي بِالْقُرْآنِ، وَاجْعَلْهُ لِي إِمَامًا وَنُورًا وَهُدًى وَرَحْمَةً، اللَّهُمَّ ذَكِّرْنِي مِنْهُ مَا نَسِيتُ، وَعَلِّمْنِي مِنْهُ مَا جَهِلْتُ، وَارْزُقْنِي تِلَاوَتَهُ آنَاءَ اللَّيْلِ وَأَطْرَافَ النَّهَارِ، وَاجْعَلْهُ لِي حُجَّةً يَا رَبَّ الْعَالَمِينَ.</div>'+
+   '<div class="dhikr-src">دعاء متداول في ختم القرآن، وليس حديثًا مرفوعًا إلى النبي ﷺ بلفظه. ويُقرأ بعده: «سُبْحَانَ رَبِّكَ رَبِّ الْعِزَّةِ عَمَّا يَصِفُونَ · وَسَلَامٌ عَلَى الْمُرْسَلِينَ · وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ» (الصافات: ١٨٠-١٨٢).</div></div>'+
+   '<div class="card" style="margin-top:12px"><div class="ttl" style="font-weight:800">ختمة كاملة؟</div><div class="small muted" style="margin-top:6px;line-height:1.9">لو خلصت المصحف، سجّل ختمتك في «ختمتي» عشان تفضل معاك في سجلك.</div>'+
+   '<a class="btn primary" href="#/khatma" style="display:block;text-align:center;margin-top:12px;text-decoration:none">افتح ختمتي</a></div>';
+});
+
+route(/^quran\/duas$/,function(v){
+  if(!DATA.duas){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';
+    ensure('duas').then(function(){render()});return}
+  var arr=(DATA.duas.duas||[]);
+  v.innerHTML='<a class="back" href="#/quran/read">'+ic('chevL')+' قرآن كريم</a>'+
+   '<div class="sec-t">أدعية القرآن<span>'+arNum(arr.length)+' دعاءً بمصادره</span></div>'+
+   '<div class="small muted" style="margin:-4px 4px 12px;line-height:1.85">كل دعاء بنصه من القرآن الكريم واسم السورة ورقم الآية.</div>'+
+   arr.map(function(d){
+     return '<div class="card" style="margin-bottom:10px"><div class="ttl" style="font-weight:800">'+esc(d.t)+'</div>'+
+       (d.s?'<div class="small muted" style="margin-top:3px">'+esc(d.s)+'</div>':'')+
+       '<div class="dhikr" style="margin-top:8px">'+d.b.map(function(x){return esc(x)}).join('<br>')+'</div>'+
+       '<div class="dhikr-src">'+esc(d.r||'')+'</div></div>'}).join('')+
+   '<div style="height:14px"></div>';
+});
+
+route(/^quran\/audio$/,function(v){
+  v.innerHTML='<a class="back" href="#/quran">'+ic('chevL')+' القرآن</a>'+
+   '<div class="sec-t">اختر القارئ<span>'+arNum(QREC.length)+' قرّاء</span></div>'+
+   '<div class="list">'+QREC.map(function(k){
+     var r=RECITERS[k]||{};
+     return '<a class="item" href="#/quran/audio/'+k+'"><div class="badge" style="width:34px;height:34px;display:grid;place-items:center;border-radius:12px">'+ic('play')+'</div>'+
+       '<div style="flex:1"><div class="ttl">'+esc(qrecName(k))+'</div><div class="sub">'+((r.miss&&r.miss.length)?('تلاوة كاملة عدا خمس سور'):'تلاوة كاملة · ١١٤ سورة')+'</div></div>'+
+       (S.reciter===k?'<span class="badge">مختار</span>':'<div class="end">'+ic('chev')+'</div>')+'</a>'}).join('')+'</div>'+
+   '<div class="small muted" style="margin:14px 4px 0;line-height:1.9">التلاوات بتتحمّل على جهازك أول مرة، وبعد كده بتشتغل بدون نت.</div>';
+});
+
+route(/^quran\/audio\/([a-z]+)$/,function(v,m){
+  var k=m[1];
+  if(QREC.indexOf(k)<0){go('#/quran/audio');return}
+  if(!DATA.quran){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
+  var SR=DATA.quran.surahs,r=RECITERS[k]||{},miss=r.miss||[];
+  S.reciter=k;saveS();
+  v.innerHTML='<a class="back" href="#/quran/audio">'+ic('chevL')+' القرّاء</a>'+
+   '<div class="sec-t">'+esc(qrecName(k))+'<span>'+arNum(114)+' سورة</span></div>'+
+   '<div class="row" style="gap:8px;margin-bottom:10px"><button class="btn primary" id="arAll" style="flex:1">'+ic('download')+' تحميل كل السور</button></div>'+
+   '<div class="small muted" id="arStat" style="text-align:center;margin-bottom:10px">جارٍ حساب المحفوظ…</div>'+
+   '<div class="list" id="arList">'+SR.map(function(s){
+     var isMiss=miss.indexOf(s.n)>=0;
+     return '<div class="item" data-n="'+s.n+'" style="cursor:pointer"><div class="badge" style="width:34px;height:34px;display:grid;place-items:center;border-radius:12px">'+arNum(s.n)+'</div>'+
+       '<div style="flex:1"><div class="ttl">سورة '+esc(s.name)+'</div><div class="sub">'+(isMiss?'مش متوفرة بصوت '+esc(qrecName(k)):esc(s.type)+' · '+ayahLabel(s.count))+'</div></div>'+
+       '<span class="qstate" data-st="'+s.n+'"></span>'+
+       '<button class="ic" data-dl="'+s.n+'" aria-label="تنزيل">'+ic('download')+'</button>'+
+       '<button class="ic" data-play="'+s.n+'" aria-label="تشغيل">'+ic('play')+'</button></div>'}).join('')+'</div>';
+  var list=v.querySelector('#arList');
+  list.addEventListener('click',function(e){
+    var dl=e.target.closest?e.target.closest('[data-dl]'):null;
+    var pl=e.target.closest?e.target.closest('[data-play]'):null;
+    var row=e.target.closest?e.target.closest('.item'):null;
+    var n=0;
+    if(dl){e.stopPropagation();n=parseInt(dl.getAttribute('data-dl'),10);qGetSurah(k,n);return}
+    if(pl)n=parseInt(pl.getAttribute('data-play'),10);
+    else if(row)n=parseInt(row.getAttribute('data-n'),10);
+    if(n)qPlaySurah(k,n);
+  });
+  var aa=v.querySelector('#arAll');
+  if(aa)aa.onclick=function(){bulkStart([k])};
+  if('caches' in window){
+    caches.open('noor-audio-v1').then(function(c){
+      return Promise.all(SR.map(function(s){
+        var src=surahSrc(s.n,k);
+        return c.match(src.url).then(function(hit){return hit?s.n:0}).catch(function(){return 0});
+      }));
+    }).then(function(res){
+      var got=0;
+      res.forEach(function(n){if(n){got++;var el=v.querySelector('.qstate[data-st="'+n+'"]');if(el){el.textContent='محفوظة ✓';el.className='qstate on'}}});
+      var st=document.getElementById('arStat');if(st)st.textContent=got?(arNum(got)+' سورة محفوظة على جهازك'):'مفيش سور محفوظة على جهازك لسه';
+    }).catch(function(){});
+  }
+});
+function qGetSurah(k,n){
+  var r=RECITERS[k]||{};
+  if(r.miss&&r.miss.indexOf(n)>=0){qMissingSheet(k,n);return}
+  var src=surahSrc(n,k);
+  toast('جارٍ تنزيل سورة '+DATA.quran.surahs[n-1].name+'…');
+  putAudio(src.url).then(function(st){
+    toast(st==='cached'?'السورة محفوظة بالفعل ✓':'تم الحفظ، تعمل بدون نت ✓');
+    var el=document.querySelector('.qstate[data-st="'+n+'"]');if(el){el.textContent='محفوظة ✓';el.className='qstate on'}
+  }).catch(function(){toast('تعذر التنزيل، جرب تاني')});
+}
+function qMissingSheet(k,n){
+  var others=QREC.filter(function(x){return x!==k});
+  sheet('<h3>سورة '+esc(DATA.quran.surahs[n-1].name)+'</h3><div class="small muted" style="line-height:1.9">السورة دي مش متوفرة بصوت '+esc(qrecName(k))+'. تسمعها بصوت مين؟</div>'+
+    '<div class="list" style="margin-top:12px">'+others.map(function(x){
+      return '<button class="item" data-r="'+x+'" style="width:100%;text-align:right"><div style="flex:1"><div class="ttl">'+esc(qrecName(x))+'</div><div class="sub">تلاوة كاملة</div></div><div class="end">'+ic('chev')+'</div></button>'}).join('')+'</div>');
+  $$('#sheet .item').forEach(function(b){b.onclick=function(){var x=b.getAttribute('data-r');closeSheet();qPlaySurah(x,n)}});
+}
+function qPlaySurah(k,n){
+  var r=RECITERS[k]||{};
+  if(r.miss&&r.miss.indexOf(n)>=0){qMissingSheet(k,n);return}
+  var src=surahSrc(n,k);
+  toast('جارٍ تجهيز سورة '+DATA.quran.surahs[n-1].name+'…');
+  putAudio(src.url).then(function(){qStartPlay(k,n)}).catch(function(){qStartPlay(k,n);toast('التنزيل تعذّر، بنشغّل من النت')});
+}
+function qStartPlay(k,n){
+  PLAY.surah=n;PLAY.rec=k;PLAY.audio=null;PLAY.fb=false;PLAY.playing=false;
+  renderPlayer();togglePlay();
+}
+
 route(/^quran\/(\d+)(?:\/(\d+))?$/,function(v,m){
   var n=parseInt(m[1],10);
   var ai=m[2]?parseInt(m[2],10):0;
@@ -2769,7 +3000,7 @@ route(/^friday$/,function(v){
   drawSlw();
   var sb=$('#slwBtn');if(sb)sb.onclick=function(){slw.n++;store.set('salawat',slw);drawSlw();vibrate(18);toast('اللهم صلّ وسلم على نبينا محمد')};
   var kp=$('#khfPlay');if(kp)kp.onclick=function(){PLAY.surah=18;PLAY.audio=null;PLAY.fb=false;renderPlayer();togglePlay()};
-  var ko=$('#khfOpen');if(ko)ko.onclick=qSoon;
+  var ko=$('#khfOpen');if(ko)ko.onclick=function(){wardMeta(function(M){go('#/read/'+mPageOf(18,1))})};
   var nm=$('#nmBtn');if(nm)nm.onclick=function(){
     var box=$('#nmosq');
     if(!navigator.geolocation){box.textContent='جهازك مش بيدعم تحديد الموقع.';return}
@@ -3122,7 +3353,7 @@ route(/^settings$/,function(v){
   $$('.switch[data-mt]').forEach(function(b){b.onclick=function(){
     var k=b.getAttribute('data-mt');if(!S.mute)S.mute={};S.mute[k]=!S.mute[k];saveS();render();
     toast(S.mute[k]?('تم كتم أذان '+k):'تم تشغيل أذان الصلاة')}});
-  $('#dlAll').onclick=function(){bulkStart()};
+  $('#dlAll').onclick=function(){bulkStart([QREC.indexOf(S.reciter)>=0?S.reciter:'sobhi'])};
   $('#dlClear').onclick=function(){if(confirm('حذف كل التلاوات المحفوظة؟'))clearAudio()};
   countSaved().then(function(c){var e=document.getElementById('dlStat2');if(e)e.textContent=arNum(c)+' سورة محفوظة (تعمل بدون إنترنت)'});
   if(navigator.storage&&navigator.storage.estimate){navigator.storage.estimate().then(function(est){
@@ -4556,7 +4787,7 @@ route(/^khatma$/,function(v){
     khSave(s2.d);toast('اتشال ورد النهاردة');render();
   };
   var ksh=$('#khOpen');
-  if(ksh)ksh.onclick=qSoon;
+  if(ksh)ksh.onclick=function(){var mk=qMark();wardMeta(function(M){go('#/read/'+((mk&&mk.p)?mk.p:lastMushaf()))})};
   var ed=$('#khEdit');
   if(ed)ed.onclick=function(){
     sheet('<h3>تعديل الخطة</h3>'+khSetupHtml(d.days)+
