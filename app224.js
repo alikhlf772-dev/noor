@@ -1896,6 +1896,7 @@ route(/^qparts$/,function(v){
         return '<button class="chip'+(kind===k?' on':'')+'" data-k="'+k+'">'+names[k]+'</button>'}).join('')+'</div>';
     }
     function list(){
+      if(!DATA.quran)return '';
       var arr=P[kind],out=[],i,co;
       for(i=0;i<arr.length;i++){
         co=qCoordOf(arr[i]);
@@ -1916,11 +1917,14 @@ route(/^qparts$/,function(v){
     function bind(){
       $$('#view .chip[data-k]').forEach(function(b){b.onclick=function(){kind=b.getAttribute('data-k');window.__qkind=kind;paint()}});
     }
-    if(!DATA.quran){setTimeout(function(){try{render()}catch(e){}},400);return}
     v.innerHTML='<a class="back" href="#/quran">'+ic('chevL')+' القرآن</a>'+
       '<div class="sec-t">الأجزاء والأحزاب والأرباع<span>'+arNum(P.juz.length)+' جزء · '+arNum(P.hizb.length)+' حزب · '+arNum(P.rub.length)+' ربع</span></div>'+
       chips()+'<div class="list" id="qplist" style="margin-top:10px">'+list()+'</div>';
     bind();
+    (function again(t){
+      if(DATA.quran||t>24)return;
+      setTimeout(function(){var box=document.getElementById('qplist');if(box&&DATA.quran){box.innerHTML=list()}again((t||0)+1)},250);
+    })(0);
   });
 });
 route(/^qparts$/,'')
