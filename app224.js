@@ -1830,6 +1830,42 @@ function qHi(txt,nq){
   return out+esc(txt.slice(from));
 }
 
+
+/* ---------- المظهر والثيمات ---------- */
+function thCard(t){
+  var on=(S.theme===t.k);
+  return '<div class="thcard'+(on?' on':'')+'">'+
+    '<div class="thprev" style="background:linear-gradient(165deg,'+t.pv.bg+','+t.pv.bg2+');border-color:'+t.pv.line+'">'+
+      '<div class="thp-top"><b style="color:'+t.pv.txt+'">وقار</b><span style="background:'+t.pv.acc+';color:'+t.pv.bg+'">٧ أيام</span></div>'+
+      '<div class="thp-img"><i style="background:'+t.pv.acc+'">العصر ٠٢:٣٧ م</i></div>'+
+      '<div class="thp-dots"><em style="background:'+t.pv.txt+'"></em><em style="background:'+t.pv.acc+'"></em><em style="background:'+t.pv.line+'"></em><em style="background:'+t.pv.acc+';opacity:.45"></em></div>'+
+    '</div>'+
+    '<div class="thinfo">'+
+      '<div class="thname">'+esc(t.n)+'</div>'+
+      '<div class="thdesc">'+esc(t.d)+'</div>'+
+      '<div class="thdots">'+t.dots.map(function(c){return '<i style="background:'+c+'"></i>'}).join('')+'</div>'+
+      '<button class="thbtn'+(on?' on':'')+'" data-k="'+t.k+'">'+(on?'✓ المظهر النشط حاليًا':'اضغط لتطبيق هذا المظهر')+'</button>'+
+    '</div></div>';
+}
+route(/^themes$/,function(v){
+  v.innerHTML='<a class="back" href="#/settings">'+ic('chevL')+' الإعدادات</a>'+
+    '<div class="sec-t">المظهر والثيمات<span>ثلاثة مظاهر جديدة</span></div>'+
+    '<div id="thlist">'+NEW_THEMES.map(thCard).join('')+'</div>'+
+    '<div class="sec-t">باقي المظاهر<span>كل المظاهر القديمة زي ما هي</span></div>'+
+    '<div class="chips" style="margin-top:6px">'+THEMES.filter(function(t){return !NEW_THEMES.some(function(n){return n.k===t[0]})}).map(function(t){
+      return '<button class="chip'+(S.theme===t[0]?' on':'')+'" data-t="'+t[0]+'">'+esc(t[1])+'</button>'}).join('')+'</div>'+
+    '<div style="height:10px"></div>';
+  function bind(){
+    $$('#view .thbtn').forEach(function(b){
+      b.onclick=function(){S.theme=b.getAttribute('data-k');saveS();applyTheme();toast('تم تطبيق '+((NEW_THEMES.filter(function(x){return x.k===S.theme})[0]||{}).n||''));render()};
+    });
+    $$('#view .chip[data-t]').forEach(function(b){
+      b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render();toast('تم تغيير المظهر')};
+    });
+  }
+  bind();
+});
+
 /* ---------- مقالات وخواطر ---------- */
 var ARTS=null,artsTried=false,artsCbs=[];
 function loadArts(cb){
@@ -2762,7 +2798,18 @@ function distKm(lat1,lon1,lat2,lon2){
 }
 
 /* ---------- settings ---------- */
-var THEMES=[['blue','أسود وأزرق'],['rose','أسود وروز'],['gray','أسود ورمادي'],['white','أسود وأبيض'],['sand','أسود وبيج'],['light','فاتح'],['dark','غامق'],['multi','ألوان متعددة']];
+var THEMES=[['blue','أسود وأزرق'],['rose','أسود وروز'],['gray','أسود ورمادي'],['white','أسود وأبيض'],['sand','أسود وبيج'],['light','فاتح'],['dark','غامق'],['multi','ألوان متعددة'],['male','الثيم الرجالي'],['ivory','العاجي'],['female','الثيم النسائي']];
+var NEW_THEMES=[
+ {k:'male',n:'الثيم الرجالي',d:'فخامة ليلية داكنة بلمسات البرونز والعنبر',
+  dots:['#f2ece2','#d9a441','#b9773a','#1b2a44','#0b1424'],
+  pv:{bg:'#0b1424',bg2:'#152238',card:'#182740',line:'rgba(255,255,255,.12)',txt:'#eef2fa',acc:'#d9a441'}},
+ {k:'ivory',n:'العاجي',d:'ضوء اللؤلؤ وخضرة الزيتون ولمسة من النحاس',
+  dots:['#0e2a24','#1f6b57','#a4703a','#f2ecdf','#fbf8f0'],
+  pv:{bg:'#fbf8f0',bg2:'#efe8d8',card:'#fffdf7',line:'rgba(0,0,0,.10)',txt:'#2a2b22',acc:'#a4703a'}},
+ {k:'female',n:'الثيم النسائي',d:'أناقة حالمة بدرجات اللافندر والوردي الدافئ',
+  dots:['#fdeef7','#f0a8c8','#c77dab','#3a2340','#1a1020'],
+  pv:{bg:'#1a1020',bg2:'#2a1730',card:'#331c3a',line:'rgba(255,255,255,.12)',txt:'#fdeef7',acc:'#f0a8c8'}}
+];
 var ADHANS=[['alafasy','مشاري راشد العفاسي','adhan-alafasy.mp3'],
  ['abdulbasit','عبد الباسط عبد الصمد','adhan-abdulbasit.mp3'],
  ['beautiful','أذان (١) · تسجيل حر CC0','2-1-adhan-beautiful.mp3'],
@@ -2898,7 +2945,8 @@ route(/^settings$/,function(v){
   setTimeout(function(){try{wBatteryInto(v)}catch(e){}},0);
   v.innerHTML='<div class="sec-t">الإعدادات</div>'+
    '<div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:10px">المظهر</div><div class="chips" id="themes">'+
-     THEMES.map(function(t){return '<button class="chip'+(S.theme===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div></div>'+
+     THEMES.map(function(t){return '<button class="chip'+(S.theme===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>'+
+     '<button class="btn" id="thMore" style="width:100%;margin-top:10px">'+ic('star')+' المظهر والثيمات — معاينة الثلاثة الجدد</button></div>'+
    '<div class="card" style="margin-top:12px"><div class="row"><div style="flex:1"><div style="font-weight:800">حجم الخط</div>'+
      '<div class="small muted">يؤثر على النصوص والأذكار</div></div><button class="ic" id="fsDown">−</button><button class="ic" id="fsUp">+</button></div></div>'+
    '<div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:8px">الموقع</div>'+
@@ -3004,6 +3052,8 @@ route(/^settings$/,function(v){
   $$('#methods .chip').forEach(function(b){b.onclick=function(){S.method=b.getAttribute('data-m');saveS();try{pushNative()}catch(e){};render()}});
   $$('#madhab .chip').forEach(function(b){b.onclick=function(){S.madhab=b.getAttribute('data-mad');saveS();try{pushNative()}catch(e){};render()}});
   $$('#themes .chip').forEach(function(b){b.onclick=function(){S.theme=b.getAttribute('data-t');saveS();applyTheme();render()}});
+  var thm=document.getElementById('thMore');
+  if(thm)thm.onclick=function(){go('#/themes')};
   $('#fsUp').onclick=function(){S.fs=Math.min(1.35,(S.fs||1)+0.08);saveS();applyFont()};
   $('#fsDown').onclick=function(){S.fs=Math.max(0.85,(S.fs||1)-0.08);saveS();applyFont()};
   $('#geo').onclick=function(){

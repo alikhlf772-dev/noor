@@ -868,3 +868,37 @@ body[data-theme="light"]{--btn-fg:#fff}
 .qdua .ttl{font-weight:800;font-size:15px}
 
 .ad-note{margin-top:8px;font-size:13.5px;opacity:.78;letter-spacing:.2px;color:#dbe6ff}
+
+/* ================= v225: ثلاثة مظاهر جديدة ================= */
+body[data-theme="male"]{--accent:#d9a441;--accent2:#e8c07d;--accent-rgb:217,164,65;
+  --bg:#0b1424;--bg2:#152238;--txt:#eef2fa;--muted:#9aa9c4;
+  --card:#182740;--card2:#1e3050;--line:#25395a;--warm:#b9773a;--warm-rgb:185,119,58;
+  --shadow:0 18px 50px rgba(0,0,0,.55)}
+body[data-theme="ivory"]{--accent:#a4703a;--accent2:#c08a4a;--accent-rgb:164,112,58;
+  --bg:#fbf8f0;--bg2:#efe8d8;--txt:#2a2b22;--muted:#7c7f6a;
+  --card:#fffdf7;--card2:#f4efe3;--line:#e4ddcc;--warm:#1f6b57;--warm-rgb:31,107,87;
+  --shadow:0 14px 40px rgba(90,80,40,.14)}
+body[data-theme="female"]{--accent:#e79ac2;--accent2:#f7c6dd;--accent-rgb:231,154,194;
+  --bg:#1a1020;--bg2:#2a1730;--txt:#fdeef7;--muted:#c9a6bd;
+  --card:#331c3a;--card2:#3d2246;--line:#4a2b53;--warm:#c77dab;--warm-rgb:199,125,171;
+  --shadow:0 18px 50px rgba(0,0,0,.5)}
+body[data-theme="ivory"] #player,body[data-theme="ivory"] #nav{background:rgba(255,253,247,.95)}
+.thcard{display:flex;gap:12px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;margin:12px 0;box-shadow:var(--shadow)}
+.thcard.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.thprev{flex:0 0 118px;border-radius:14px;border:1px solid;padding:8px 7px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.thp-top{display:flex;align-items:center;justify-content:space-between;font-size:11px}
+.thp-top b{font-size:12px;font-weight:800}
+.thp-top span{font-size:9.5px;border-radius:6px;padding:1px 5px;font-weight:700}
+.thp-img{flex:1;min-height:44px;border-radius:9px;position:relative;background:url(stories.jpg) center/cover;overflow:hidden}
+.thp-img:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.45))}
+.thp-img i{position:absolute;right:5px;bottom:5px;font-style:normal;font-size:8.5px;padding:2px 5px;border-radius:6px;color:#1a1a1a;font-weight:800;z-index:2}
+.thp-dots{display:flex;gap:4px;align-items:center}
+.thp-dots em{width:5px;height:5px;border-radius:50%;display:block}
+.thinfo{flex:1;display:flex;flex-direction:column}
+.thname{font-size:17px;font-weight:800;color:var(--txt)}
+.thdesc{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:3px}
+.thdots{display:flex;gap:7px;margin:9px 0 10px}
+.thdots i{width:19px;height:19px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.12)}
+.thbtn{margin-top:auto;width:100%;padding:9px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card2);
+  color:var(--txt);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.thbtn.on{background:var(--accent);color:#12100c;border-color:var(--accent)}
