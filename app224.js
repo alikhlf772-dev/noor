@@ -1887,6 +1887,7 @@ route(/^articles\/([a-z0-9-]+)$/,function(v,m){
 
 route(/^qparts$/,function(v){
   v.innerHTML='<a class="back" href="#/quran">'+ic('chevL')+' القرآن</a><div class="empty">جارٍ التحميل…</div>';
+  if(!DATA.quran)ensure('quran');
   qLoadParts(function(P){
     if(!P){v.innerHTML='<a class="back" href="#/quran">'+ic('chevL')+' القرآن</a><div class="empty">تعذر تحميل بيانات الأجزاء</div>';return}
     var kind=window.__qkind||'juz';
