@@ -1122,7 +1122,6 @@ route(/^$/,function(v){
    '<div class="next">'+np.name+'</div><div class="at lat">'+fmt12(np.time)+(np.tomorrow?' · غداً':'')+'</div></div>'+
    '<div class="cd lat" id="cd">'+cd()+'</div></div>'+
    '</div>'+
-  '<div id="snHome">'+snDayCard()+'</div>'+
   '<div class="sec-t">آية اليوم<span>آية اليوم</span></div>'+
   (ay?'<div class="card aycard"><div class="aytext">'+esc(ay.t)+'</div>'+
      '<div class="aysrc">'+arEsc(ay.r)+' · المصحف العثماني (التنزيل)</div></div>':'')+
@@ -1133,8 +1132,6 @@ route(/^$/,function(v){
      return '<div class="pm'+(on?' on':'')+'"><b>'+p[1]+'</b><span class="lat">'+hm(t[p[0]])+'</span>'+iq+'</div>'}).join('')+qiyamRow('pm')+'</div>'+
   '<div style="height:14px"></div>';
 
-  var _snH=$('#snHome');if(_snH)bindSn(_snH);
-  if(!DATA.sunnah){loadOne('sunnah').then(function(){var h=$('#snHome');if(h){h.innerHTML=snDayCard();bindSn(h)}})}
   var iv=setInterval(function(){var e=$('#cd');if(!e){clearInterval(iv);return}e.textContent=cd();
     var lc=$('#liveclock');if(lc)lc.textContent=clock12(new Date())},1000);
 });
@@ -1145,7 +1142,6 @@ route(/^noor$/,function(v){
   var g2=[['tasbih','beads','السبحة'],['adhkar','star','الأذكار'],['duas','dua','الأدعية'],['salawat','heart','الصلاة على النبي']];
   var g3=[['stories/seerah','book','السيرة'],['stories','stories','القصص'],['prophet','card','اعرف نبيك'],['friday','sun','الجمعة']];
   var g4=[['names','moon','أسماء الله'],['hadith','star','الأحاديث'],['fiqh','book','الفقه'],['ramadan','sun','رمضان والعيد']];
-  var g0=[['mushaf','book','المصحف'],['quran/search','search','بحث في الآيات']];
   var tg=function(a){return '<div class="tiles">'+a.map(function(x){return '<a class="tile" href="#/'+x[0]+'">'+ic(x[1])+'<span>'+x[2]+'</span></a>'}).join('')+'</div>'};
   v.innerHTML=
 
@@ -1160,7 +1156,6 @@ route(/^noor$/,function(v){
     '<a class="tile" href="#/quiz">'+ic('quiz')+'<span>فكر وجاوب</span></a>'+
   '</div>'+
   '<div class="sec-t">صلواتك وختمتك<span>سجل وسلسلة وخطة ختمة</span></div>'+'<div class="tiles two"><a class="tile" href="#/salah">'+ic('pray')+'<span>صلواتي</span></a><a class="tile" href="#/khatma">'+ic('book')+'<span>ختمتي</span></a></div>'+'<div class="sec-t">الحج وأحكام خاصة<span>مناسك بمصادرها</span></div>'+'<div class="tiles two"><a class="tile" href="#/hajj">'+ic('mosque')+'<span>الحج والعمرة</span></a><a class="tile" href="#/girls">'+ic('heart')+'<span>فقه البنات</span></a></div>'+
-  '<div class="sec-t">القرآن الكريم<span>المصحف والتفسير والتلاوة</span></div>'+tg(g0)+
   '<div class="sec-t">الوقت والعبادة<span>مواقيت وأذان وقبلة وزكاة وعمرك</span></div>'+tg(g1).replace('class="tiles"','class="tiles three"')+
   '<div class="sec-t">الذكر والدعاء<span>سبحة وأذكار وأدعية وصلاة على النبي</span></div>'+tg(g2)+
   '<div class="sec-t">السيرة والقصص<span>سيرة النبي ﷺ وأصحابه والأنبياء</span></div>'+tg(g3)+
@@ -1580,6 +1575,7 @@ route(/^adhkar\/(.+)$/,function(v,m){
 });
 
 /* ---------- quran ---------- */
+route(/^(quran|mushaf|qparts)(\/.*)?$/,function(){go('#/noor')});
 route(/^quran$/,function(v){
   if(!DATA.quran){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
   var q=window.__qsearch||'';

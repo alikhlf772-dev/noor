@@ -1,4 +1,4 @@
-const V='noor-v232';
+const V='noor-v233';
 const VQ='?v='+V.replace(/\D/g,'');
 const SHELL=['./','index.html','style.css'+VQ,'app224.js'+VQ,'manifest.webmanifest','splash.jpg','splash-full.jpg','qiyam.mp3','adhkar-morning.mp3','adhkar-evening.mp3','salawat.mp3',
  'icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png',
