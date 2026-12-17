@@ -1887,7 +1887,7 @@ route(/^qparts$/,function(v){
         co=qCoordOf(arr[i]);
         var su=DATA.quran.surahs[co.n-1];
         out.push('<a class="item" href="#/quran/'+co.n+'/'+co.i+'"><div class="badge" style="width:34px;height:34px;display:grid;place-items:center;border-radius:12px">'+arNum(i+1)+'</div>'+
-          '<div style="flex:1"><div class="ttl">'+names[kind].replace(/^ال/,'')+' '+arNum(i+1)+'</div><div class="sub">سورة '+esc(su.name)+' · آية '+arNum(co.i)+'</div></div>'+
+          '<div style="flex:1"><div class="ttl">'+PART_LABEL[kind]+' '+arNum(i+1)+'</div><div class="sub">سورة '+esc(su.name)+' · آية '+arNum(co.i)+'</div></div>'+
           '<div class="end">'+ic('chev')+'</div></a>');
       }
       return out.join('');
