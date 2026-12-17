@@ -351,6 +351,11 @@ function showBig(o){
   if(k)k.textContent=o.kicker||'حان الآن وقت صلاة';
   if(n)n.textContent=o.name||'';
   if(t){t.textContent=o.time||'';t.style.display=o.time?'':'none'}
+  var nt=sc.querySelector('.ad-note');
+  if(o.note){
+    if(!nt&&t){nt=document.createElement('div');nt.className='ad-note';t.parentNode.insertBefore(nt,t.nextSibling)}
+    if(nt){nt.textContent=o.note;nt.style.display=''}
+  }else if(nt){nt.style.display='none'}
   var dd=sc.querySelector('.ad-dua');
   if(dd){
     dd.innerHTML=o.dua?(esc(o.dua)+(o.src?'<span>'+esc(o.src)+'</span>':'')):'';
@@ -369,8 +374,9 @@ function showBig(o){
   sc.classList.remove('hidden');
 }
 var IQ_DUA='اللهم ربَّ هذه الدعوةِ التامَّة، والصلاةِ القائمة، آتِ محمدًا الوسيلةَ والفضيلة، وابعثه مقامًا محمودًا الذي وعدته';
-function iqamaScreen(name,timeStr){
-  showBig({kicker:'أقيمت الصلاة',name:'صلاة '+name,time:timeStr||'',dua:IQ_DUA,src:'رواه البخاري',duaHidden:true,stopLabel:'إغلاق',stopToast:'تم إغلاق شاشة الإقامة'});
+function iqamaScreen(name,adhanStr,iqamaStr){
+  showBig({kicker:'أقيمت الصلاة',name:'صلاة '+name,time:iqamaStr||adhanStr||'',
+    note:adhanStr?('وقت الأذان '+adhanStr):'',dua:IQ_DUA,src:'رواه البخاري',duaHidden:true,stopLabel:'إغلاق',stopToast:'تم إغلاق شاشة الإقامة'});
 }
 function showAdhan(name,timeStr){
   showBig({kicker:'حان الآن وقت صلاة',name:name||'الصلاة',time:timeStr||'',dua:AD_DUA,src:'رواه البخاري',duaHidden:true,stopLabel:'إيقاف الأذان',stopToast:'تم إيقاف الأذان'});
@@ -987,15 +993,19 @@ function clearAudio(){
 
 
 /* ---------- أجزاء القرآن وأحزابه وأرباعه ---------- */
-var QPARTS=null,qpartsTried=false;
+var QPARTS=null,qpartsTried=false,qpartsCbs=[];
 function qLoadParts(cb){
   if(QPARTS){if(cb)cb(QPARTS);return}
-  if(qpartsTried){if(cb)cb(null);return}
+  if(cb)qpartsCbs.push(cb);
+  if(qpartsTried)return;
   qpartsTried=true;
   fetch('qparts.json?v='+APPVER).then(function(r){if(!r||!r.ok)throw 0;return r.json()}).then(function(j){
     if(!j||!j.rub||j.rub.length!==240)throw 0;
-    QPARTS=j;if(cb)cb(j);
-  }).catch(function(){if(cb)cb(null)});
+    QPARTS=j;
+  }).catch(function(){QPARTS=null}).then(function(){
+    var c=qpartsCbs.slice(),i;qpartsCbs=[];
+    for(i=0;i<c.length;i++){try{c[i](QPARTS)}catch(e){}}
+  });
 }
 function qStarts(){var a=[0],i,s;for(i=0;i<DATA.quran.surahs.length;i++){s=DATA.quran.surahs[i];a.push(a[a.length-1]+s.count)}return a}
 function qGlobal(n,i){var st=qStarts();return st[n-1]+i}
@@ -1821,15 +1831,19 @@ function qHi(txt,nq){
 }
 
 /* ---------- مقالات وخواطر ---------- */
-var ARTS=null,artsTried=false;
+var ARTS=null,artsTried=false,artsCbs=[];
 function loadArts(cb){
   if(ARTS){if(cb)cb(ARTS);return}
-  if(artsTried){if(cb)cb(null);return}
+  if(cb)artsCbs.push(cb);
+  if(artsTried)return;
   artsTried=true;
   fetch('articles.json?v='+APPVER).then(function(r){if(!r||!r.ok)throw 0;return r.json()}).then(function(j){
     if(!j||!j.items||!j.items.length)throw 0;
-    ARTS=j;if(cb)cb(j);
-  }).catch(function(){if(cb)cb(null)});
+    ARTS=j;
+  }).catch(function(){ARTS=null}).then(function(){
+    var c=artsCbs.slice(),i;artsCbs=[];
+    for(i=0;i<c.length;i++){try{c[i](ARTS)}catch(e){}}
+  });
 }
 function artCard(a){
   return '<a class="acard" href="#/articles/'+a.id+'"><img src="'+a.c+'" alt="" loading="lazy">'+
@@ -1902,6 +1916,7 @@ route(/^qparts$/,function(v){
     function bind(){
       $$('#view .chip[data-k]').forEach(function(b){b.onclick=function(){kind=b.getAttribute('data-k');window.__qkind=kind;paint()}});
     }
+    if(!DATA.quran){setTimeout(function(){try{render()}catch(e){}},400);return}
     v.innerHTML='<a class="back" href="#/quran">'+ic('chevL')+' القرآن</a>'+
       '<div class="sec-t">الأجزاء والأحزاب والأرباع<span>'+arNum(P.juz.length)+' جزء · '+arNum(P.hizb.length)+' حزب · '+arNum(P.rub.length)+' ربع</span></div>'+
       chips()+'<div class="list" id="qplist" style="margin-top:10px">'+list()+'</div>';
@@ -3162,7 +3177,8 @@ function boot(){
       var iq=S.iqama[p[0]]||0;
       if(S.notify&&iq>0&&mins>=m2+iq&&mins<=m2+iq+2&&lastAlert!=='iq'+p[0]+day){
         lastAlert='iq'+p[0]+day;vibrate(250);
-        if(!q){sysNotify('نُور · أقيمت الصلاة','أقيمت صلاة '+p[1]+' · '+fmt12(t[p[0]]));iqamaScreen(p[1],fmt12(t[p[0]]))}
+        var iqT=fmt12(t[p[0]]+iq/60);
+        if(!q){sysNotify('نُور · أقيمت الصلاة','أقيمت صلاة '+p[1]+' · '+iqT);iqamaScreen(p[1],fmt12(t[p[0]]),iqT)}
       }
     });
     /* قيام الليل: التلث الأخير من الليل */

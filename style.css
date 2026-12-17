@@ -866,3 +866,5 @@ body[data-theme="light"]{--btn-fg:#fff}
 .qmile .btn{width:auto;margin:0}
 .qdua{margin-top:14px}
 .qdua .ttl{font-weight:800;font-size:15px}
+
+.ad-note{margin-top:8px;font-size:13.5px;opacity:.78;letter-spacing:.2px;color:#dbe6ff}
