@@ -1174,7 +1174,7 @@ route(/^noor$/,function(v){
     '<a class="tile" href="#/quiz">'+ic('quiz')+'<span>فكر وجاوب</span></a>'+
   '</div>'+
   '<div class="sec-t">القرآن الكريم<span>قرآن كريم وصوت</span></div>'+
-  '<a class="pfban" href="#/quran"><div class="pfban-t">القرآن الكريم</div><div class="pfban-s">قرآن كريم (سور وأجزاء وأدعية وقراءة بالصفحات) · القرآن الكريم صوت (تلات قرّاء بدون نت)</div></a>'+
+  '<a class="pfban" href="#/quran"><div class="pfban-t">القرآن الكريم</div><div class="pfban-s">قرآن كريم (سور وأجزاء وأدعية وقراءة بالصفحات) · القرآن الكريم صوت (أربع قرّاء بدون نت)</div></a>'+
   '<div class="sec-t">صلواتك وختمتك<span>سجل وسلسلة وخطة ختمة</span></div>'+'<div class="tiles two"><a class="tile" href="#/salah">'+ic('pray')+'<span>صلواتي</span></a><a class="tile" href="#/khatma">'+ic('book')+'<span>ختمتي</span></a></div>'+'<div class="sec-t">الحج وأحكام خاصة<span>مناسك بمصادرها</span></div>'+'<div class="tiles two"><a class="tile" href="#/hajj">'+ic('mosque')+'<span>الحج والعمرة</span></a><a class="tile" href="#/girls">'+ic('heart')+'<span>فقه البنات</span></a></div>'+
   '<div class="sec-t">الوقت والعبادة<span>مواقيت وأذان وقبلة وزكاة وعمرك</span></div>'+tg(g1).replace('class="tiles"','class="tiles three"')+
   '<div class="sec-t">الذكر والدعاء<span>سبحة وأذكار وأدعية وصلاة على النبي</span></div>'+tg(g2)+
