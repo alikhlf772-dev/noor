@@ -386,6 +386,13 @@ function iqamaScreen(name,adhanStr,iqamaStr){
 }
 var FAJR_ADHAN='adhan-fajr.mp3';
 function isFajrName(n){return /الفجر/.test(n||'')}
+function showPreScreen(name,mins){
+  var fj=isFajrName(name);
+  showBig({kicker:'اقتربت الصلاة',name:'صلاة '+(name||''),
+    time:'باقي '+arNum(mins)+' دقائق',
+    note:fj?'الصلاة خير من النوم · الصلاة خير من النوم':'',
+    stopLabel:'تمام',stopToast:''});
+}
 function showAdhan(name,timeStr){
   var fj=isFajrName(name);
   showBig({kicker:'حان الآن وقت صلاة',name:name||'الصلاة',time:timeStr||'',
@@ -3468,7 +3475,7 @@ function boot(){
       var pm=preMin();
       if(S.notify&&pm>0&&mins>=m2-pm&&mins<=m2-pm+2&&lastAlert!=='pre'+p[0]+day){
         lastAlert='pre'+p[0]+day;vibrate(200);
-        toast('اقتربت صلاة '+p[1]+' · باقي '+arNum(pm)+' دقائق');
+        showPreScreen(p[1],pm);
         if(!q){say('اقتربت صلاة '+p[1]+' يا علي');sysNotify('اقتربت صلاة '+p[1],'باقي '+arNum(pm)+' دقائق')}
       }
       if(S.notify&&mins>=m2&&mins<=m2+3&&lastAlert!=='ad'+p[0]+day){
@@ -5161,7 +5168,7 @@ if(typeof document!=='undefined'){try{gfStyles()}catch(e){}}
 
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();}
 setTimeout(function(){try{pushNative()}catch(e){}},1200);
-try{window.__noor={showAdhan:showAdhan,iqamaScreen:iqamaScreen,stopAdhan:stopAdhan,playAdhan:playAdhan,render:render,acCert:acCert}}catch(e){}
+try{window.__noor={showAdhan:showAdhan,showPreScreen:showPreScreen,iqamaScreen:iqamaScreen,stopAdhan:stopAdhan,playAdhan:playAdhan,render:render,acCert:acCert}}catch(e){}
 if(typeof module!=='undefined'&&module.exports){module.exports={prayerTimes:prayerTimes,hijri:hijri,qiblaBearing:qiblaBearing,hm:hm,fixH:fixH}}
 })();
 /* =============== توحيد الأرقام: عربي هندي + عزل الاتجاه =============== */
