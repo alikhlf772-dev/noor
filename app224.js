@@ -1253,7 +1253,7 @@ route(/^adhan$/,function(v){
   $$('#adCh .chip',v).forEach(function(b){b.onclick=function(){
     var id=b.getAttribute('data-a');var x=ADHANS.filter(function(y){return y[0]===id})[0];
     if(!x||!x[2]){toast('صوت هذا المؤذن يُضاف قريبًا');return}
-    S.adhanReciter=id;S.adhanSound=id;saveS();render();toast('صوت الأذان: '+x[1])}});
+    S.adhanReciter=id;S.adhanSound=id;saveS();try{pushNative()}catch(e){};render();toast('صوت الأذان: '+x[1])}});
   $('#adPre').onclick=function(){var on=preMin()>0;S.preMin=on?0:(S.preLast||5);S.pre5=(S.preMin>0);saveS();render();toast(S.preMin?('سيُنبّهك قبل الأذان بـ'+arNum(S.preMin)+' دقائق'):'تم إيقاف تنبيه ما قبل الأذان')};
   $('#adNotif').onclick=function(){S.notify=!S.notify;saveS();render()};
   $('#adSw').onclick=function(){S.adhan=!S.adhan;saveS();render();toast(S.adhan?'سيُشغّل الأذان عند دخول الوقت':'تم إيقاف صوت الأذان')};
@@ -3368,7 +3368,7 @@ route(/^settings$/,function(v){
     var id=b.getAttribute('data-a');var a=ADHANS.filter(function(x){return x[0]===id})[0];
     if(!adhanOk(a)){toast('صوت هذا المؤذن متاح في نسخة الأندرويد بس');return}
     if(id==='custom'){pickFromPhone();return}
-    S.adhanSound=id;S.adhanReciter=id;saveS();render();toast('صوت الأذان: '+a[1])}});
+    S.adhanSound=id;S.adhanReciter=id;saveS();try{pushNative()}catch(e){};render();toast('صوت الأذان: '+a[1])}});
   var _pk=$('#pickAdhan'); if(_pk)_pk.onclick=function(){pickFromPhone()};
   var _pp=$('#perPrayerSw'); if(_pp)_pp.onclick=function(){S.soundsPerPrayer=!S.soundsPerPrayer;saveS();render()};
   $$('select[data-snd]').forEach(function(sel){sel.onchange=function(){
