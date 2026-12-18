@@ -18,6 +18,8 @@ function ayahLabel(n){
 var store={get:function(k,d){try{var v=localStorage.getItem('noor:'+k);return v?JSON.parse(v):d}catch(e){return d}},
            set:function(k,v){try{localStorage.setItem('noor:'+k,JSON.stringify(v))}catch(e){}}};
 
+/* [FLAGS] مفاتيح تشغيل/إيقاف أقسام من غير ما نمسح كودها. */
+var FLAGS={academy:false};
 var S=Object.assign({theme:'blue',fs:1,city:'الجيزة',lat:30.0131,lon:31.2089,autoLoc:false,
   method:'egypt',madhab:'shafi',notify:true,adhan:true,pre5:true,preMin:5,sysNotif:false,silent:false,notifAm:true,notifPm:true,notifFast:true,notifNight:true,notifSalawat:true,suhoor:true,suhoorMin:30,cannon:true,iftarDua:true,imsakMin:10,takbir:true,takbirEve:false,takbirRepeat:1,takbirVol:90,startFatiha:true,wardOn:true,wardUnit:'p4',wardRemOn:true,wardRemMin:null,tafsirOn:false,splashSeen:false,reciter:'sobhi',
   adhanReciter:'alafasy',adhanSound:'alafasy',adhanVol:90,qfont:'amiri',qsize:1,qtheme:'paper',qbright:100,qdl:{afasy:1},soundsPerPrayer:false,sounds:{},mute:{},iqama:{fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15}},store.get('settings',{}));
@@ -260,7 +262,8 @@ function playAdhan(name,timeStr,src){
   if(window.NoorNative&&NoorNative.playAdhanNow){try{NoorNative.playAdhanNow(name||'',timeStr||'');return}catch(e){}}
   if(window.NoorNative&&document.visibilityState!=='visible')return;
   try{
-    window.__ad=new Audio(src||adhanUrl());window.__ad.volume=(S.adhanVol||90)/100;
+    var _fajr=isFajrName(name)&&!src&&S.adhanSound!=='custom';
+    window.__ad=new Audio(src||(_fajr?FAJR_ADHAN:adhanUrl()));window.__ad.volume=(S.adhanVol||90)/100;
     window.__ad.onended=function(){revealAdhanDua()};
     window.__ad.play().catch(function(){toast('تعذر تشغيل صوت الأذان');revealAdhanDua()});
   }catch(e){revealAdhanDua()}
@@ -335,6 +338,9 @@ function bell(){
     }catch(e){}},900);
   }catch(e){}
 }
+var CANNON_ALT='iftar-cannon-v2.mp3';
+function cannonFile(){return window.__cannonAlt?CANNON_ALT:'iftar-cannon.mp3'}
+(function(){try{fetch(CANNON_ALT,{method:'HEAD'}).then(function(r){window.__cannonAlt=!!r.ok}).catch(function(){})}catch(e){}})();
 function playSound(url,vol,onend){
   try{var a=new Audio(url);a.volume=vol||.95;a.onended=onend||null;
     a.play().catch(function(){toast('تعذر تشغيل الصوت')});return a}catch(e){return null}
@@ -378,8 +384,13 @@ function iqamaScreen(name,adhanStr,iqamaStr){
   showBig({kicker:'أقيمت الصلاة',name:'صلاة '+name,time:iqamaStr||adhanStr||'',
     note:adhanStr?('وقت الأذان '+adhanStr):'',dua:IQ_DUA,src:'رواه البخاري',duaHidden:true,stopLabel:'إغلاق',stopToast:'تم إغلاق شاشة الإقامة'});
 }
+var FAJR_ADHAN='adhan-fajr.mp3';
+function isFajrName(n){return /الفجر/.test(n||'')}
 function showAdhan(name,timeStr){
-  showBig({kicker:'حان الآن وقت صلاة',name:name||'الصلاة',time:timeStr||'',dua:AD_DUA,src:'رواه البخاري',duaHidden:true,stopLabel:'إيقاف الأذان',stopToast:'تم إيقاف الأذان'});
+  var fj=isFajrName(name);
+  showBig({kicker:'حان الآن وقت صلاة',name:name||'الصلاة',time:timeStr||'',
+    note:fj?'الصلاة خير من النوم · الصلاة خير من النوم':'',
+    dua:AD_DUA,src:'رواه البخاري',duaHidden:true,stopLabel:'إيقاف الأذان',stopToast:'تم إيقاف الأذان'});
 }
 function playBigSound(src,vol){
   try{
@@ -1155,10 +1166,10 @@ route(/^noor$/,function(v){
   (occ.length?occ.map(function(o){
      return '<div class="card" style="margin-bottom:10px"><div style="font-weight:800">'+esc(o.t)+'</div><div class="small muted" style="margin-top:4px">'+esc(o.x)+'</div></div>'}).join('')+
      '<div class="small muted" style="margin:-2px 2px 6px;line-height:1.8;opacity:.8">المصدر: صحيح البخاري وصحيح مسلم في فضل الأيام، ولطائف المعارف لابن رجب</div>':'')+
-  '<div class="sec-t">أقسامك<span>مكتبتك وأكاديمية نُور وعالم الأطفال وفكر وجاوب</span></div>'+
+  '<div class="sec-t">أقسامك<span>مكتبتك وعالم الأطفال وفكر وجاوب</span></div>'+
   '<div class="tiles">'+
     '<a class="tile" href="#/library">'+ic('heart')+'<span>مكتبتي</span></a>'+
-    '<a class="tile" href="#/academy">'+ic('book')+'<span>أكاديمية نُور</span></a>'+
+    (FLAGS.academy?('<a class="tile" href="#/academy">'+ic('book')+'<span>أكاديمية نُور</span></a>'):'')+
     '<a class="tile" href="#/kids">'+ic('drop')+'<span>عالم الأطفال</span></a>'+
     '<a class="tile" href="#/quiz">'+ic('quiz')+'<span>فكر وجاوب</span></a>'+
   '</div>'+
@@ -1585,8 +1596,8 @@ route(/^adhkar\/(.+)$/,function(v,m){
 
 /* ---------- quran ---------- */
 /* ================= قسم القرآن (v229): كارتين + قراءة بالصفحات + صوت ================= */
-var QREC=['sobhi','afasy','ajmi'];
-var QREC_LABEL={sobhi:'إسلام صبحي',afasy:'مشاري راشد العفاسي',ajmi:'أحمد العجمي'};
+var QREC=['sobhi','afasy','ajmi','yasser'];
+var QREC_LABEL={sobhi:'إسلام صبحي',afasy:'مشاري راشد العفاسي',ajmi:'أحمد العجمي',yasser:'ياسر الدوسري'};
 function qrecName(k){return QREC_LABEL[k]||(RECITERS[k]||{}).n||''}
 
 /* ---- الهدف اليومي والنقاط وعلامة الحفظ ---- */
@@ -2836,7 +2847,7 @@ route(/^ramadan$/,function(v){
   $('#cannonSw').onclick=function(){S.cannon=!S.cannon;saveS();pushNative();render();toast(S.cannon?'مدفع الإفطار: مفعّل':'مدفع الإفطار: متوقف')};
   $('#iftarDuaSw').onclick=function(){S.iftarDua=!S.iftarDua;saveS();pushNative();render();toast(S.iftarDua?'دعاء الإفطار: مفعّل':'دعاء الإفطار: متوقف')};
   $('#suhoorTest').onclick=function(){if(!nativeTest('suhoor')){bell();setTimeout(function(){say('تذكير السحور')},600)}};
-  $('#cannonTest').onclick=function(){if(!nativeTest('cannon')){playSound('iftar-cannon.mp3',.95,function(){toast('انتهى صوت المدفع')});setTimeout(function(){say('مدفع الإفطار… اضرب')},1000)}};
+  $('#cannonTest').onclick=function(){if(!nativeTest('cannon')){playSound(cannonFile(),.95,function(){toast('انتهى صوت المدفع')});setTimeout(function(){say('مدفع الإفطار… اضرب')},1000)}};
   $$('.chip[data-kt]').forEach(function(b){b.onclick=function(){rk.target=parseInt(b.getAttribute('data-kt'),10);store.set('khatmatRam',rk);render();toast('هدف رمضان: '+arNum(rk.target)+' ختمة')}});
   $('#khAdd').onclick=function(){
     rk.n=(rk.n||0)+1;store.set('khatmatRam',rk);
@@ -3047,6 +3058,8 @@ var NEW_THEMES=[
 ];
 var ADHANS=[['alafasy','مشاري راشد العفاسي','adhan-alafasy.mp3'],
  ['abdulbasit','عبد الباسط عبد الصمد','adhan-abdulbasit.mp3'],
+ ['qatami','ناصر القطامي','adhan-qatami.mp3'],
+ ['refaat','محمد رفعت (أذان القاهرة)','adhan-refaat.mp3'],
  ['beautiful','أذان (١) · تسجيل حر CC0','2-1-adhan-beautiful.mp3'],
  ['aaqib','أذان (٢) · تسجيل حر CC0','1-adhan-aaqib.mp3'],
  ['ejaz','أذان (٣) · CC BY 3.0','3-1-adhan-ejaz.mp3'],
@@ -3528,7 +3541,7 @@ function boot(){
       if(S.cannon&&mins===mMg-1&&lastAlert!=='cn'+day){
         lastAlert='cn'+day;vibrate(200);
         toast('مدفع الإفطار · باقي دقيقة على المغرب');
-        if(!q){playSound('iftar-cannon.mp3',.95);setTimeout(function(){say('مدفع الإفطار… اضرب')},1000)}
+        if(!q){playSound(cannonFile(),.95);setTimeout(function(){say('مدفع الإفطار… اضرب')},1000)}
       }
       if(S.iftarDua&&mins===mMg+2&&lastAlert!=='if'+day){
         lastAlert='if'+day;vibrate(120);
@@ -3864,12 +3877,14 @@ function acCert(p,score,total){
 }
 function acCnt(d,t){return arNum(d)+' من '+arNum(t)}
 function acHomeCard(){
-  if(!acData())return '';
+  if(!FLAGS.academy||!acData())return '';
   var pr=acAllProg();
   return '<div class="sec-t nonum">أكاديمية نُور<span><bdi>'+acCnt(pr.done,pr.total)+'</bdi> درس</span></div>'+
     '<a class="acban" href="#/academy"><span class="acban-ic">'+ic('book')+'</span>'+
       '<span class="acban-tx"><b>تعلّم دينك في ٤ مسارات</b><i>العقيدة · السيرة · الفقه · التجويد — ٣٢ درس بأسئلتها وشهادة</i>'+acBar(pr.pct)+'</span></a>';
 }
+/* [ACADEMY-HIDDEN] القسم مخفي بـFLAGS.academy — كوده وبياناته زي ما هما. للرجوع: خلي FLAGS.academy=true وامسح السطر اللي تحت. */
+route(/^academy(\/.*)?$/,function(){go('#/noor');toast('أكاديمية نور متوقفة مؤقتًا')});
 route(/^academy$/,function(v){
   if(!acData()){v.innerHTML='<div class="empty">جارٍ التحميل…</div>';return}
   var pr=acAllProg();

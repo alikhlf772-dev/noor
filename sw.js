@@ -1,8 +1,8 @@
-const V='noor-v237';
+const V='noor-v238';
 const VQ='?v='+V.replace(/\D/g,'');
 const SHELL=['./','index.html','style.css'+VQ,'app224.js'+VQ,'manifest.webmanifest','splash.jpg','splash-full.jpg','qiyam.mp3','adhkar-morning.mp3','adhkar-evening.mp3','salawat.mp3',
  'icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png',
- 'cairo.woff2','amiri-quran.woff2','splash.mp3','adhan.mp3','adhan-alafasy.mp3','adhan-abdulbasit.mp3','iftar-cannon.mp3','takbir-eid.mp3','splash-voice.mp3',
+ 'cairo.woff2','amiri-quran.woff2','splash.mp3','adhan.mp3','adhan-alafasy.mp3','adhan-abdulbasit.mp3','adhan-qatami.mp3','adhan-refaat.mp3','adhan-fajr.mp3','iftar-cannon.mp3','takbir-eid.mp3','splash-voice.mp3',
  'qparts.json'+VQ,'articles.json'+VQ,'quran.json'+VQ,'quranmeta.json'+VQ,'tafsir.json'+VQ,'sunnahs.json'+VQ,'academy.json'+VQ,'zakat.json'+VQ,'kids.json'+VQ,'ayah.json'+VQ,'quiz.json'+VQ,'adhkar.json'+VQ,'stories.json'+VQ,'duas.json'+VQ,'names.json'+VQ,'hadith.json'+VQ,'occasions.json'+VQ,'prophet.json'+VQ,
  'prophets.jpg','miracles.jpg','sahaba.jpg','sahibiyat.jpg','mothers.jpg','quranic.jpg','stories.jpg','friday.jpg','art-qurb.jpg','art-dhikr.jpg','art-amana.jpg','art-rida.jpg'];
 self.addEventListener('install',e=>{
