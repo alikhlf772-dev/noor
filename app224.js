@@ -25,6 +25,8 @@ var S=Object.assign({theme:'blue',fs:1,city:'الجيزة',lat:30.0131,lon:31.20
   adhanReciter:'alafasy',adhanSound:'alafasy',adhanVol:90,qfont:'amiri',qsize:1,qtheme:'paper',qbright:100,qdl:{afasy:1},soundsPerPrayer:false,sounds:{},mute:{},iqama:{fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15}},store.get('settings',{}));
 if(!S.iqama||typeof S.iqama!=='object')S.iqama={fajr:20,dhuhr:15,asr:15,maghrib:5,isha:15};
 if(S.ui!==2){S.ui=2;S.theme='light';try{saveS()}catch(e){}}
+/* تنبيه اقتراب الصلاة: ٥ دقايق قبل الأذان — ترحيل مرة واحدة (علي، ١٨ ديسمبر) */
+if(S.preMinFix!==1){S.preMin=5;S.pre5=true;S.preMinFix=1;try{saveS()}catch(e){}}
 function saveS(){store.set('settings',S)}
 /* تحصين: أي إحداثي غريب أو طريقة غير معروفة يترفض قبل ما يوصل للمسار الأصلي */
 function sanitizeS(){
