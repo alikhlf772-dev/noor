@@ -940,3 +940,8 @@ body[data-theme="ivory"] #player,body[data-theme="ivory"] #nav{background:rgba(2
 .qstate.on{color:var(--accent-txt)}
 #arList .item{gap:6px}
 #arList .ic{width:34px;height:34px}
+
+/* شاشة اقتراب الصلاة: الرقم عربي متصل من غير فاصل bidi */
+#adhanScr.pre .ad-t{direction:rtl;letter-spacing:0;font-size:20px;font-weight:700;font-variant-numeric:normal}
+#adhanScr.pre #adName{font-size:27px;line-height:1.6;letter-spacing:0;white-space:nowrap}
+#adhanScr.pre .ad-k{letter-spacing:1px}

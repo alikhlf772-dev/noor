@@ -353,6 +353,7 @@ var AD_DUA='اللهم ربَّ هذه الدعوةِ التامَّة، وال�
 function showBig(o){
   var sc=document.getElementById('adhanScr');if(!sc)return;
   o=o||{};
+  sc.classList.remove('pre');
   var k=sc.querySelector('.ad-k'),n=document.getElementById('adName'),t=document.getElementById('adTime');
   if(k)k.textContent=o.kicker||'حان الآن وقت صلاة';
   if(n)n.textContent=o.name||'';
@@ -388,10 +389,11 @@ var FAJR_ADHAN='adhan-fajr.mp3';
 function isFajrName(n){return /الفجر/.test(n||'')}
 function showPreScreen(name,mins){
   var fj=isFajrName(name);
-  showBig({kicker:'اقتربت الصلاة',name:'صلاة '+(name||''),
-    time:'باقي '+arNum(mins)+' دقائق',
+  showBig({kicker:'اقتربت',name:'صلاة '+(name||'')+' يا علي',
+    time:'باقي '+mins+' دقائق',
     note:fj?'الصلاة خير من النوم · الصلاة خير من النوم':'',
     stopLabel:'تمام',stopToast:''});
+  var sc=document.getElementById('adhanScr');if(sc)sc.classList.add('pre');
 }
 function showAdhan(name,timeStr){
   var fj=isFajrName(name);
