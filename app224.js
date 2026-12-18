@@ -243,8 +243,9 @@ function say(txt,vi){
   }catch(e){}
 }
 var sayIdx=0;
+function adhanSel(){return S.adhanSound||S.adhanReciter||'alafasy'}
 function adhanUrl(){
-  var a=ADHANS.filter(function(x){return x[0]===S.adhanReciter})[0];
+  var a=ADHANS.filter(function(x){return x[0]===adhanSel()})[0];
   return a&&a[2]?a[2]:'adhan.mp3';
 }
 function stopAdhan(){
@@ -264,8 +265,8 @@ function playAdhan(name,timeStr,src){
   if(window.NoorNative&&NoorNative.playAdhanNow){try{NoorNative.playAdhanNow(name||'',timeStr||'');return}catch(e){}}
   if(window.NoorNative&&document.visibilityState!=='visible')return;
   try{
-    var _fajr=isFajrName(name)&&!src&&S.adhanSound!=='custom';
-    window.__ad=new Audio(src||(_fajr?FAJR_ADHAN:adhanUrl()));window.__ad.volume=(S.adhanVol||90)/100;
+    var _fajr=isFajrName(name)&&!src&&adhanSel()!=='custom';
+    window.__ad=new Audio(src||(_fajr?fajrUrl():adhanUrl()));window.__ad.volume=(S.adhanVol||90)/100;
     window.__ad.onended=function(){revealAdhanDua()};
     window.__ad.play().catch(function(){toast('تعذر تشغيل صوت الأذان');revealAdhanDua()});
   }catch(e){revealAdhanDua()}
@@ -388,6 +389,9 @@ function iqamaScreen(name,adhanStr,iqamaStr){
     note:adhanStr?('وقت الأذان '+adhanStr):'',dua:IQ_DUA,src:'رواه البخاري',duaHidden:true,stopLabel:'إغلاق',stopToast:'تم إغلاق شاشة الإقامة'});
 }
 var FAJR_ADHAN='adhan-fajr.mp3';
+/* تسجيل فجر بالتثويب لمؤذن معيّن. أي مؤذن تاني بيشغّل أذانه العادي، والشاشة بتفضل تعرض «الصلاة خير من النوم» */
+var FAJR_BY={alafasy:'adhan-fajr.mp3'};
+function fajrUrl(){var r=adhanSel();return (r&&FAJR_BY[r])?FAJR_BY[r]:adhanUrl()}
 function isFajrName(n){return /الفجر/.test(n||'')}
 function showPreScreen(name,mins){
   var fj=isFajrName(name);
@@ -1249,7 +1253,7 @@ route(/^adhan$/,function(v){
   $$('#adCh .chip',v).forEach(function(b){b.onclick=function(){
     var id=b.getAttribute('data-a');var x=ADHANS.filter(function(y){return y[0]===id})[0];
     if(!x||!x[2]){toast('صوت هذا المؤذن يُضاف قريبًا');return}
-    S.adhanReciter=id;saveS();render();toast('صوت الأذان: '+x[1])}});
+    S.adhanReciter=id;S.adhanSound=id;saveS();render();toast('صوت الأذان: '+x[1])}});
   $('#adPre').onclick=function(){var on=preMin()>0;S.preMin=on?0:(S.preLast||5);S.pre5=(S.preMin>0);saveS();render();toast(S.preMin?('سيُنبّهك قبل الأذان بـ'+arNum(S.preMin)+' دقائق'):'تم إيقاف تنبيه ما قبل الأذان')};
   $('#adNotif').onclick=function(){S.notify=!S.notify;saveS();render()};
   $('#adSw').onclick=function(){S.adhan=!S.adhan;saveS();render();toast(S.adhan?'سيُشغّل الأذان عند دخول الوقت':'تم إيقاف صوت الأذان')};
@@ -3364,7 +3368,7 @@ route(/^settings$/,function(v){
     var id=b.getAttribute('data-a');var a=ADHANS.filter(function(x){return x[0]===id})[0];
     if(!adhanOk(a)){toast('صوت هذا المؤذن متاح في نسخة الأندرويد بس');return}
     if(id==='custom'){pickFromPhone();return}
-    S.adhanSound=id;S.adhanReciter=(id==='alafasy'||id==='abdulbasit')?id:S.adhanReciter;saveS();render();toast('صوت الأذان: '+a[1])}});
+    S.adhanSound=id;S.adhanReciter=id;saveS();render();toast('صوت الأذان: '+a[1])}});
   var _pk=$('#pickAdhan'); if(_pk)_pk.onclick=function(){pickFromPhone()};
   var _pp=$('#perPrayerSw'); if(_pp)_pp.onclick=function(){S.soundsPerPrayer=!S.soundsPerPrayer;saveS();render()};
   $$('select[data-snd]').forEach(function(sel){sel.onchange=function(){
